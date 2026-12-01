@@ -57,3 +57,7 @@ Sustituye lo dicho antes sobre tipografía, columnas de escritorio y barra flota
 - **Cursor de la marca:** `.cursor-blink` parpadea y se detiene con «reducir movimiento».
 - **Tarjetas de pick:** provisionales. El diseño definitivo lo aporta el equipo; hasta entonces heredan tipografía y bordes. La fuente de resolución se quitó del pie de la tarjeta (en 430 px no cabe junto a la señal) y volverá con ese diseño.
 - **Pendiente de verificar a mano:** la hoja de Modo abierta en escritorio, zoom 200 % y lector de pantalla.
+
+## Boleto de pick (1 dic, ADR-035)
+
+La tesis se muestra como un boleto impreso de dos talones (holográfico arriba, papel abajo) con colores propios que no cambian con el tema. Es la excepción a «no tarjetas de apuestas»: no lleva cuotas, ni verde y rojo, ni probabilidad antes del cierre. La especificación completa está en `09-pick-ticket.md`.

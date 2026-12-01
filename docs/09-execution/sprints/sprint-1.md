@@ -49,9 +49,10 @@
 - Hoy: rediseño visual móvil primero de shell y Radar (ADR-032): shadcn/ui, barra inferior, filtros en hoja, tarjeta reducida y nueva tipografía. Sin cambios de contrato, base ni reglas de producto.
 - Segunda pasada (ADR-033): estilo fintech con tema claro y oscuro, mosaicos de estado y categoría, cifra real de abiertas y barra inferior flotante.
 - Tercera pasada (ADR-034): marco móvil de 430 px también en escritorio, pestañas inferiores siempre, JetBrains Mono y cuadrícula de celdas con bordes compartidos. Tarjetas de pick pendientes del diseño del equipo.
+- Cuarta pasada (ADR-035): boleto de pick a partir de la referencia del equipo (`src/components/pick/pick-ticket.tsx`, modelo en `src/lib/pick-ticket.ts`, banco en `/muestras/pick` solo en desarrollo). Oculta la probabilidad hasta el revelado; queda por integrar en HU-28 y HU-31/HU-32.
 - Quinta pasada (ADR-036): el aviso legal pasa a una introducción de primera visita (carrusel de 4 pasos) y el pie conserva «Cómo funciona».
 - Backend (HU-19/20/23/24/25): ciclo completo ejecutado en testnet el 1 dic: pregunta DEMO de lluvia, dos tesis selladas (`0bdca58e…`, `afd121cb…`), revelado al cierre (mediana 6500) y resolución YES (`4f15be46…`) con `SHA-256(manifest)` igual al `evidence_hash` de la cadena. Tres preguntas LIVE de tipo de cambio PE (2, 3 y 4 dic) publicadas con ancla `anchor.v1`. 208 tests Vitest.
-- Cierre: 124 tests Vitest, lint, typecheck y build en verde; revisión visual con navegador sin interfaz a 390 px en ambos temas. La hoja de Modo abierta y el zoom 200 % siguen sin probarse a mano (HU-26).
+- Cierre: 136 tests Vitest, lint, typecheck y build en verde; revisión visual con navegador sin interfaz a 390 px en ambos temas. La hoja de Modo abierta y el zoom 200 % siguen sin probarse a mano (HU-26).
 
 ## Review
 
