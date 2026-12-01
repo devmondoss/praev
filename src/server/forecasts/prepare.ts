@@ -36,6 +36,9 @@ export type PreparePorts = {
   afterConfirm?: () => Promise<void>;
 };
 
+/** Preparaciones por dirección en 10 minutos: una persona no necesita más y evita llenar la tabla de intents. */
+export const MAX_PREPARES_PER_10_MIN = 20;
+
 /** Margen mínimo antes del cierre para que una firma humana llegue a tiempo. */
 export const MIN_SECONDS_TO_SIGN = 30;
 
@@ -76,6 +79,16 @@ export async function prepareForecast(ports: PreparePorts, input: unknown): Prom
   if (thesis.informationCutoff > now) throw new ApiError("INVALID_INPUT", "informationCutoff no puede estar en el futuro.");
   if (thesis.forecaster === question.spec.curator || thesis.forecaster === question.spec.resolver) {
     throw new ApiError("ROLE_CONFLICT", "El curador y el resolvedor no pueden pronosticar.");
+  }
+
+  const [recent] = await ports.db.query<{ n: unknown }>(
+    `select count(*) as n from tx_intents
+     where deployment_id = $1::uuid and action = 'forecast' and expected ->> 'forecaster' = $2
+       and created_at > now() - interval '10 minutes'`,
+    [ports.deploymentId, thesis.forecaster],
+  );
+  if (Number(recent?.n ?? 0) >= MAX_PREPARES_PER_10_MIN) {
+    throw new ApiError("RATE_LIMITED", "Demasiados intentos seguidos desde esta cuenta. Espera unos minutos.");
   }
 
   const chainId = await chainIdFromUuid(thesis.questionId);

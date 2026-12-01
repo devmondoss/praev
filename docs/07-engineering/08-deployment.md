@@ -1,6 +1,6 @@
 # Despliegue testnet y aplicación
 
-**Estado:** P0; contrato desplegado en testnet (HU-17) · **Versión:** 1.2 · **Fecha:** 2026-11-28
+**Estado:** P0; contrato desplegado en testnet (HU-17) · **Versión:** 1.3 · **Fecha:** 2026-12-01
 
 1. Crear cuentas testnet (`stellar keys generate curator --network testnet --fund`, repetir `resolver`, `agent`), verificar addresses, no exportar seeds.
 2. En workspace de contrato implementado: `stellar contract build`; confirmar nombre y ruta Wasm real `contracts/target/wasm32v1-none/release/praev_registry.wasm` según artefacto. Ejecutar tests Rust.
@@ -44,3 +44,9 @@ npm run contract:info       # curator y schema_version leídos vía bindings
 
 **Pendiente:** renovar el TTL de la instancia y del Wasm el 4 dic (ADR-020); si testnet se reinicia, nuevo despliegue con nuevo `deployment.json`.
 
+
+## Seguridad básica y CI (1 dic, HU-39, HU-06)
+
+- **Cabeceras** (`next.config.ts`): `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (sin cámara, micrófono, geolocalización ni pagos), `Strict-Transport-Security` y una CSP mínima (`frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'`). Una CSP completa queda pendiente: Next y el script de tema usan scripts en línea.
+- **Límites:** cuerpo máximo de 16 KB (413), filtros y `limit` con allowlist, 3 propuestas sin revisar por cuenta, 20 preparaciones de firma por dirección cada 10 minutos (429 `RATE_LIMITED`), y errores sin stack, SQL ni claves. No hay un límite por IP: en serverless haría falta un almacén compartido.
+- **CI** (`.github/workflows/ci.yml`): lint, typecheck, Vitest y build de la app, y `cargo test` del contrato en cada push a `main` y en cada PR. Solo verifica: no hace push, no despliega y no usa claves.

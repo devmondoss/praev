@@ -11,6 +11,7 @@ import { getIntent } from "@/server/db/intents";
 import { insertQuestion } from "@/server/db/questions";
 import type { Db } from "@/server/db/sql";
 import {
+  MAX_PREPARES_PER_10_MIN,
   MIN_SECONDS_TO_SIGN,
   type PrepareChain,
   prepareForecast,
@@ -124,6 +125,16 @@ describe("prepareForecast", () => {
     expect(chain.calls).toEqual([]);
     const [n] = await db.query<{ n: unknown }>(`select count(*) as n from thesis_payloads`);
     expect(Number(n!.n)).toBe(0);
+  });
+
+  it("limita las preparaciones por dirección y no guarda la que excede", async () => {
+    for (let i = 0; i < MAX_PREPARES_PER_10_MIN; i++) {
+      chain.built = buildTx(null, `m${i}`);
+      await prepareForecast(ports(), thesis({ salt: String(i).padStart(2, "0").repeat(32) }));
+    }
+    await expect(prepareForecast(ports(), thesis({ salt: "ff".repeat(32) }))).rejects.toMatchObject({ code: "RATE_LIMITED" });
+    const [n] = await db.query<{ n: unknown }>(`select count(*) as n from tx_intents`);
+    expect(Number(n!.n)).toBe(MAX_PREPARES_PER_10_MIN);
   });
 
   it("el mensaje de una tesis inválida dice qué campo falló", async () => {
