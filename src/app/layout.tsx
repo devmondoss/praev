@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 
+import { Onboarding } from "@/components/onboarding/onboarding";
 import { BottomNav } from "@/components/ui/bottom-nav";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteFooter />
         </div>
         <BottomNav />
+        <Onboarding />
       </body>
     </html>
   );
