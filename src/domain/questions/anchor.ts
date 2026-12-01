@@ -77,3 +77,63 @@ export function anchorFxDaily(input: {
     requiredChange,
   };
 }
+
+/**
+ * `anchor.v1` para `precipitation`: fracción de las ventanas de la misma duración que
+ * superaron el umbral en el historial de la estación. Las ventanas se alinean con la de
+ * la pregunta (mismo desfase dentro del día) y solo cuentan las que tienen TODAS sus horas
+ * publicadas: un hueco no es lluvia cero. Con menos de 30 ventanas completas, control de 5000.
+ */
+export function anchorPrecipitation(input: {
+  /** Intervalos horarios publicados `[start, end)` con valor en la escala de la spec. */
+  observations: readonly { start: number; end: number; value: number | null }[];
+  thresholdScaled: number;
+  observationStart: number;
+  observationEnd: number;
+}): Anchor {
+  const duration = input.observationEnd - input.observationStart;
+  const control = (sampleSize: number): Anchor => ({
+    probabilityBps: ANCHOR_CONTROL_BPS,
+    method: "control",
+    sampleSize,
+    horizon: 0,
+    base: null,
+    requiredChange: null,
+  });
+  if (duration <= 0 || duration % 3600 !== 0) return control(0);
+  const byStart = new Map<number, number>();
+  for (const o of input.observations) {
+    if (o.value !== null && o.end - o.start === 3600) byStart.set(o.start, o.value);
+  }
+  if (byStart.size === 0) return control(0);
+  const first = Math.min(...byStart.keys());
+  const last = Math.max(...byStart.keys()) + 3600;
+  // Primera ventana alineada con la pregunta dentro del historial.
+  const offset = ((input.observationStart - first) % duration + duration) % duration;
+  let windows = 0;
+  let hits = 0;
+  for (let start = first + offset; start + duration <= last; start += duration) {
+    let sum = 0;
+    let complete = true;
+    for (let t = start; t < start + duration; t += 3600) {
+      const v = byStart.get(t);
+      if (v === undefined) {
+        complete = false;
+        break;
+      }
+      sum += v;
+    }
+    if (!complete) continue;
+    windows += 1;
+    if (sum > input.thresholdScaled) hits += 1;
+  }
+  if (windows < ANCHOR_MIN_SAMPLE) return control(windows);
+  return {
+    probabilityBps: Math.round((hits * 10_000) / windows),
+    method: "anchor.v1",
+    sampleSize: windows,
+    horizon: 0,
+    base: null,
+    requiredChange: null,
+  };
+}

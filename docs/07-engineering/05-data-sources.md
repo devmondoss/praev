@@ -1,6 +1,6 @@
 # Inventario de fuentes y prueba de viabilidad
 
-**Estado:** P0 gate; SENAMHI GO (26 nov), tipo de cambio PE/BR/AR GO y CO NO-GO (28 nov) · **Versión:** 1.5 · **Fecha:** 2026-12-01
+**Estado:** P0 gate; SENAMHI GO (26 nov), tipo de cambio PE/BR/AR GO y CO NO-GO (28 nov) · **Versión:** 1.6 · **Fecha:** 2026-12-01
 
 Según informe final, candidatos: SENAMHI/WIS2 CHULUCANAS estación `0-604-1-08602104`; MIDAGRI/SISAP precios mayoristas. Desde ADR-028, P0 admite varias fuentes LIVE detrás de un único resolvedor genérico de series (adaptador por fuente, regla común `sum`/`single`); cada fuente necesita su propio spike GO. El proveedor de IA no se considera fuente de resolución. Usar fuente oficial para ground truth, evidencia predictiva adicional solo si publicada antes de cutoff.
 
@@ -54,3 +54,7 @@ No parsear dato faltante como cero. Duplicados conflictivos invalidan cobertura.
 ## Hallazgo de implementación (1 dic, HU-44): aviso PHP tras el JSON del BCRP
 
 La API del BCRP a veces añade tras el JSON un aviso HTML de xdebug (`<br /><font…>Notice: Undefined offset…`, 5 KB más) y otras veces no; ocurre con `fetch` de Node y no con `curl`. El adaptador guarda los bytes **tal cual** como evidencia y solo lee el documento JSON inicial (`json-document.ts`); cualquier otra cola que no sea espacio o ese aviso HTML es un error. Test con la muestra real más el aviso.
+
+## Adaptador de SENAMHI (1 dic, HU-44)
+
+`fetchSenamhi` consulta la API OGC con `wigos_station_identifier`, `name` y `datetime=<inicio>/<fin>` (`limit=1000`); el host `wis.senamhi.gob.pe` entra en la allowlist HTTPS. Los bytes se guardan tal cual como evidencia y `parseSenamhi` los lee con normalización a 0,1 mm. Hallazgo: el historial de la estación en la API empieza el 23 ago 2026 (100 días a 1 dic) y cada respuesta trae como mucho 1000 intervalos, de ahí los tramos de 40 días.

@@ -30,7 +30,7 @@ export type PrecipitationInput = {
   closesAt: number;
   observationStart: number;
   observationEnd: number;
-  /** Por defecto, el fin de la observación. */
+  /** Por defecto, el fin de la observación (más la latencia de la fuente en LIVE). */
   resolveAfter?: number;
   /** Por defecto, 7 días después de `resolveAfter`. */
   resolveBy?: number;
@@ -44,37 +44,67 @@ const DEMO_STATION = {
   seriesId: "demo-station",
 };
 
-export function precipitationSpec(input: PrecipitationInput): QuestionSpec {
-  if (input.mode !== "DEMO") {
-    throw new Error("la plantilla de lluvia LIVE exige el adaptador de SENAMHI (HU-44); por ahora solo DEMO");
-  }
+/**
+ * Estaciones con GO (HU-05, ADR-023). Los datos son el catálogo WIS2 de SENAMHI:
+ * intervalos horarios `[h-1, h)` en UTC, unidad `kg m-2` (= mm).
+ */
+export const PRECIPITATION_STATIONS = {
+  chulucanas: {
+    label: "Chulucanas (Piura)",
+    short: "Chulucanas",
+    region: "Piura",
+    wigos: "0-604-1-08602104",
+    url: "https://wis.senamhi.gob.pe/oapi/collections/urn:wmo:md:pe-senamhi:synop-hourly/items",
+    variable: "total_precipitation_or_total_water_equivalent",
+    /** SENAMHI publica con menos de 1 h de latencia; se da 1 h tras el fin de la ventana. */
+    publishLagSeconds: 3600,
+  },
+} as const;
+
+export type PrecipitationStationId = keyof typeof PRECIPITATION_STATIONS;
+
+export function precipitationSpec(input: PrecipitationInput & { station?: PrecipitationStationId }): QuestionSpec {
+  const live = input.mode === "LIVE";
   const threshold = scaleDecimal(input.thresholdMm, 1);
-  const resolveAfter = input.resolveAfter ?? input.observationEnd;
+  const station = live ? PRECIPITATION_STATIONS[input.station ?? "chulucanas"] : null;
+  const resolveAfter = input.resolveAfter ?? input.observationEnd + (station?.publishLagSeconds ?? 0);
   const resolveBy = input.resolveBy ?? resolveAfter + 7 * 86_400;
-  const station = DEMO_STATION;
+  const where = station ? station.label : DEMO_STATION.label;
+  const title = `${live ? "" : "DEMO: "}¿La lluvia acumulada en ${where} entre ${stamp(input.observationStart)} y ${stamp(input.observationEnd)} superará ${input.thresholdMm.replace(".", ",")} mm?`;
 
   return parseQuestionSpec({
     schema: QUESTION_SCHEMA,
     id: input.id,
     mode: input.mode,
-    title: `DEMO: ¿La lluvia acumulada en ${station.label} entre ${stamp(input.observationStart)} y ${stamp(input.observationEnd)} superará ${input.thresholdMm.replace(".", ",")} mm?`,
+    title,
     category: "climate_environment",
     subcategory: "precipitation",
     country: "PE",
-    region: station.region,
-    beneficiaries: ["Agricultores y pobladores de la zona de prueba"],
-    humanImpact: "Simulación técnica, no observación oficial.",
-    economicImpact: "",
-    decisionContext: "Decidir si se protege la cosecha o se espera: ejemplo de demostración.",
+    region: station ? station.region : DEMO_STATION.region,
+    beneficiaries: [live ? "Agricultores y productores de Chulucanas (Piura)" : "Agricultores y pobladores de la zona de prueba"],
+    humanImpact: live ? "" : "Simulación técnica, no observación oficial.",
+    economicImpact: live ? "Quien cosecha, riega o protege cultivos y caminos decide si actúa antes de la lluvia o espera." : "",
+    decisionContext: live
+      ? "Cosechar, regar o proteger antes de la ventana o esperar a ver si llueve."
+      : "Decidir si se protege la cosecha o se espera: ejemplo de demostración.",
     relevance: "standard",
-    relevanceReason: "Pregunta DEMO con ventana corta para probar el ciclo completo en testnet.",
+    relevanceReason: live
+      ? "Decisión agrícola con plazo corto y una estación oficial que publica cada hora."
+      : "Pregunta DEMO con ventana corta para probar el ciclo completo en testnet.",
     referenceThresholdBps: null,
-    source: {
-      name: "Fixture praev",
-      url: `urn:praev:fixture:rain-${input.id.slice(0, 8)}`,
-      dataset: "Simulación técnica, no observación oficial",
-      stationOrSeries: station.seriesId,
-    },
+    source: station
+      ? {
+          name: "SENAMHI",
+          url: station.url,
+          dataset: "WIS2 synop-hourly · precipitación total (kg m-2 = mm)",
+          stationOrSeries: `${station.wigos} · ${station.short}`,
+        }
+      : {
+          name: "Fixture praev",
+          url: `urn:praev:fixture:rain-${input.id.slice(0, 8)}`,
+          dataset: "Simulación técnica, no observación oficial",
+          stationOrSeries: DEMO_STATION.seriesId,
+        },
     unit: "mm",
     operator: "gt",
     thresholdScaled: threshold, // ya en décimas de mm

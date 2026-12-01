@@ -1,6 +1,6 @@
 # Consensus Engine y ancla histórica
 
-**Estado:** P0 · **Versión:** 2.1 · **Fecha:** 2026-12-01
+**Estado:** P0 · **Versión:** 2.2 · **Fecha:** 2026-12-01
 
 **Cuándo existe el consenso.** Como las tesis están selladas (ADR-026), el consenso se calcula **desde el cierre**. Antes del cierre la pregunta muestra cuántas tesis selladas hay y de cuántos makers distintos, nunca un número de probabilidad. El cierre es la fecha en que el taker tiene que decidir (`closesAt ≤ observationStart`), así que recibe el consenso a tiempo y antes de que ocurra el evento.
 
@@ -22,3 +22,5 @@ P1: ponderación por historial con shrinkage y validación fuera de muestra, div
 ## Implementación de `anchor.v1` para `fx_daily` (1 dic, HU-46)
 
 `src/domain/questions/anchor.ts` (puro) y `src/server/questions/anchor.ts`. `question:create` calcula el ancla **antes** de publicar con el historial del BCRP (400 días, últimos 250 valores publicados) y la guarda en `baselines` con su método, muestra y la evidencia (`evidence`, `purpose='forecast'`); si la fuente cae, no se publica. El horizonte `h` cuenta días hábiles lun–vie entre el último dato publicado y la fecha observada (los feriados no se conocen). Con menos de 30 pares, control de 5000 bps etiquetado `control`. DEMO usa el control. Primeras anclas LIVE (1 dic): 2 dic → 3158 bps (247 pares, h = 3), 3 dic → 2642, 4 dic → 2571. `precipitation` queda pendiente del adaptador LIVE de SENAMHI.
+
+**`precipitation` (1 dic, HU-46).** `anchorPrecipitation`: de las ventanas de la misma duración y alineadas con la de la pregunta en el historial de SENAMHI (150 días pedidos en tramos de 40), fracción que superó el umbral; solo cuentan las ventanas con todas sus horas publicadas (un hueco no es lluvia cero). Con menos de 30 ventanas completas, control de 5000 bps etiquetado. Primera ancla LIVE: Chulucanas, día PET del 2 y 3 dic, umbral 1 mm → 2029 bps sobre 69 ventanas completas (el historial de la API empieza el 23 ago 2026).

@@ -2,6 +2,8 @@ import "server-only";
 
 import { defaultRainFixture } from "@/domain/oracle/adapters/fixture";
 import { parseBcrp } from "@/domain/oracle/adapters/bcrp";
+import { parseSenamhi } from "@/domain/oracle/adapters/senamhi";
+import { PRECIPITATION_SCALE, PRECIPITATION_STATIONS } from "@/domain/questions/templates/precipitation";
 import { parseFixture } from "@/domain/oracle/adapters/fixture";
 import type { Observation } from "@/domain/oracle/rule";
 import type { QuestionSpec } from "@/domain/questions/spec";
@@ -19,7 +21,7 @@ export type FetchContext = {
 };
 
 /** Solo estas fuentes pueden consultarse: HTTPS y host exacto (ADR-015, 05-data-sources). */
-export const ALLOWED_HOSTS = new Set(["estadisticas.bcrp.gob.pe"]);
+export const ALLOWED_HOSTS = new Set(["estadisticas.bcrp.gob.pe", "wis.senamhi.gob.pe"]);
 const MAX_BYTES = 2 * 1024 * 1024;
 
 export async function fetchAllowlisted(url: string): Promise<{ bytes: Uint8Array; mime: string }> {
@@ -54,6 +56,23 @@ async function fetchBcrp(spec: QuestionSpec, ctx: FetchContext): Promise<Fetched
   };
 }
 
+/** URL de la API OGC de SENAMHI para una estación y un rango (intervalos que se solapan con `[start, end]`). */
+export function senamhiUrl(station: { url: string; wigos: string; variable: string }, startUnix: number, endUnix: number): string {
+  const iso = (u: number) => new Date(u * 1000).toISOString().replace(".000Z", "Z");
+  return `${station.url}?f=json&wigos_station_identifier=${station.wigos}&name=${station.variable}&datetime=${iso(startUnix)}/${iso(endUnix)}&limit=1000`;
+}
+
+async function fetchSenamhi(spec: QuestionSpec, ctx: FetchContext): Promise<Fetched> {
+  const station = Object.values(PRECIPITATION_STATIONS).find((s) => spec.source.stationOrSeries.startsWith(s.wigos));
+  if (!station) throw new Error(`estación desconocida: ${spec.source.stationOrSeries}`);
+  const url = senamhiUrl(station, spec.observationStart, spec.observationEnd);
+  const { bytes, mime } = await (ctx.fetchBytes ?? fetchAllowlisted)(url);
+  return {
+    evidence: [{ url, bytes, mime, retrievedAt: ctx.now(), label: `SENAMHI · ${station.label}` }],
+    observations: parseSenamhi(bytes, { stationId: station.wigos, variable: station.variable, scale: PRECIPITATION_SCALE }),
+  };
+}
+
 async function fetchFixture(spec: QuestionSpec, ctx: FetchContext): Promise<Fetched> {
   const fixture = defaultRainFixture(spec.id, spec.observationStart, spec.observationEnd, ctx.demoValues ?? ["12.0", "16.0"]);
   const bytes = new TextEncoder().encode(JSON.stringify(fixture));
@@ -74,5 +93,6 @@ export function fetcherFor(spec: QuestionSpec): (spec: QuestionSpec, ctx: FetchC
     throw new Error(`no hay fixture DEMO para ${spec.subcategory}`);
   }
   if (spec.subcategory === "fx_daily" && spec.country === "PE") return fetchBcrp;
+  if (spec.subcategory === "precipitation" && spec.source.name === "SENAMHI") return fetchSenamhi;
   throw new Error(`sin adaptador de fuente para ${spec.category}/${spec.subcategory} (${spec.country}) en modo LIVE`);
 }

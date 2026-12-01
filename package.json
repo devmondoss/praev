@@ -19,7 +19,8 @@
     "chain:reconcile": "tsx --conditions=react-server scripts/chain-reconcile.ts",
     "demo:seed": "tsx --conditions=react-server scripts/demo-seed.ts",
     "question:resolve": "tsx --conditions=react-server scripts/question-resolve.ts",
-    "wallet:sim": "tsx --conditions=react-server scripts/wallet-sim.ts"
+    "wallet:sim": "tsx --conditions=react-server scripts/wallet-sim.ts",
+    "question:rain": "tsx scripts/question-rain.ts"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",
