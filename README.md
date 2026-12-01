@@ -257,13 +257,55 @@ npm run dev                     # http://localhost:3000 · health en /api/v1/hea
 npm run lint && npm run typecheck && npm test
 npm run contract:test && npm run contract:build
 npm run contract:info            # lee el contrato desplegado y lo compara con deployment.json
-npm run question:fx -- --date 2026-12-01 --threshold 3.480   # genera la spec en questions/
-npm run question:create -- questions/live/<archivo>.json      # la publica on-chain (firma: keystore `curator`)
+```
+
+Comandos del operador (las llaves `curator`, `resolver` y `agent` viven solo en el keystore de stellar-cli; ver el [runbook](docs/07-engineering/09-operations.md)):
+
+```bash
+npm run ops:daily                                  # reconcilia, resuelve lo vencido y publica por delante
+npm run question:fx   -- --date 2026-12-07 --threshold 3.470   # spec de tipo de cambio  → questions/live/
+npm run question:rain -- --date 2026-12-07 --threshold 1       # spec de lluvia (Chulucanas)
+npm run question:create  -- questions/live/<archivo>.json      # publica con su ancla
+npm run question:resolve -- <questionId>           # preview, confirmación y firma del resolvedor
+npm run chain:reconcile                            # eventos del contrato → base (cursor real de getEvents)
+npm run demo:seed                                  # ciclo DEMO: pregunta a +15 min con dos tesis selladas
+npm run wallet:sim -- <questionId> <identidad>     # simula una wallet: prepare → firma → submit
+npm run agent:brief -- <questionId>                # brief de evidencia (requiere OPENROUTER_API_KEY)
+npm run agent:forecast -- <questionId>             # rival de IA; `--fixture` solo en preguntas DEMO
+npm run proposal:review -- list                    # propuestas de takers
 ```
 
 App desplegada: https://praev.vercel.app
 
-Contrato `PraevRegistry` en Stellar Testnet: [`CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X). El ID, el hash del Wasm, las transacciones de subida y despliegue y el commit compilado están en [`deployment.json`](deployment.json).
+## Evidencia verificable (Stellar Testnet)
+
+Contrato `PraevRegistry`: [`CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X). El ID, el hash del Wasm, las transacciones de subida y despliegue y el commit compilado están en [`deployment.json`](deployment.json).
+
+**Ciclo DEMO completo (1 dic 2026)**, pregunta `ebbc4982-f6a8-4d82-9caf-97a41ef44fae` (simulación técnica, etiquetada):
+
+| Paso | Transacción |
+|---|---|
+| Pregunta creada | [`98939d72…`](https://stellar.expert/explorer/testnet/tx/98939d7232f6593c32b13e3b57ab9abc63e3c370aa5ca4d3be80607dd262ab0a) |
+| Tesis humana (de prueba) sellada | [`0bdca58e…`](https://stellar.expert/explorer/testnet/tx/0bdca58ea0506cfc5a95b21d4a88e7ce8c57ff03d0b5eab9b5ae9be9fe025676) |
+| Tesis del rival de referencia (ficticio) sellada | [`afd121cb…`](https://stellar.expert/explorer/testnet/tx/afd121cb003f7d08134b8af0d2f620790fd84bfa27ea192ec3097b3bfcfe0259) |
+| Resolución YES (12 + 16 = 28 mm > 25) | [`4f15be46…`](https://stellar.expert/explorer/testnet/tx/4f15be4626069f868b816e4d2a8bfb3b16d313cc22a8967c4acca73c03f740c2) |
+
+Al cierre las tesis se revelaron (mediana 6500, humana 7000) y el perfil salió con Brier 0,090 y 0,160, los ejemplos exactos del [documento de reputación](docs/04-domain/10-reputation.md).
+
+**Compruébalo sin confiar en praev:**
+
+```bash
+# La prueba completa: spec, recibos y manifest de resolución
+curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq '.receipts.resolution, .specHash'
+# SHA-256 del manifest = evidence_hash anclado en la cadena
+curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq -r .manifestBytesB64 | base64 -d | shasum -a 256
+```
+
+O abre https://praev.vercel.app/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae: tu navegador recalcula los hashes y los compara con el contrato.
+
+**Preguntas LIVE** con fuentes oficiales (BCRP para el tipo de cambio, SENAMHI para la lluvia de Chulucanas) y su ancla histórica: ver [`/api/v1/questions?mode=LIVE`](https://praev.vercel.app/api/v1/questions?mode=LIVE).
+
+**Estado del proyecto:** [docs/09-execution/08-status.md](docs/09-execution/08-status.md). **Guía para makers:** [docs/01-product/11-maker-guide.md](docs/01-product/11-maker-guide.md).
 
 ## Código previo y de terceros
 
