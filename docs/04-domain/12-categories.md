@@ -48,3 +48,5 @@ El umbral se fija cerca del valor actual para que la incertidumbre sea real, y e
 ## Plantilla `precipitation` (1 dic)
 
 `src/domain/questions/templates/precipitation.ts`: escala 10 (0,1 mm), `sum` con `partial_yes_else_invalidate`. DEMO usa la fuente `urn:praev:fixture:rain-<id>` («Simulación técnica, no observación oficial»). **LIVE** (1 dic) usa `PRECIPITATION_STATIONS` (hoy Chulucanas, WIGOS `0-604-1-08602104`): fuente SENAMHI WIS2, ventana de un día completo en hora de Lima, cierre a las 00:00 de ese día y resolución 1 h después del fin de la ventana (latencia de la fuente). `npm run question:rain -- --date <D> --threshold <mm>` genera la spec.
+
+**Propuestas (1 dic):** el formulario `/proponer` solo ofrece categorías y subcategorías con fuente habilitada (hoy: tipo de cambio, inflación mensual y lluvia). Ver [02-api](../07-engineering/02-api.md).

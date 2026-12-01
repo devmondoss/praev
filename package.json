@@ -21,7 +21,8 @@
     "question:resolve": "tsx --conditions=react-server scripts/question-resolve.ts",
     "wallet:sim": "tsx --conditions=react-server scripts/wallet-sim.ts",
     "question:rain": "tsx scripts/question-rain.ts",
-    "ops:daily": "tsx --conditions=react-server scripts/ops-daily.ts"
+    "ops:daily": "tsx --conditions=react-server scripts/ops-daily.ts",
+    "proposal:review": "tsx --conditions=react-server scripts/proposal-review.ts"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",

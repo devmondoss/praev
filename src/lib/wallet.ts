@@ -93,3 +93,18 @@ export async function disconnectWallet(): Promise<void> {
     // Nada que desconectar.
   }
 }
+
+/**
+ * Firma un texto con la wallet (SEP-53 `signMessage`). Sirve para firmar una propuesta sin mover
+ * dinero ni enviar nada a la red. Devuelve la firma tal como la entrega la wallet (base64 o hex).
+ */
+export async function signText(message: string, address: string): Promise<string> {
+  try {
+    const kit = await loadKit();
+    await assertTestnet(kit);
+    const { signedMessage } = await kit.signMessage(message, { networkPassphrase: TESTNET_PASSPHRASE, address });
+    return signedMessage;
+  } catch (error) {
+    throw classify(error);
+  }
+}

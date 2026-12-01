@@ -1,6 +1,6 @@
 # API REST y contratos de transporte
 
-**Estado:** P0 especificación · **Versión:** 1.4 · **Fecha:** 2026-12-01
+**Estado:** P0 especificación · **Versión:** 1.5 · **Fecha:** 2026-12-01
 
 Base `/api/v1`, JSON UTF-8; timestamps Unix segundos; bps integer; IDs UUID; hashes lowercase hex. Lecturas públicas, sin credenciales. Escrituras de usuario son preparación y envío de tx, no autoridad de negocio. Admin por CLI local, no ruta pública de resolución.
 
@@ -49,3 +49,7 @@ Implementados: `POST /forecasts/prepare`, `POST /transactions/submit`, `GET /tra
 - Al confirmar se reconcilia de inmediato (proyecta el evento a `forecasts`).
 - **reveal** (recibo): 200 solo si los bytes abren un compromiso sellado en la cadena y la pregunta ya cerró; si no, 409 `COMMITMENT_MISMATCH` / `QUESTION_NOT_CLOSED`. Una tesis preparada y nunca firmada no se revela ni entra al consenso: la revelación exige el compromiso en `forecasts`.
 - **Verificado en testnet:** `npm run wallet:sim -- <pregunta> <identidad>` hace prepare → firma con el keystore (como una wallet) → submit → estado → reconcilia, y confirmó una tesis real (`9b48729a…`).
+
+## Propuestas del taker (1 dic, HU-50)
+
+`POST /proposals` con `{ proposal, signature }` (`src/server/proposals/`, `src/domain/questions/proposal.ts`): la propuesta `praev.proposal.v1` se valida (categoría y subcategoría con fuente habilitada, país ISO, sin correos, números largos ni montos; el umbral de referencia va como porcentaje), la **firma de mensaje SEP-53** (`SHA-256("Stellar Signed Message:\n" + texto canónico)`, base64 o hex) debe ser de la cuenta `requester`, la hora de la propuesta debe estar a ±10 min del servidor (anti-repetición) y cada cuenta puede tener 3 propuestas sin revisar (`RATE_LIMITED`). 201 con `{ id, status: "submitted" }`; reenviar lo mismo es idempotente (200). No da permisos: el curador revisa por CLI (`npm run proposal:review`) y publica con las plantillas. Pendiente de verificar con una wallet real: el formato exacto de la firma que devuelve cada wallet.

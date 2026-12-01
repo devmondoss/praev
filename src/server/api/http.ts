@@ -19,6 +19,8 @@ export type ApiErrorCode =
   | "COMMITMENT_MISMATCH"
   | "INTENT_EXPIRED"
   | "PAYLOAD_TOO_LARGE"
+  | "INVALID_SIGNATURE"
+  | "RATE_LIMITED"
   | "RPC_UNAVAILABLE"
   | "DB_UNAVAILABLE"
   | "INTEGRITY_ERROR"
@@ -38,6 +40,8 @@ const STATUS: Record<ApiErrorCode, { status: number; retryable: boolean }> = {
   COMMITMENT_MISMATCH: { status: 409, retryable: false },
   INTENT_EXPIRED: { status: 410, retryable: false },
   PAYLOAD_TOO_LARGE: { status: 413, retryable: false },
+  INVALID_SIGNATURE: { status: 400, retryable: false },
+  RATE_LIMITED: { status: 429, retryable: true },
   RPC_UNAVAILABLE: { status: 503, retryable: true },
   QUESTION_NOT_FOUND: { status: 404, retryable: false },
   PROOF_NOT_FOUND: { status: 404, retryable: false },
