@@ -2,7 +2,7 @@
 
 **Estado:** Vigente P0 · **Versión:** 1.1 · **Fecha:** 2026-11-26
 
-Cómo organizamos el trabajo del 26 nov al 4 dic 2026. Las historias están en el [product backlog](07-product-backlog.md); el orden técnico de dependencias sigue el [backlog ejecutable](01-backlog.md).
+Cómo organizamos el trabajo del 26 nov al 4 dic 2026. Las historias están en el [product backlog](07-product-backlog.md); el orden técnico de dependencias sigue el [backlog ejecutable](01-backlog.md); el avance real y el reparto equipo/agente están en [08-status](08-status.md).
 
 ## 1. Equipo y roles
 

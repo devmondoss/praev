@@ -217,7 +217,7 @@ Las versiones fijadas están en [docs/03-architecture/01-stack.md](docs/03-archi
 
 ## Documentación
 
-Empieza por [AGENTS.md](AGENTS.md), el [scope](docs/02-mvp/01-scope.md), el [plan Scrum](docs/09-execution/06-scrum.md), el [product backlog](docs/09-execution/07-product-backlog.md) y las [decisiones (ADRs)](docs/10-decisions/01-adrs.md).
+Empieza por [AGENTS.md](AGENTS.md), el [scope](docs/02-mvp/01-scope.md), el [plan Scrum](docs/09-execution/06-scrum.md), el [product backlog](docs/09-execution/07-product-backlog.md) (con el [estado y el reparto de trabajo](docs/09-execution/08-status.md)) y las [decisiones (ADRs)](docs/10-decisions/01-adrs.md).
 
 | Carpeta | Contenido |
 |---|---|

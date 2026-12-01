@@ -1,8 +1,8 @@
 # Product backlog: épicas e historias de usuario
 
-**Estado:** Vigente P0 · **Versión:** 1.1 · **Fecha:** 2026-11-26
+**Estado:** Vigente P0 · **Versión:** 1.2 · **Fecha:** 2026-12-01
 
-Desglose del [backlog ejecutable](01-backlog.md) (B01–B15) en historias de usuario para trabajar en sprints. El plan de sprints, las ceremonias y la Definition of Ready/Done están en [06-scrum.md](06-scrum.md). Si una historia contradice un documento dueño (contrato, SQL, API, dominio), manda el documento dueño y se corrige la historia.
+Cada historia lleva su **estado** en la última columna (resumen y reparto de trabajo en [08-status](08-status.md)). Desglose del [backlog ejecutable](01-backlog.md) (B01–B15) en historias de usuario para trabajar en sprints. El plan de sprints, las ceremonias y la Definition of Ready/Done están en [06-scrum.md](06-scrum.md). Si una historia contradice un documento dueño (contrato, SQL, API, dominio), manda el documento dueño y se corrige la historia.
 
 ## 1. Cómo encaja la lógica
 
@@ -67,15 +67,15 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP0 · Fundaciones y entorno
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-01 | Como desarrollador, quiero un proyecto Next.js (App Router, TS estricto, Tailwind, `src/`) con lint, typecheck, test y build, para empezar sobre una base estable | OPS | 3 | S0 | B01, T28 |
-| HU-02 | Como desarrollador, quiero el toolchain Stellar instalado y cuentas testnet separadas, para poder compilar y desplegar el contrato | OPS | 2 | S0 | B05, ADR-018 |
-| HU-03 | Como desarrollador, quiero Postgres local y Neon remoto con un migrador versionado, para persistir la proyección | OPS | 2 | S0 | B01, B06 |
-| HU-04 | Como verificador, quiero la app desplegada en Vercel desde el primer día con `/api/v1/health`, para comprobar que existe y responde | OPS | 2 | S0 | B01, ADR-019 |
-| HU-05 | Como curador, quiero saber en 2 h como máximo si la estación SENAMHI de Chulucanas es utilizable, para decidir GO/NO-GO de la pregunta LIVE | BE | 3 | S0 | B02, A11, T27 |
-| HU-06 | Como desarrollador, quiero CI que ejecute lint, typecheck, Vitest, build, `cargo test` y build del Wasm en cada push, para no romper `main` | OPS | 2 | S3 | T28, 08-quality/05 |
-| HU-45 | Como curador, quiero validar el tipo de cambio diario de BCB (BR), TRM (CO) y BCRA (AR) además del BCRP, para abrir preguntas en varios países | BE | 2 | S1 | ADR-028, 05-data-sources |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-01 | Como desarrollador, quiero un proyecto Next.js (App Router, TS estricto, Tailwind, `src/`) con lint, typecheck, test y build, para empezar sobre una base estable | OPS | 3 | S0 | B01, T28 | Hecha |
+| HU-02 | Como desarrollador, quiero el toolchain Stellar instalado y cuentas testnet separadas, para poder compilar y desplegar el contrato | OPS | 2 | S0 | B05, ADR-018 | Hecha |
+| HU-03 | Como desarrollador, quiero Postgres local y Neon remoto con un migrador versionado, para persistir la proyección | OPS | 2 | S0 | B01, B06 | Hecha |
+| HU-04 | Como verificador, quiero la app desplegada en Vercel desde el primer día con `/api/v1/health`, para comprobar que existe y responde | OPS | 2 | S0 | B01, ADR-019 | Hecha |
+| HU-05 | Como curador, quiero saber en 2 h como máximo si la estación SENAMHI de Chulucanas es utilizable, para decidir GO/NO-GO de la pregunta LIVE | BE | 3 | S0 | B02, A11, T27 | Hecha |
+| HU-06 | Como desarrollador, quiero CI que ejecute lint, typecheck, Vitest, build, `cargo test` y build del Wasm en cada push, para no romper `main` | OPS | 2 | S3 | T28, 08-quality/05 | Pendiente |
+| HU-45 | Como curador, quiero validar el tipo de cambio diario de BCB (BR), TRM (CO) y BCRA (AR) además del BCRP, para abrir preguntas en varios países | BE | 2 | S1 | ADR-028, 05-data-sources | Hecha |
 
 **Criterios de aceptación**
 - **HU-01:** `npm ci && npm run lint && npm run typecheck && npm test && npm run build` pasa en un clon limpio. El árbol sigue [04-repo](../03-architecture/04-repo.md). Existe `.env.example` con las variables de [06-env](../07-engineering/06-env.md). Las versiones reales quedan registradas.
@@ -88,15 +88,15 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP1 · Dominio de praev (`src/domain`)
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-07 | Como curador, quiero que una QuestionSpec v2 se valide (categoría habilitada, país ISO, tiempos ordenados, fuente, regla `sum`/`single`, umbral de referencia, relevancia), para que ninguna pregunta ambigua entre al sistema | BE | 5 | S1 | B03, 04-domain/01, 03 |
-| HU-08 | Como verificador, quiero que spec, tesis y manifests se canonicalicen y hasheen igual en el servidor y en el navegador, y que la tesis se selle con sal, para recalcular pruebas sin confiar en praev | BE | 5 | S1 | B03, T12, T13, T29 |
-| HU-09 | Como taker, quiero al cierre la mediana de las últimas tesis reveladas, la mediana humana y el ancla aparte, para decidir con un consenso independiente | BE | 3 | S2 | A04, T14, T31 |
-| HU-10 | Como maker, quiero que mi Brier se calcule en enteros exactos solo sobre preguntas resueltas y separando LIVE de DEMO, para que mi historial sea justo | BE | 2 | S2 | A07, T15 |
-| HU-11 | Como decisor, quiero que el umbral de acción p* = C/L se calcule exactamente, incluidos los casos borde, para no recibir una recomendación falsa | BE | 2 | S2 | T16, 04-domain/07 |
-| HU-12 | Como resolvedor, quiero una regla genérica `sum`/`single` que invalide datos faltantes o solapados y aplique `>` estricto, para que un error de datos nunca se convierta en un NO | BE | 3 | S1 | T17, T35, 04-domain/09 |
-| HU-46 | Como maker, quiero ver el ancla histórica de cada pregunta, calculada con la misma fuente y fijada antes del cierre, para partir de la frecuencia real | BE | 2 | S1 | ADR-025, 04-domain/06, T33 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-07 | Como curador, quiero que una QuestionSpec v2 se valide (categoría habilitada, país ISO, tiempos ordenados, fuente, regla `sum`/`single`, umbral de referencia, relevancia), para que ninguna pregunta ambigua entre al sistema | BE | 5 | S1 | B03, 04-domain/01, 03 | Hecha |
+| HU-08 | Como verificador, quiero que spec, tesis y manifests se canonicalicen y hasheen igual en el servidor y en el navegador, y que la tesis se selle con sal, para recalcular pruebas sin confiar en praev | BE | 5 | S1 | B03, T12, T13, T29 | Hecha |
+| HU-09 | Como taker, quiero al cierre la mediana de las últimas tesis reveladas, la mediana humana y el ancla aparte, para decidir con un consenso independiente | BE | 3 | S2 | A04, T14, T31 | Hecha |
+| HU-10 | Como maker, quiero que mi Brier se calcule en enteros exactos solo sobre preguntas resueltas y separando LIVE de DEMO, para que mi historial sea justo | BE | 2 | S2 | A07, T15 | Hecha |
+| HU-11 | Como decisor, quiero que el umbral de acción p* = C/L se calcule exactamente, incluidos los casos borde, para no recibir una recomendación falsa | BE | 2 | S2 | T16, 04-domain/07 | Pendiente |
+| HU-12 | Como resolvedor, quiero una regla genérica `sum`/`single` que invalide datos faltantes o solapados y aplique `>` estricto, para que un error de datos nunca se convierta en un NO | BE | 3 | S1 | T17, T35, 04-domain/09 | Hecha |
+| HU-46 | Como maker, quiero ver el ancla histórica de cada pregunta, calculada con la misma fuente y fijada antes del cierre, para partir de la frecuencia real | BE | 2 | S1 | ADR-025, 04-domain/06, T33 | Parcial |
 
 **Criterios de aceptación**
 - **HU-07:** Zod rechaza tiempos desordenados, operador distinto de `gt`, floats, fuente vacía, resolver = curator, `relevance` sin justificación, categoría no habilitada, país no ISO y `single` con `missingPolicy` distinta de `invalidate`. DEMO exige URI `urn:praev:fixture:…`.
@@ -109,13 +109,13 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP2 · Contrato `PraevRegistry`
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-13 | Como curador, quiero crear una pregunta on-chain con su hash de spec, tiempos, resolvedor y modo, para que nadie pueda modificarla después | SC | 5 | S1 | B04, A01, T01–T04 |
-| HU-14 | Como maker, quiero sellar y versionar el compromiso de mi tesis solo antes del cierre, sin que nadie publique por mí, para demostrar qué creía antes del resultado sin que me copien | SC | 5 | S1 | B04, A02, A03, T05–T08, ADR-026 |
-| HU-15 | Como resolvedor, quiero resolver o invalidar dentro de mi ventana con el hash de la evidencia (y el curador cancelar antes del cierre), con estado terminal inmutable | SC | 3 | S1 | B04, A06, T09–T11 |
-| HU-16 | Como desarrollador, quiero eventos tipados con `#[contractevent]` y `extend_ttl` en cada escritura, para reconstruir el estado y que nada se archive durante la evaluación | SC | 2 | S1 | 06-stellar/03, ADR-020 |
-| HU-17 | Como verificador, quiero el contrato desplegado en testnet con su ID, hash del Wasm y tx registrados, y los bindings TS generados, para comprobarlo en el explorador | SC | 3 | S1 | B05, A10 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-13 | Como curador, quiero crear una pregunta on-chain con su hash de spec, tiempos, resolvedor y modo, para que nadie pueda modificarla después | SC | 5 | S1 | B04, A01, T01–T04 | Hecha |
+| HU-14 | Como maker, quiero sellar y versionar el compromiso de mi tesis solo antes del cierre, sin que nadie publique por mí, para demostrar qué creía antes del resultado sin que me copien | SC | 5 | S1 | B04, A02, A03, T05–T08, ADR-026 | Hecha |
+| HU-15 | Como resolvedor, quiero resolver o invalidar dentro de mi ventana con el hash de la evidencia (y el curador cancelar antes del cierre), con estado terminal inmutable | SC | 3 | S1 | B04, A06, T09–T11 | Hecha |
+| HU-16 | Como desarrollador, quiero eventos tipados con `#[contractevent]` y `extend_ttl` en cada escritura, para reconstruir el estado y que nada se archive durante la evaluación | SC | 2 | S1 | 06-stellar/03, ADR-020 | Hecha |
+| HU-17 | Como verificador, quiero el contrato desplegado en testnet con su ID, hash del Wasm y tx registrados, y los bindings TS generados, para comprobarlo en el explorador | SC | 3 | S1 | B05, A10 | Hecha |
 
 **Criterios de aceptación**
 - **HU-13:** constructor con `curator`; `create_question` exige `curator.require_auth()`, resolver ≠ curator, tiempos ordenados, `now < closes_at`, modo válido y hash distinto de cero. Duplicado → `Exists`. Tests sin `mock_all_auths` indiscriminado.
@@ -126,13 +126,13 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP3 · Persistencia, API e indexación
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-18 | Como desarrollador, quiero la migración inicial y repositorios con consultas parametrizadas, para guardar la proyección y los bytes sin perder integridad | BE | 3 | S1 | B06, 07-engineering/01 |
-| HU-19 | Como visitante, quiero que lo que ocurre en la cadena aparezca en la app, para ver datos confirmados y no promesas | BE | 5 | S1 | B08, T19 |
-| HU-20 | Como visitante, quiero endpoints públicos de preguntas y pronósticos con errores en un formato estándar, para que la UI y terceros lean los datos | BE | 3 | S1 | 07-engineering/02, 03 |
-| HU-21 | Como verificador, quiero endpoints de evidencia, prueba y makers, para descargar los bytes exactos y recalcular por mi cuenta | BE | 3 | S2 | 07-engineering/02 |
-| HU-47 | Como maker, quiero que nadie vea mi tesis antes del cierre y que al cerrar se revele y se pueda comprobar contra mi compromiso, o revelarla yo con mi recibo, para competir sin que me copien | BE | 2 | S2 | ADR-026, A12, T30, T32 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-18 | Como desarrollador, quiero la migración inicial y repositorios con consultas parametrizadas, para guardar la proyección y los bytes sin perder integridad | BE | 3 | S1 | B06, 07-engineering/01 | Hecha |
+| HU-19 | Como visitante, quiero que lo que ocurre en la cadena aparezca en la app, para ver datos confirmados y no promesas | BE | 5 | S1 | B08, T19 | Hecha |
+| HU-20 | Como visitante, quiero endpoints públicos de preguntas y pronósticos con errores en un formato estándar, para que la UI y terceros lean los datos | BE | 3 | S1 | 07-engineering/02, 03 | Hecha |
+| HU-21 | Como verificador, quiero endpoints de evidencia, prueba y makers, para descargar los bytes exactos y recalcular por mi cuenta | BE | 3 | S2 | 07-engineering/02 | Parcial |
+| HU-47 | Como maker, quiero que nadie vea mi tesis antes del cierre y que al cerrar se revele y se pueda comprobar contra mi compromiso, o revelarla yo con mi recibo, para competir sin que me copien | BE | 2 | S2 | ADR-026, A12, T30, T32 | Hecha |
 
 **Criterios de aceptación**
 - **HU-18:** `001_initial.sql` aplicada según [01-database](../07-engineering/01-database.md) v1.1: `thesis_payloads`, `forecasts` con compromiso, `baselines` con `sample_size`, `question_proposals`, `cancel_reason_hash` y `ai_runs` con `kind`, `provider`, `adapter_version` y tokens. Se verifica el hash antes de insertar bytes. No existe tabla de score.
@@ -143,13 +143,13 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP4 · Operación: curaduría, evidencia y resolución
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-22 | Como curador, quiero un comando que valide la spec, calcule hashes y el ancla, cree la pregunta on-chain y la registre, para publicar preguntas sin panel de administración | BE | 3 | S1 | B07, A01 |
-| HU-23 | Como presentador de la demo, quiero sembrar una pregunta DEMO con ventanas reales cortas y fixtures etiquetados, para tener un ciclo resoluble en testnet | BE | 2 | S1 | B07, 02-mvp/03 |
-| HU-24 | Como resolvedor, quiero un comando que cargue la evidencia, construya el manifest, me muestre un preview y firme tras mi confirmación, para resolver de forma auditable | BE | 5 | S1 | B07, A06 |
-| HU-44 | Como resolvedor, quiero adaptadores de series para SENAMHI y BCRP (y los países con GO de HU-45) detrás de la misma interfaz, para resolver cualquier pregunta con una sola tubería | BE | 3 | S1 | ADR-028, 05-data-sources |
-| HU-25 | Como curador, quiero publicar las preguntas LIVE (tipo de cambio de cada día hábil y la lluvia de Chulucanas) antes de su cierre, para acumular resoluciones reales | BE | 3 | S1 (29 nov) | A11, A15, 02-mvp/02 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-22 | Como curador, quiero un comando que valide la spec, calcule hashes y el ancla, cree la pregunta on-chain y la registre, para publicar preguntas sin panel de administración | BE | 3 | S1 | B07, A01 | Hecha |
+| HU-23 | Como presentador de la demo, quiero sembrar una pregunta DEMO con ventanas reales cortas y fixtures etiquetados, para tener un ciclo resoluble en testnet | BE | 2 | S1 | B07, 02-mvp/03 | Hecha |
+| HU-24 | Como resolvedor, quiero un comando que cargue la evidencia, construya el manifest, me muestre un preview y firme tras mi confirmación, para resolver de forma auditable | BE | 5 | S1 | B07, A06 | Hecha |
+| HU-44 | Como resolvedor, quiero adaptadores de series para SENAMHI y BCRP (y los países con GO de HU-45) detrás de la misma interfaz, para resolver cualquier pregunta con una sola tubería | BE | 3 | S1 | ADR-028, 05-data-sources | Parcial |
+| HU-25 | Como curador, quiero publicar las preguntas LIVE (tipo de cambio de cada día hábil y la lluvia de Chulucanas) antes de su cierre, para acumular resoluciones reales | BE | 3 | S1 (29 nov) | A11, A15, 02-mvp/02 | En curso |
 
 **Criterios de aceptación**
 - **HU-22:** `npm run question:create -- <spec.json>` falla con exit ≠ 0 si falta un parámetro o variable; guarda `spec_bytes` exactos; fija el ancla (HU-46); espera SUCCESS y reconcilia. `npm run question:fx -- --date <D>` genera la spec desde la plantilla de [12-categories](../04-domain/12-categories.md).
@@ -160,12 +160,12 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP5 · Radar y detalle de pregunta
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-26 | Como visitante, quiero una interfaz sobria con el sistema visual de praev, usable en móvil y con teclado, para leer sin fricción | FE | 3 | S1 | 01-product/03, 04, 08 |
-| HU-27 | Como visitante, quiero un Radar con las preguntas, filtros y la etiqueta DEMO siempre visible, para entender en 20 segundos qué merece atención | FE | 3 | S1 | B09, A09, 01-product/05 |
-| HU-28 | Como visitante, quiero el detalle de una pregunta con estado, tesis selladas o consenso revelado, ancla, gráfico de la serie, brief, regla, fuente, quién la propuso y resultado, para evaluarla por mi cuenta | FE | 5 | S2 | B09, 01-product/06 |
-| HU-29 | Como visitante, quiero una página de metodología, para entender cómo se elige, pronostica y resuelve, y sus límites | FE | 1 | S3 | 01-product/03 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-26 | Como visitante, quiero una interfaz sobria con el sistema visual de praev, usable en móvil y con teclado, para leer sin fricción | FE | 3 | S1 | 01-product/03, 04, 08 | En revisión |
+| HU-27 | Como visitante, quiero un Radar con las preguntas, filtros y la etiqueta DEMO siempre visible, para entender en 20 segundos qué merece atención | FE | 3 | S1 | B09, A09, 01-product/05 | Hecha |
+| HU-28 | Como visitante, quiero el detalle de una pregunta con estado, tesis selladas o consenso revelado, ancla, gráfico de la serie, brief, regla, fuente, quién la propuso y resultado, para evaluarla por mi cuenta | FE | 5 | S2 | B09, 01-product/06 | Parcial |
+| HU-29 | Como visitante, quiero una página de metodología, para entender cómo se elige, pronostica y resuelve, y sus límites | FE | 1 | S3 | 01-product/03 | Pendiente |
 
 **Criterios de aceptación**
 - **HU-26:** tokens de color, Inter o fuente del sistema con números tabulares, header con `praev.`, Radar, Makers, Proponer, Metodología, indicador Testnet y botón de wallet; footer con disclaimer. Contraste AA comprobado, foco visible, 360 px y zoom 200 %.
@@ -175,13 +175,13 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP6 · Maker humano: tesis sellada con wallet
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-30 | Como maker, quiero conectar mi wallet y ver mi cuenta y la red, para saber con qué identidad voy a firmar | FE | 2 | S2 | B10, 06-stellar/05 |
-| HU-31 | Como maker, quiero firmar el compromiso de mi tesis con mi wallet y que el servidor solo acepte la transacción que preparó, para sellarla en Stellar | BE+FE | 5 | S2 | B10, A02, A03, T20, T21 |
-| HU-48 | Como maker, quiero armar mi tesis (probabilidad, ancla, factores, evidencia, qué me haría cambiar de opinión) y descargar mi recibo de sellado, para fundamentar mi pronóstico y poder probarlo | FE | 5 | S2 | ADR-025, 04-domain/04 |
-| HU-51 | Como Product Owner, quiero invitar makers reales y darles una guía corta, para que el perfil y el consenso tengan personas detrás y no solo al equipo | OPS | 2 | S2 | ADR-024 |
-| HU-32 | Como maker, quiero ver el estado real de mi transacción y conservar mi borrador si algo falla, para no perder trabajo ni creer en un éxito falso | FE | 3 | S2 | B10, T23 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-30 | Como maker, quiero conectar mi wallet y ver mi cuenta y la red, para saber con qué identidad voy a firmar | FE | 2 | S2 | B10, 06-stellar/05 | En revisión |
+| HU-31 | Como maker, quiero firmar el compromiso de mi tesis con mi wallet y que el servidor solo acepte la transacción que preparó, para sellarla en Stellar | BE+FE | 5 | S2 | B10, A02, A03, T20, T21 | En revisión |
+| HU-48 | Como maker, quiero armar mi tesis (probabilidad, ancla, factores, evidencia, qué me haría cambiar de opinión) y descargar mi recibo de sellado, para fundamentar mi pronóstico y poder probarlo | FE | 5 | S2 | ADR-025, 04-domain/04 | En revisión |
+| HU-51 | Como Product Owner, quiero invitar makers reales y darles una guía corta, para que el perfil y el consenso tengan personas detrás y no solo al equipo | OPS | 2 | S2 | ADR-024 | Pendiente |
+| HU-32 | Como maker, quiero ver el estado real de mi transacción y conservar mi borrador si algo falla, para no perder trabajo ni creer en un éxito falso | FE | 3 | S2 | B10, T23 | En revisión |
 
 **Criterios de aceptación**
 - **HU-30:** Stellar Wallets Kit 2.8.0 con Varial/Freighter; muestra cuenta y Testnet; rechaza mainnet en UI, API y scripts. Conectar no crea sesión en el servidor.
@@ -192,11 +192,11 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP7 · Agente de IA: brief y rival
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-33 | Como maker, quiero competir contra un rival de IA que sella su propia tesis con evidencia anterior al corte, para saber si mi juicio aporta más que una máquina | BE | 5 | S2 | B11, 05-ai/01–03, T18, ADR-027 |
-| HU-34 | Como operador, quiero revisar el resultado y que el agente firme con su propia cuenta, registrando modelo, proveedor y versión, para que su historial sea auditable | BE | 3 | S2 | B11, A02, 04-domain/11 |
-| HU-49 | Como maker, quiero un brief de evidencia por pregunta, igual para todos y sin probabilidad sugerida, para investigar más rápido sin que la IA piense por mí | BE | 3 | S2 | ADR-027, 05-ai/02 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-33 | Como maker, quiero competir contra un rival de IA que sella su propia tesis con evidencia anterior al corte, para saber si mi juicio aporta más que una máquina | BE | 5 | S2 | B11, 05-ai/01–03, T18, ADR-027 | Bloqueada |
+| HU-34 | Como operador, quiero revisar el resultado y que el agente firme con su propia cuenta, registrando modelo, proveedor y versión, para que su historial sea auditable | BE | 3 | S2 | B11, A02, 04-domain/11 | Bloqueada |
+| HU-49 | Como maker, quiero un brief de evidencia por pregunta, igual para todos y sin probabilidad sugerida, para investigar más rápido sin que la IA piense por mí | BE | 3 | S2 | ADR-027, 05-ai/02 | Bloqueada |
 
 **Criterios de aceptación**
 - **HU-33:** salida `ThesisOutput` convertida en `ThesisPayload` sellado; `text.format` `json_schema` estricto con `provider.require_parameters: true`; Zod valida el esquema; IDs de evidencia inventados, refusal, salida incompleta o mezcla de abstención con número → no se firma. Timeout de 45 s y un solo reintento. El outcome nunca llega al prompt.
@@ -205,11 +205,11 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP8 · Lado taker: propuesta y Decision Register
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-50 | Como taker, quiero proponer una pregunta con mi contexto de decisión, fecha límite y umbral de referencia, firmada con mi wallet, para que los makers pronostiquen lo que necesito decidir | BE+FE | 3 | S2 | ADR-030, A14, T36 |
-| HU-35 | Como taker, quiero introducir el coste de actuar y la pérdida evitable y ver si la probabilidad cruza mi umbral, para saber si conviene revisar una alternativa | FE | 3 | S2 | B12, 04-domain/07 |
-| HU-36 | Como taker, quiero guardar mi decisión con la probabilidad de ese momento, exportarla y revisarla cuando se resuelva la pregunta, para aprender de mis decisiones | FE | 3 | S2 | B12, A05, T24 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-50 | Como taker, quiero proponer una pregunta con mi contexto de decisión, fecha límite y umbral de referencia, firmada con mi wallet, para que los makers pronostiquen lo que necesito decidir | BE+FE | 3 | S2 | ADR-030, A14, T36 | Pendiente |
+| HU-35 | Como taker, quiero introducir el coste de actuar y la pérdida evitable y ver si la probabilidad cruza mi umbral, para saber si conviene revisar una alternativa | FE | 3 | S2 | B12, 04-domain/07 | Pendiente |
+| HU-36 | Como taker, quiero guardar mi decisión con la probabilidad de ese momento, exportarla y revisarla cuando se resuelva la pregunta, para aprender de mis decisiones | FE | 3 | S2 | B12, A05, T24 | Pendiente |
 
 **Criterios de aceptación**
 - **HU-50:** formulario en `/proponer` sin montos; propuesta canónica firmada con `signMessage` de Wallets Kit; `POST /proposals` verifica la firma y la dirección; `npm run proposals:list` para el curador; al publicar, `requester` queda en la spec.
@@ -218,11 +218,11 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP9 · Reputación y verificación pública
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-43 | Como taker, quiero las métricas de cada maker (Brier, skill frente al ancla, acierto, calibración, frente al consenso, frente a la IA y P&L de decisión), para saber a quién creerle | BE | 5 | S2 | ADR-029, 04-domain/10, A13, T34 |
-| HU-37 | Como taker, quiero la lista de makers y el perfil de cada uno al estilo de un historial de trader, filtrable por categoría y horizonte, para elegir en quién confiar | FE | 5 | S2 | B13, 01-product/07 |
-| HU-38 | Como verificador, quiero recalcular en mi navegador los hashes de una pregunta y compararlos con el contrato, para comprobar la prueba sin confiar en praev | FE | 5 | S2 | B13, A08, T26 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-43 | Como taker, quiero las métricas de cada maker (Brier, skill frente al ancla, acierto, calibración, frente al consenso, frente a la IA y P&L de decisión), para saber a quién creerle | BE | 5 | S2 | ADR-029, 04-domain/10, A13, T34 | Parcial |
+| HU-37 | Como taker, quiero la lista de makers y el perfil de cada uno al estilo de un historial de trader, filtrable por categoría y horizonte, para elegir en quién confiar | FE | 5 | S2 | B13, 01-product/07 | Parcial |
+| HU-38 | Como verificador, quiero recalcular en mi navegador los hashes de una pregunta y compararlos con el contrato, para comprobar la prueba sin confiar en praev | FE | 5 | S2 | B13, A08, T26 | Hecha |
 
 **Criterios de aceptación**
 - **HU-43:** funciones puras en `src/domain` con los ejemplos exactos de [10-reputation](../04-domain/10-reputation.md); consenso *leave-one-out*; P&L de decisión solo con `referenceThresholdBps`; cohortes por modo, categoría y horizonte.
@@ -231,12 +231,12 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 
 ### EP10 · Calidad, release y demo
 
-| ID | Historia | Track | Pts | Sprint | Trazabilidad |
-|---|---|---|---:|---|---|
-| HU-39 | Como desarrollador, quiero los controles de seguridad básicos, para que la app pública no sea fácil de abusar | BE | 3 | S3 | 08-quality/01, 05 |
-| HU-40 | Como verificador, quiero un ciclo real completo en testnet documentado con su matriz de pruebas, para confiar en que funciona | QA | 5 | S3 | B14, T22–T25 |
-| HU-41 | Como verificador, quiero un README final con la evidencia y las instrucciones de ejecución, para reproducir praev desde un clon limpio | QA | 2 | S3 | B15, A10 |
-| HU-42 | Como jurado, quiero un video de 3 minutos como máximo y la entrega en APEX confirmada, para evaluar praev | QA | 3 | S3 | B15, 09-execution/03 |
+| ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
+|---|---|---|---:|---|---|---|
+| HU-39 | Como desarrollador, quiero los controles de seguridad básicos, para que la app pública no sea fácil de abusar | BE | 3 | S3 | 08-quality/01, 05 | Parcial |
+| HU-40 | Como verificador, quiero un ciclo real completo en testnet documentado con su matriz de pruebas, para confiar en que funciona | QA | 5 | S3 | B14, T22–T25 | Parcial |
+| HU-41 | Como verificador, quiero un README final con la evidencia y las instrucciones de ejecución, para reproducir praev desde un clon limpio | QA | 2 | S3 | B15, A10 | Pendiente |
+| HU-42 | Como jurado, quiero un video de 3 minutos como máximo y la entrega en APEX confirmada, para evaluar praev | QA | 3 | S3 | B15, 09-execution/03 | Pendiente |
 
 **Criterios de aceptación**
 - **HU-39:** rate limit en prepare y submit (≈10/min por IP o address, en DB o en el hosting); CSP; allowlist HTTPS contra SSRF; límites de payload; logs estructurados sin XDR completos, prompts ni secretos.
@@ -268,3 +268,17 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 | **Total** | **51 historias** | **165** |
 
 La re-estimación del 26 nov (ADR-024 a ADR-030) sube el total de 135 a 165 puntos. Es más de lo que la velocidad de S0 garantiza: el [orden de recorte](06-scrum.md#7-capacidad-y-plan-de-recorte) dice qué se simplifica primero sin romper la lógica.
+
+### Avance al 1 dic 2026
+
+| Estado | Historias | Puntos |
+|---|---:|---:|
+| Hecha | 25 | 81 |
+| En revisión (construida; falta una prueba manual) | 5 | 18 |
+| Parcial | 8 | 31 |
+| En curso | 1 | 3 |
+| Bloqueada (falta la clave del LLM) | 3 | 11 |
+| Pendiente | 9 | 21 |
+| **Total** | **51** | **165** |
+
+Por pista: contrato `SC` 18 de 18 puntos hechos; backend `BE` 46 de 78 hechos (16 parciales, 11 bloqueados); frontend `FE` 8 de 38 hechos (13 en revisión, 10 parciales, 7 pendientes). Los puntos «Hecha» no incluyen lo parcial: cuando una historia se cierra, se actualiza esta tabla.
