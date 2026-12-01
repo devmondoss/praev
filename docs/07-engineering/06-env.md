@@ -1,6 +1,6 @@
 # Variables de entorno y configuración
 
-**Estado:** P0; plantilla no secretos · **Versión:** 1.2 · **Fecha:** 2026-11-28
+**Estado:** P0; plantilla no secretos · **Versión:** 1.3 · **Fecha:** 2026-12-01
 
 Copiar bloque a `.env.example`; valores reales en `.env.local` o gestor del deploy. Validar al arranque con Zod. Scripts cargan env de forma explícita (Next loadEnvConfig o mecanismo equivalente documentado).
 ```dotenv
@@ -21,3 +21,5 @@ RPC URL pública solo si no contiene API key; si requiere credencial, proxy serv
 No fallback silencioso a mainnet, mock o fixture por falta de env. `demo` es bandera de datos, no de red. Read-only puede mostrar estado de configuración faltante, pero no permite firmar. `.gitignore`: .env*, excepto .env.example, `.stellar/`, target, node_modules, playwright artifacts con secretos. Criterio: build sin exponer secret, grep de bundle público, fail closed al faltar chain.
 
 **Direcciones operativas (28 nov).** `PRAEV_CURATOR_ADDRESS`, `PRAEV_RESOLVER_ADDRESS` y `PRAEV_AGENT_ADDRESS` se validan como StrKey `G…` en `src/lib/env.ts`. Son públicas; las claves siguen solo en el keystore de stellar-cli. `question:create` exige `PRAEV_RESOLVER_ADDRESS` y, si está definido, que `PRAEV_CURATOR_ADDRESS` sea el curador de `deployment.json`. `PRAEV_CURATOR_KEY` (opcional, por defecto `curator`) es el **nombre** de la identidad en el keystore, nunca un secreto.
+
+**Agente de IA (1 dic):** `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` son opcionales para la app y se leen solo en los scripts del operador (`agent:*`); sin ellos el agente solo corre con `--fixture` sobre preguntas DEMO. Nunca se exponen al navegador ni se escriben en logs.

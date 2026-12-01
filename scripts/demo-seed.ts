@@ -17,6 +17,7 @@ import { precipitationSpec } from "@/domain/questions/templates/precipitation";
 import { DEPLOYMENT, explorerTxUrl } from "@/lib/stellar/deployment";
 import { runIndexer } from "@/server/chain/indexer";
 import { setBaseline } from "@/server/db/baselines";
+import { insertResolutionEvidence } from "@/server/db/resolution";
 import { sealForecast } from "@/server/forecasts/seal";
 import { createQuestion } from "@/server/questions/create";
 import { Client } from "@/server/stellar/bindings";
@@ -70,6 +71,18 @@ run(async () => {
       method: "control",
       sampleSize: 0,
       fixedAt: ctx.now(),
+    });
+    // Evidencia fixture para el rival/brief de DEMO: etiquetada y sin un resultado.
+    await insertResolutionEvidence(ctx.db, {
+      questionId: spec.id,
+      purpose: "forecast",
+      sourceUrl: spec.source.url,
+      sourceLabel: "Simulación técnica, no observación oficial",
+      retrievedAt: ctx.now(),
+      mime: "application/json",
+      bytes: new TextEncoder().encode(
+        JSON.stringify({ label: "Simulación técnica, no observación oficial", nota: "Lluvia ficticia de los últimos 7 días en mm: 0, 0, 2.5, 0, 6, 0.5, 3" }),
+      ),
     });
     console.log(`pregunta ${spec.id} creada: ${explorerTxUrl(created.txHash ?? "")}`);
 

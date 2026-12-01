@@ -23,6 +23,9 @@ export const serverEnvSchema = z.object({
   PRAEV_CURATOR_ADDRESS: account.optional(),
   PRAEV_RESOLVER_ADDRESS: account.optional(),
   PRAEV_AGENT_ADDRESS: account.optional(),
+  // Agente de IA (OpenRouter), solo en el servidor y solo desde los scripts del operador.
+  OPENROUTER_API_KEY: z.string().min(1).optional(),
+  OPENROUTER_MODEL: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

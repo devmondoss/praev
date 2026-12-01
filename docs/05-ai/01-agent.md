@@ -1,6 +1,6 @@
 # Agente de IA: brief de evidencia y rival de referencia
 
-**Estado:** P0 · **Versión:** 1.2 · **Fecha:** 2026-11-26
+**Estado:** P0 · **Versión:** 1.3 · **Fecha:** 2026-12-01
 
 **Dos funciones, un runner (ADR-027).** (a) **Brief de evidencia:** resume la evidencia admitida de una pregunta para todos los makers por igual, sin probabilidad; lo dispara el operador (`npm run agent:brief`) y se publica tras su revisión. (b) **Rival de referencia:** sella su propia tesis con la cuenta `agent` (`npm run agent:forecast`), por el mismo camino que un humano, y aparece en el perfil como IA. El brief se genera **antes** de que el rival pronostique y con el mismo bundle, para que el rival no tenga ventaja informativa sobre los humanos. La IA nunca sugiere la probabilidad a un humano. No hay endpoint público que llame al LLM.
 
@@ -9,3 +9,14 @@ Implementar un solo runner TS server-side. Input: QuestionSpec congelada, eviden
 Flujo: cargar spec → verificar OPEN y cutoff → normalizar evidence → llamada a OpenRouter (API Responses) con `text.format` `json_schema` estricto y `provider.require_parameters: true` para enrutar solo a proveedores que cumplen el esquema → Zod parse y cross-check → guardar output y metadata → revisión operador → simular/firma/envío → reconciliar. Timeout por llamada 45s propuesto, máximo 1 retry transitorio, cap de input 12k tokens propuesto; no repetir ante refusal. Modelo configurable vía `OPENROUTER_MODEL` (ID de OpenRouter, p. ej. `proveedor/modelo`); elegir uno que soporte `structured_outputs` en su página de modelo, no inventar ID. Guardar en `ai_runs` el modelo y el proveedor que OpenRouter devuelva realmente, porque el enrutado puede variar. No almacenar prompts con secretos ni cadena de pensamiento; sí rationale conciso. Si API falla, marcar abstención/error; modo fixture explícito no satisface agente vivo.
 
 P1 varios agentes makers independientes, separar Scout/Curator/Critic/Monitor, RAG, statistical forecasts, ensembles independientes. No framework multiagente hoy. Fuente: [OpenRouter structured outputs](https://openrouter.ai/docs/features/structured-outputs).
+
+## Implementación (1 dic, HU-33, HU-34, HU-49)
+
+Código: contrato y validaciones en `src/domain/ai/schema.ts`; cliente OpenRouter, bundle y runner en `src/server/ai/`; CLI `npm run agent:brief -- <id>` y `npm run agent:forecast -- <id>` (`scripts/agent.ts`). **Verificado con un LLM falso y un `fetch` simulado; la corrida real espera `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` en `.env.local`.**
+
+- **Flujo:** corrida → validación → `ai_runs` (modelo y proveedor que OpenRouter dice haber usado, versión del prompt, corte, tokens; sin prompts ni cadena de pensamiento) → el operador ve la salida y confirma → el brief se publica o el forecast se sella con la cuenta `agent` por el mismo `sealForecast` que un maker → reconciliación.
+- **Cliente:** API Responses con `text.format` `json_schema` estricto (derivado de Zod) y `provider.require_parameters: true`; timeout de 45 s; un único reintento ante 429/5xx/timeout y ninguno ante un rechazo. Un rechazo, una respuesta incompleta o vacía quedan como `error`; **nunca** se convierten en 50 %.
+- **Validación (rechaza):** fuera de esquema o con campos extra, probabilidad fuera de rango o no entera, abstención con número, forecast sin número, ids que no están en la evidencia suministrada, evidencia posterior al corte, ids repetidos entre apoyo y contradicción, y —en el brief— cualquier porcentaje o probabilidad de pronóstico. El id de la pregunta, la dirección, la hora, la procedencia y la sal los pone la aplicación. Se registra la diferencia del ancla del modelo con la de praev.
+- **Evidencia admitida:** solo lo guardado como `forecast` en `evidence` (los datos de la fuente oficial que respaldan el ancla), con un resumen acotado (1500 caracteres) y publicado antes del corte. Sin evidencia, abstención sin llamar al modelo.
+- **Modo fixture:** `--fixture` solo en preguntas DEMO; devuelve una salida fija etiquetada (`fixture-demo`, proveedor `fixture`, «no es una predicción real»).
+- **Brief publicado:** `GET /questions/{id}` lo devuelve en `brief` (con modelo, proveedor y corte) y el detalle de la pregunta lo muestra como «Brief de evidencia», solo tras publicarlo el operador.

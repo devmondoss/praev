@@ -4,6 +4,7 @@ import { CATEGORY_IDS } from "@/domain/questions/categories";
 import { isStellarAccountId } from "@/lib/schemas/stellar";
 import { consensusOf } from "@/lib/consensus";
 import { DEPLOYMENT, explorerContractUrl, explorerTxUrl } from "@/lib/stellar/deployment";
+import { getPublishedBrief } from "@/server/db/ai-runs";
 import { getBaseline } from "@/server/db/baselines";
 import { countSealedMakers } from "@/server/db/forecasts";
 import { getQuestion, getSpecBytes, listQuestionsPage, type StoredQuestion } from "@/server/db/questions";
@@ -102,6 +103,7 @@ export async function getQuestionApi(db: Db, deploymentId: string, rawId: string
     );
   }
   const anchor = await getBaseline(db, q.id);
+  const briefRun = await getPublishedBrief(db, q.id);
   return {
     spec: q.spec,
     status: q.status,
@@ -116,7 +118,14 @@ export async function getQuestionApi(db: Db, deploymentId: string, rawId: string
       sampleSize: anchor.sampleSize,
       fixedAt: anchor.fixedAt,
     },
-    brief: null,
+    // Solo el brief que el operador revisó y publicó; nunca trae una probabilidad (se valida al generarlo).
+    brief: briefRun && {
+      ...(briefRun.output as { items: { evidenceId: string; summary: string; bearing: "toward_yes" | "toward_no" | "neutral" }[]; dataNotes: string[]; limitations: string[] }),
+      model: briefRun.model,
+      provider: briefRun.provider,
+      promptVersion: briefRun.promptVersion,
+      cutoff: briefRun.cutoff,
+    },
     resolution: await resolutionOf(db, q.id),
   };
 }

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BriefBlock } from "@/components/question/brief-block";
 import { DecisionSimulator } from "@/components/question/decision-simulator";
 import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
@@ -130,6 +131,8 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
           {spec.requester ? <p className="text-xs text-muted-foreground">Propuesta por {shortAddress(spec.requester)}</p> : null}
         </div>
       </section>
+
+      {detail.brief ? <BriefBlock brief={detail.brief} /> : null}
 
       <section aria-labelledby="regla" className="flex flex-col gap-3">
         <SectionRule id="regla" title="Cómo se resuelve" />
