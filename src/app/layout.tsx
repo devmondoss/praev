@@ -4,7 +4,7 @@ import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/goog
 import { BottomNav } from "@/components/ui/bottom-nav";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
-import { THEME_KEY } from "@/components/ui/theme-toggle";
+import { THEME_KEY } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";

@@ -3,8 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-
-export const THEME_KEY = "praev-theme";
+import { THEME_KEY } from "@/lib/theme";
 
 /**
  * Alterna claro/oscuro. El tema inicial lo fija el script de layout.tsx antes

@@ -93,3 +93,10 @@ describe("navegación activa", () => {
     expect(activeNavHref(null)).toBeNull();
   });
 });
+
+describe("preferencia de tema", () => {
+  it("la clave es una cadena real (un módulo cliente la exportaría como referencia)", async () => {
+    const { THEME_KEY } = await import("@/lib/theme");
+    expect(THEME_KEY).toBe("praev-theme");
+  });
+});
