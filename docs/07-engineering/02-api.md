@@ -1,6 +1,6 @@
 # API REST y contratos de transporte
 
-**Estado:** P0 especificación · **Versión:** 1.3 · **Fecha:** 2026-12-01
+**Estado:** P0 especificación · **Versión:** 1.4 · **Fecha:** 2026-12-01
 
 Base `/api/v1`, JSON UTF-8; timestamps Unix segundos; bps integer; IDs UUID; hashes lowercase hex. Lecturas públicas, sin credenciales. Escrituras de usuario son preparación y envío de tx, no autoridad de negocio. Admin por CLI local, no ruta pública de resolución.
 
@@ -31,7 +31,7 @@ No endpoint para actualizar forecast existente. `GET proof` incluye bytes de spe
 
 ## Implementación de lectura (1 dic, HU-20)
 
-Implementados: `GET /questions`, `/questions/{id}`, `/questions/{id}/forecasts`, `/proof/{id}` y `/health`; el resto de la tabla sigue pendiente (Sprint 2). Código en `src/server/api/` y `src/app/api/v1/`.
+Implementados: `GET /questions`, `/questions/{id}`, `/questions/{id}/forecasts`, `/proof/{id}`, `/makers`, `/makers/{address}` y `/health`; el resto de la tabla sigue pendiente (Sprint 2). Código en `src/server/api/` y `src/app/api/v1/`.
 
 - **Filtros** `mode`, `status`, `category` con allowlist (y `address` en `/forecasts` para conocer la siguiente versión de un maker); `limit` 1–50 (20 por defecto); cursor opaco (base64url) con paginación por clave `(closes_at, id)` o `(address, seq)`. Un valor fuera de la lista o un cursor roto es `400 INVALID_INPUT`.
 - **Errores** con el envelope `{error:{code,message,requestId,retryable}}`, `x-request-id` y sin stack ni SQL; una caída de la base es `503 DB_UNAVAILABLE` con `retryable: true`. Un borrador se ve como una pregunta que no existe (404).

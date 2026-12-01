@@ -1,6 +1,6 @@
 # Perfil del maker: Brier, calibración y métricas de historial
 
-**Estado:** P0 determinista · **Versión:** 2.0 · **Fecha:** 2026-11-26
+**Estado:** P0 determinista · **Versión:** 2.1 · **Fecha:** 2026-12-01
 
 El perfil de un maker es su historial auditado, como el de un trader (ADR-029). Todas las métricas se **recalculan** desde la cadena y los payloads revelados; no existe tabla de reputación editable.
 
@@ -22,3 +22,7 @@ El perfil de un maker es su historial auditado, como el de un trader (ADR-029). 
 **Ejemplos.** DEMO y=1: A=.7 → .09; B=.6 → .16; ancla control .5 → .25. y=0, p=.7 → .49. p=1, y=1 → 0; p=1, y=0 → 1. P&L de decisión con t=5500, y=1: maker p=7000 actúa → coste 5500; ancla 5000 no actúa → coste 10000; valor +4500 (45 % de L). Con y=0 el mismo maker pierde 5500 frente al ancla.
 
 P1: intervalos de incertidumbre, log score, detección de Sybil y copia, cohortes por versión de modelo. Una sola muestra no demuestra skill.
+
+## Implementación (1 dic, HU-37, HU-43 parcial)
+
+`src/domain/reputation/metrics.ts` (puro) y `src/server/db/scoring.ts`. Implementadas: Brier, skill frente al ancla (sobre el mismo subconjunto; N/D sin ancla o con ancla perfecta), tasa de acierto (p = 5000 aparte) y la etiqueta «Provisional» con n < 20, siempre por modo (LIVE y DEMO nunca se mezclan). La base de cálculo sale de SQL: de cada maker, la última versión **sellada en la cadena y con payload guardado**, en preguntas con outcome 0/1; INVALID, CANCELLED, pendientes y compromisos sin tesis no puntúan; no hay tabla de score. Con el ciclo DEMO real salieron exactamente los ejemplos de arriba: A 0,090, rival IA 0,160 (ancla de control 0,25). **Pendiente (recorte previsto):** calibración, frente al consenso, frente a la IA, P&L de decisión y filtros por horizonte.
