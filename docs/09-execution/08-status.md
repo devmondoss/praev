@@ -10,13 +10,13 @@ El detalle de cada historia está en la columna *Estado* del [product backlog](0
 
 ## 2. Cómo vamos
 
-**165 puntos en 51 historias:** 105 hechos (64 %), 32 construidos y pendientes de una prueba manual o real, 23 parciales y 5 pendientes.
+**165 puntos en 51 historias:** 107 hechos (65 %), 32 construidos y pendientes de una prueba manual o real, 21 parciales y 5 pendientes.
 
 | Estado | Historias | Puntos |
 |---|---:|---:|
-| Hecha | 35 | 105 |
+| Hecha | 35 | 107 |
 | En revisión (construida; falta una prueba manual o real) | 9 | 32 |
-| Parcial | 5 | 23 |
+| Parcial | 5 | 21 |
 | Pendiente | 2 | 5 |
 
 ### Bloque Stellar / Web3 — verde
