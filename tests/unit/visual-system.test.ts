@@ -5,12 +5,16 @@ import { describe, expect, it } from "vitest";
 
 import { activeNavHref } from "@/components/ui/nav-items";
 
-// Lee los tokens reales de globals.css para que el test no se desincronice.
+// Lee los tokens reales de globals.css (claro en :root, oscuro en .dark) para
+// que el test no se desincronice.
 const css = readFileSync(path.resolve(__dirname, "../../src/app/globals.css"), "utf8");
-const root = css.slice(css.indexOf(":root"), css.indexOf("}", css.indexOf(":root")));
-const token = (name: string) => {
-  const match = root.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
-  if (!match) throw new Error(`token --${name} no encontrado`);
+const block = (selector: string) => css.slice(css.indexOf(`\n${selector} {`), css.indexOf("}", css.indexOf(`\n${selector} {`)));
+const THEMES = { claro: block(":root"), oscuro: block(".dark") } as const;
+type Theme = keyof typeof THEMES;
+
+const tokenOf = (theme: Theme) => (name: string) => {
+  const match = THEMES[theme].match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+  if (!match) throw new Error(`token --${name} no encontrado en el tema ${theme}`);
   return match[1];
 };
 
@@ -27,38 +31,48 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-describe("contraste WCAG AA de los tokens", () => {
+describe.each(Object.keys(THEMES) as Theme[])("contraste WCAG AA, tema %s", (theme) => {
+  const token = tokenOf(theme);
   const grounds = ["background", "card"] as const;
 
   it("texto normal ≥ 4.5:1 sobre background y card", () => {
-    for (const fg of ["foreground", "muted-foreground", "primary", "warning", "ring"]) {
+    for (const fg of ["foreground", "muted-foreground", "link", "warning"]) {
       for (const ground of grounds) {
         expect(contrast(token(fg), token(ground)), `${fg} sobre ${ground}`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
 
-  it("pares de texto sobre fondos suaves y rellenos ≥ 4.5:1", () => {
+  it("pares de texto sobre rellenos y fondos suaves ≥ 4.5:1", () => {
     const pairs: [string, string][] = [
       ["primary-foreground", "primary"],
       ["secondary-foreground", "secondary"],
       ["accent-foreground", "accent"],
       ["muted-foreground", "muted"],
-      ["warning", "warning-soft"],
       ["foreground", "muted"],
+      ["warning", "warning-soft"],
     ];
     for (const [fg, bg] of pairs) {
       expect(contrast(token(fg), token(bg)), `${fg} sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it("anillo de foco ≥ 3:1 frente a todos los fondos donde puede aparecer", () => {
+  // El contorno de foco lleva `outline-offset: 2px`: queda sobre el fondo de la página
+  // aunque el control esté relleno con primary.
+  it("anillo de foco ≥ 3:1 frente a los fondos donde puede aparecer", () => {
     for (const ground of [...grounds, "muted", "secondary"]) {
       expect(contrast(token("ring"), token(ground)), `ring sobre ${ground}`).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it("la fórmula da los valores de referencia", () => {
+  it("el relleno primary se distingue de background y card (≥ 3:1, estado activo)", () => {
+    expect(contrast(token("primary"), token("background"))).toBeGreaterThanOrEqual(3);
+    expect(contrast(token("primary"), token("card"))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("la fórmula de contraste", () => {
+  it("da los valores de referencia", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
     expect(contrast("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
   });

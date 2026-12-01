@@ -1,8 +1,8 @@
 # Sistema visual y responsive
 
-**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.0 · **Fecha:** 2026-12-01
+**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.1 · **Fecha:** 2026-12-01
 
-Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-032): Bricolage Grotesque para títulos y marca, Instrument Sans para texto, Geist Mono para datos (fechas, fuentes, hashes); números tabulares. Tokens con nombres shadcn: background #F8FAFA, card #FFFFFF, foreground #172526, muted-foreground #526568, primary #12665A, border #DCE5E4, ring #205CC0, warning #9A5500; suaves: muted #EEF3F2, secondary/accent #E4F0ED, warning-soft #FDF0DC. Verificar contraste WCAG AA; no depender solo de color.
+Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-032): Bricolage Grotesque para títulos y marca, Instrument Sans para texto, Geist Mono para datos (fechas, fuentes, hashes); números tabulares. Tokens con nombres shadcn en dos temas (ADR-033; valores en `src/app/globals.css`). Oscuro: background #0F100D, card #1A1B17, foreground #F2F4EA, primary #E4FB52 (lima) con texto #12130D. Claro: background #F3F4EE, card #FFFFFF, foreground #14150F, primary #171A10 (tinta) con texto lima #E4FB52. Extras: `link` (texto de acento: lima en oscuro, #455800 en claro), warning y warning-soft. Verificar contraste WCAG AA; no depender solo de color.
 
 Layout escritorio max 1280px, padding 32px, grid 12 columnas gap 24; detalle 8/4. Tablet 24px y 2 columnas; móvil 16px, una columna; breakpoint 768/1024. Header 64px, títulos 32/24, cuerpo 15–16, etiquetas 12–13, espaciado múltiplos de 4/8, radios 8–12. Componentes shadcn/ui (Radix) copiados a `src/components/ui/`; no se agregan otras bibliotecas de UI. Tablas con scroll accesible y resumen móvil.
 
@@ -36,3 +36,11 @@ Se diseña para 360–430 px y el escritorio hereda el mismo diseño con más ai
 - **Tarjeta:** etiqueta LIVE o DEMO (siempre antes del título), fase solo si no está abierta, categoría y país; la pregunta; cierre relativo («Cierra en 5 h») con la hora PET en mono; pie con la señal breve («Sin tesis aún», «N tesis selladas», «Conteo pendiente»), la fuente (desde 640 px) y el enlace «Prueba» al explorador. Se retiraron relevancia, resumen de impacto y bloque de fuente largo; volverán en el detalle de la pregunta. Sigue sin porcentajes (test).
 - **Botones:** 44 px de alto en móvil (`default`), 40 px en escritorio; los de icono, 44/40 px.
 - **Pendiente de verificar a mano:** la hoja de filtros abierta, zoom 200 % y lector de pantalla (HU-26/HU-40). Las capturas de revisión del 1 dic con navegador sin interfaz cubren 390 px y 1280 px de las vistas de lectura, no la interacción.
+
+## Estilo fintech, claro y oscuro (1 dic, ADR-033)
+
+- **Temas:** `:root` es el claro y `.dark` el oscuro. Un script en `<head>` (layout.tsx) aplica la preferencia guardada (`praev-theme` en localStorage) o, si no hay, la del sistema, antes de pintar. `ThemeToggle` (botón redondo de la cabecera) alterna y guarda; sin almacenamiento, el cambio vale para la visita. Sin JavaScript queda el claro.
+- **Por qué el relleno activo es tinta en claro:** el lima sobre marfil da 1,10:1; como estado activo no se distingue. El test `visual-system.test.ts` ahora recorre ambos temas: texto ≥ 4,5:1, pares sobre rellenos suaves, anillo de foco ≥ 3:1 y relleno `primary` ≥ 3:1 frente a background y card.
+- **Radar:** cifra grande de preguntas abiertas (conteo real; «Próxima cierra en X» solo si hay una) → cuatro mosaicos (Abiertas, Por resolver, Resueltas y Modo, este abre una hoja inferior con LIVE/DEMO/Todas y su explicación) → un mosaico por categoría habilitada con su conteo (tocar el activo lo quita) → tarjetas de pregunta de bordes muy redondeados con el botón «Prueba» en el color primario. La categoría salió de la hoja de filtros.
+- **Navegación móvil:** barra flotante redondeada de solo iconos; el ítem activo se ensancha y muestra su nombre. Desde 768 px vuelve a la cabecera.
+- **Pendiente de verificar a mano:** la hoja de Modo abierta, el botón de tema con almacenamiento bloqueado, zoom 200 % y lector de pantalla.

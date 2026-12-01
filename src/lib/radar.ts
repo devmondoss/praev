@@ -131,9 +131,23 @@ export function distanceLabel(fromSeconds: number, toSeconds: number): string {
   return `${Math.floor(s / 86_400)} d`;
 }
 
-/** Filtros activos en la hoja (el estado va aparte, en las pestañas). */
-export function activeFilterCount(filters: RadarFilters): number {
-  return Number(filters.mode !== "all") + Number(filters.category !== "all");
+/** Resumen real para la cabecera del Radar: abiertas ahora y cuándo cierra la próxima. */
+export function radarSummary(
+  questions: RadarQuestion[],
+  now: number,
+): { open: number; nextClosesAt: number | null } {
+  const open = questions.filter((q) => phaseOf(q, now) === "open");
+  return {
+    open: open.length,
+    nextClosesAt: open.length === 0 ? null : Math.min(...open.map((q) => q.spec.closesAt)),
+  };
+}
+
+/** Preguntas por categoría, para los mosaicos de categoría. */
+export function countByCategory(questions: RadarQuestion[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const q of questions) counts.set(q.spec.category, (counts.get(q.spec.category) ?? 0) + 1);
+  return counts;
 }
 
 export const PHASE_LABEL: Record<Phase, string> = {

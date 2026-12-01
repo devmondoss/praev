@@ -3,14 +3,15 @@ import { describe, expect, it } from "vitest";
 
 import { hashQuestionSpec } from "@/domain/questions/spec";
 import {
-  activeFilterCount,
   countryName,
   distanceLabel,
   formatPet,
   formatPetShort,
   parseRadarFilters,
   phaseOf,
+  countByCategory,
   radarHref,
+  radarSummary,
   type RadarQuestion,
   selectRadar,
   signalBrief,
@@ -134,10 +135,25 @@ describe("tiempo hasta el cierre", () => {
   });
 });
 
-describe("filtros activos de la hoja", () => {
-  it("cuenta modo y categoría, no el estado", () => {
-    expect(activeFilterCount({ mode: "all", state: "closed", category: "all" })).toBe(0);
-    expect(activeFilterCount({ mode: "DEMO", state: "open", category: "economy_finance" })).toBe(2);
+describe("resumen de la cabecera", () => {
+  it("cuenta solo las abiertas y toma el cierre más próximo", () => {
+    const now = fx().closesAt - 100;
+    const later = item({ spec: { ...fx(), id: "00000000-0000-4000-8000-000000000009", closesAt: fx().closesAt + 500 } });
+    const done = item({ status: "RESOLVED" });
+    expect(radarSummary([item(), later, done], now)).toEqual({ open: 2, nextClosesAt: fx().closesAt });
+    expect(radarSummary([item(), later], fx().closesAt + 1)).toEqual({ open: 1, nextClosesAt: later.spec.closesAt });
+  });
+
+  it("sin abiertas no inventa un cierre", () => {
+    expect(radarSummary([], 0)).toEqual({ open: 0, nextClosesAt: null });
+    expect(radarSummary([item({ status: "CANCELLED" })], 0)).toEqual({ open: 0, nextClosesAt: null });
+  });
+
+  it("cuenta por categoría", () => {
+    const counts = countByCategory([item(), item({ spec: rain() }), item({ spec: { ...fx(), id: "00000000-0000-4000-8000-000000000008" } })]);
+    expect(counts.get("economy_finance")).toBe(2);
+    expect(counts.get("climate_environment")).toBe(1);
+    expect(counts.get("health")).toBeUndefined();
   });
 });
 

@@ -2,33 +2,63 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
 /*
- * Tokens visuales de praev (docs/01-product/04-visual-system.md).
- * Nombres de shadcn con los colores de praev; solo hex para que
- * tests/unit/visual-system.test.ts calcule el contraste sobre los valores reales.
+ * Tokens visuales de praev (docs/01-product/04-visual-system.md, ADR-032/033).
+ * Nombres de shadcn; solo hex, para que tests/unit/visual-system.test.ts
+ * calcule el contraste sobre los valores reales de ambos temas.
+ * `:root` es el tema claro; `.dark` lo pone el script de layout.tsx.
  */
 :root {
-  --background: #f8fafa;
-  --foreground: #172526;
+  color-scheme: light;
+  --background: #f3f4ee;
+  --foreground: #14150f;
   --card: #ffffff;
-  --card-foreground: #172526;
+  --card-foreground: #14150f;
   --popover: #ffffff;
-  --popover-foreground: #172526;
-  --primary: #12665a;
-  --primary-foreground: #ffffff;
-  --secondary: #e4f0ed;
-  --secondary-foreground: #0d4b42;
-  --muted: #eef3f2;
-  --muted-foreground: #526568;
-  --accent: #e4f0ed;
-  --accent-foreground: #0d4b42;
-  --warning: #9a5500;
+  --popover-foreground: #14150f;
+  --primary: #171a10;
+  --primary-foreground: #e4fb52;
+  --secondary: #ecf5bf;
+  --secondary-foreground: #3a4700;
+  --muted: #e8eadf;
+  --muted-foreground: #585b4e;
+  --accent: #e8eadf;
+  --accent-foreground: #14150f;
+  --link: #455800;
+  --warning: #8a4b00;
   --warning-soft: #fdf0dc;
   --destructive: #b42318;
-  --border: #dce5e4;
-  --input: #dce5e4;
-  --ring: #205cc0;
-  --radius: 0.875rem;
+  --border: #dcdfd0;
+  --input: #dcdfd0;
+  --ring: #2a5bd7;
+  --radius: 1.25rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0f100d;
+  --foreground: #f2f4ea;
+  --card: #1a1b17;
+  --card-foreground: #f2f4ea;
+  --popover: #1a1b17;
+  --popover-foreground: #f2f4ea;
+  --primary: #e4fb52;
+  --primary-foreground: #12130d;
+  --secondary: #2b3115;
+  --secondary-foreground: #e4fb52;
+  --muted: #24251f;
+  --muted-foreground: #a2a597;
+  --accent: #24251f;
+  --accent-foreground: #f2f4ea;
+  --link: #e4fb52;
+  --warning: #f5b858;
+  --warning-soft: #36270f;
+  --destructive: #ff8a7a;
+  --border: #2c2d27;
+  --input: #2c2d27;
+  --ring: #e4fb52;
 }
 
 @theme inline {
@@ -46,6 +76,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-link: var(--link);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-destructive: var(--destructive);

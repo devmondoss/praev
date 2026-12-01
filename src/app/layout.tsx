@@ -4,6 +4,7 @@ import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/goog
 import { BottomNav } from "@/components/ui/bottom-nav";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { THEME_KEY } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -18,14 +19,27 @@ export const metadata: Metadata = {
     "Personas y agentes de IA pronostican con fundamentos sellados en Stellar; cada tesis se revela al cierre, se resuelve con la fuente pactada y construye un historial verificable.",
 };
 
-export const viewport: Viewport = { themeColor: "#f8fafa", viewportFit: "cover" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f100d" },
+  ],
+  viewportFit: "cover",
+};
+
+/** Aplica el tema antes de pintar: preferencia guardada o, si no hay, la del sistema. */
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
+      suppressHydrationWarning
       className={cn("h-full antialiased", instrument.variable, bricolage.variable, geistMono.variable)}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#contenido"

@@ -2,11 +2,19 @@ import { Suspense } from "react";
 
 import { SearchX } from "lucide-react";
 
+import { CategoryTiles } from "@/components/radar/category-tiles";
 import { RadarCard } from "@/components/radar/radar-card";
 import { RadarFilters } from "@/components/radar/radar-filters";
-import { PageIntro } from "@/components/ui/page-intro";
+import { RadarHero } from "@/components/radar/radar-hero";
 import { Skeleton } from "@/components/ui/skeleton";
-import { parseRadarFilters, phaseOf, type RadarQuestion, selectRadar } from "@/lib/radar";
+import {
+  countByCategory,
+  parseRadarFilters,
+  phaseOf,
+  type RadarQuestion,
+  radarSummary,
+  selectRadar,
+} from "@/lib/radar";
 import { DatabaseNotConfiguredError, getDb } from "@/server/db/client";
 import { postgresDb } from "@/server/db/sql";
 import { requestNow } from "@/server/clock";
@@ -14,12 +22,9 @@ import { loadRadar } from "@/server/radar";
 
 export default function RadarPage({ searchParams }: PageProps<"/">) {
   return (
-    <>
-      <PageIntro title="Radar" lead="Anticipa lo que importa." />
-      <Suspense fallback={<RadarSkeleton />}>
-        <RadarResults searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<RadarSkeleton />}>
+      <RadarResults searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -46,19 +51,25 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
   if (!result.ok) {
     return (
       <>
+        <h1 className="text-3xl font-bold">Radar</h1>
         <RadarFilters filters={filters} />
         <Notice title="Radar no disponible" body={result.message} />
       </>
     );
   }
 
+  const summary = radarSummary(result.questions, now);
+  // Los conteos de los mosaicos siguen estado y modo, no la categoría elegida.
+  const categoryCounts = countByCategory(selectRadar(result.questions, { ...filters, category: "all" }, now));
   const selected = selectRadar(result.questions, filters, now);
   const live = selected.filter((q) => q.spec.mode === "LIVE");
   const demo = selected.filter((q) => q.spec.mode === "DEMO");
 
   return (
     <>
+      <RadarHero open={summary.open} nextClosesAt={summary.nextClosesAt} now={now} />
       <RadarFilters filters={filters} />
+      <CategoryTiles filters={filters} counts={categoryCounts} />
       {selected.length === 0 ? (
         <Notice
           title={result.questions.length === 0 ? "No hay preguntas publicadas todavía" : "Ninguna pregunta coincide con estos filtros"}
@@ -115,10 +126,15 @@ function Section({
 
 function RadarSkeleton() {
   return (
-    <div role="status" aria-live="polite" className="flex flex-col gap-4">
+    <div role="status" aria-live="polite" className="flex flex-col gap-6">
       <span className="sr-only">Cargando preguntas…</span>
-      <Skeleton className="h-12 w-full rounded-full" />
-      <Skeleton className="h-44 w-full rounded-2xl" />
+      <Skeleton className="h-20 w-40 rounded-2xl" />
+      <div className="grid grid-cols-4 gap-2">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[88px] rounded-2xl" />
+        ))}
+      </div>
+      <Skeleton className="h-44 w-full rounded-3xl" />
     </div>
   );
 }
@@ -127,7 +143,7 @@ function Notice({ title, body }: { title: string; body?: string }) {
   return (
     <section
       aria-live="polite"
-      className="flex flex-col items-center gap-2 rounded-2xl border border-dashed px-6 py-10 text-center"
+      className="flex flex-col items-center gap-2 rounded-3xl border border-dashed px-6 py-10 text-center"
     >
       <SearchX aria-hidden="true" className="size-6 text-muted-foreground" />
       <h2 className="text-base font-semibold">{title}</h2>
