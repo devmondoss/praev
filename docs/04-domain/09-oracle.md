@@ -1,6 +1,6 @@
 # Oracle Engine: resolución auditable
 
-**Estado:** P0 operador autorizado · **Versión:** 1.1 · **Fecha:** 2026-12-01
+**Estado:** P0 operador autorizado · **Versión:** 1.2 · **Fecha:** 2026-12-01
 
 Diferencias: curador decide qué se pregunta; fuente predictiva informa p; data adapter obtiene observación; resolver aplica regla; reputación evalúa. Soroban no hace peticiones HTTP. Resolver lee fuente congelada y evidencia, normaliza, calcula y firma outcome. En P0 confianza explícita en wallet resolver y revisión humana; no red descentralizada.
 
@@ -18,3 +18,5 @@ Código: regla en `src/domain/oracle/rule.ts`, adaptadores puros en `src/domain/
 - **CLI.** `question:resolve -- <id>` o `-- --due` (lote de `fx_daily` vencidas). Comprueba `t ≥ resolveAfter` con el reloj del ledger, recupera la evidencia, muestra valor, umbral, resultado, fuente y hash, pide escribir `SI` (o `--yes`), firma con la identidad `resolver` del keystore, espera SUCCESS con su evento, relee `get_resolution` y reconcilia. Sin terminal y sin `--yes` falla. DEMO muestra «Simulación técnica, no observación oficial».
 - **Adaptadores:** BCRP (`fx_daily` PE; número leído como texto, 14 decimales exactos), SENAMHI (parser horario con normalización a 0,1 mm, probado con la muestra real; aún sin fetch ni plantilla LIVE) y fixture DEMO. Una fuente sin adaptador (BR, AR, LIVE de lluvia) falla: no se improvisa otra.
 - **Verificado en testnet (1 dic):** ciclo DEMO completo, con resolución YES (12 + 16 = 28 mm > 25) y `SHA-256(manifest)` igual al `evidence_hash` de la cadena.
+
+**Operación diaria (1 dic):** `npm run ops:daily` encadena reconciliar, resolver lo vencido y publicar por delante; ver [09-operations](../07-engineering/09-operations.md). El adaptador de SENAMHI ya hace `fetch` (host en la allowlist) y resolvió con la muestra real en tests; la primera resolución LIVE de lluvia será la ventana del 2 dic.
