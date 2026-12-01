@@ -15,7 +15,10 @@
     "contract:bindings": "tsx scripts/contract-bindings.ts",
     "contract:info": "tsx --conditions=react-server scripts/contract-info.ts",
     "question:fx": "tsx scripts/question-fx.ts",
-    "question:create": "tsx --conditions=react-server scripts/question-create.ts"
+    "question:create": "tsx --conditions=react-server scripts/question-create.ts",
+    "chain:reconcile": "tsx --conditions=react-server scripts/chain-reconcile.ts",
+    "demo:seed": "tsx --conditions=react-server scripts/demo-seed.ts",
+    "question:resolve": "tsx --conditions=react-server scripts/question-resolve.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0",
