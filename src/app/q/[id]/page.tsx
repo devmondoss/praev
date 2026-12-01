@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DecisionSimulator } from "@/components/question/decision-simulator";
 import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
 import { SectionRule, StatGrid } from "@/components/question/stat-grid";
@@ -154,6 +155,14 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
       </section>
 
       <SealedList forecasts={forecasts} />
+
+      <DecisionSimulator
+        questionId={spec.id}
+        closesAt={spec.closesAt}
+        probabilityBps={detail.consensus?.medianBps ?? detail.anchor?.probabilityBps ?? null}
+        probabilitySource={detail.consensus ? "consensus" : detail.anchor ? "anchor" : null}
+        outcome={detail.resolution?.outcome ?? null}
+      />
 
       {open ? (
         <ThesisForm

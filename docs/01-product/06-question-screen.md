@@ -1,6 +1,6 @@
 # Pantalla Decision Forecast
 
-**Estado:** P0 · **Versión:** 1.2 · **Fecha:** 2026-12-01
+**Estado:** P0 · **Versión:** 1.3 · **Fecha:** 2026-12-01
 
 Detalle de arriba a abajo: título, categoría, país y estado; antes del cierre "N tesis selladas de M makers" y cuenta regresiva al revelado, después consenso + mediana humana + n + hora de corte; ancla histórica; gráfico de la serie oficial hasta el último dato publicado; brief de evidencia; quién la propuso (`requester`) y umbral de referencia; por qué importa (humano/económico), decisión potencial, regla de resolución expandible, tesis con autor, tipo, versión, hora y estado (selladas sin contenido antes del cierre; reveladas con probabilidad, factores, evidencia y señal de cambio después), formulario de tesis, simulador de decisión, resultado y pruebas. Mostrar fuente de resolución exacta e independiente de fuentes predictivas.
 
@@ -17,3 +17,5 @@ Ruta `/q/[id]` (`src/app/q/[id]/page.tsx`), con los mismos datos que la API púb
 - **Formulario** (`thesis-form.tsx`, lógica pura en `src/lib/thesis-form.ts`): probabilidad con número y slider sincronizados (porcentaje con un decimal convertido a bps por validación estricta), ancla prellenada y editable, hasta 3 factores con ↑/↓, evidencia HTTPS opcional, «qué te haría cambiar de opinión» (obligatoria), nota, contador de completitud y el texto de consentimiento. Estados: idle → preparing → signing → submitting → confirming → confirmed/failed. Un rechazo de la wallet conserva el borrador; `NOT_FOUND` de la red es pendiente (sondeo 1, 2, 4, 5 s hasta ~45 s); sin confirmación no se pide repetir. Al confirmar: enlace a la tx y **descarga del recibo** (`praev.receipt.v1` con la tesis y su sal), más copia local.
 - **Wallet:** Stellar Wallets Kit 2.8.0 cargado bajo demanda (Varial/Freighter, xBull, Albedo, Lobstr, Hana, Rabet) con red Testnet; si la wallet informa otra red se rechaza.
 - **Pendiente de verificar a mano:** firma real con una extensión de wallet instalada (en el navegador sin interfaz se comprobó que el modal de wallets abre y que el servidor firma y confirma con `wallet:sim`), zoom 200 % y lector de pantalla.
+
+**Simulador de decisión (1 dic):** después de la lista de tesis, con coste de actuar y pérdida evitable ficticios, el umbral p*, la probabilidad usada y su fuente, y el guardado del snapshot con su revisión al resolverse. Ver [07-exposure](../04-domain/07-exposure.md) y [08-decision-register](../04-domain/08-decision-register.md).
