@@ -198,6 +198,14 @@ describe("GET /questions/{id} y /forecasts: nada se revela antes del cierre", ()
     expect("thesis" in unrevealed).toBe(false);
   });
 
+  it("filtra por address (para saber la siguiente versión) y rechaza una dirección inválida", async () => {
+    await indexedAt(fx().closesAt - 1);
+    const mine = await listForecastsApi(db, deploymentId, fx().id, q({ address: MAKER_B }));
+    expect(mine.items.map((i) => i.address)).toEqual([MAKER_B]);
+    expect((await listForecastsApi(db, deploymentId, fx().id, q({ address: "GBM6H4HBGNXGNKM4BX32CC3TCH6ALKDTAFRTNMBNSHB34ZSQL4QGBUPU" }))).items).toEqual([]);
+    await expect(listForecastsApi(db, deploymentId, fx().id, q({ address: "no-es-g" }))).rejects.toMatchObject({ code: "INVALID_INPUT" });
+  });
+
   it("pagina los compromisos con cursor", async () => {
     await indexedAt(fx().closesAt - 1);
     const first = await listForecastsApi(db, deploymentId, fx().id, q({ limit: "1" }));

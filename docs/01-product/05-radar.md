@@ -1,6 +1,6 @@
 # Pantalla Radar
 
-**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.4 · **Fecha:** 2026-12-01
+**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.5 · **Fecha:** 2026-12-01
 
 Objetivo: entender en menos de 20 segundos qué futuro merece atención. Encabezado: “Anticipa lo que importa” + subtítulo sobre consecuencias y pruebas; banner testnet. Filtros `LIVE / DEMO / todos`, estado (abierta/resuelta), dominio clima/abastecimiento. 1–3 tarjetas reales si están validadas, más fixture identificado; no rellenar catálogo con falsos datos.
 
@@ -30,3 +30,7 @@ El orden y las reglas no cambian. Arriba va la cifra real de abiertas (`radarSum
 ## Marco móvil y cuadrícula (1 dic, ADR-034)
 
 Mismo contenido y orden, ahora en una columna de 430 px con estados y categorías como celdas de cuadrícula y secciones `// LIVE` / `// DEMO`. La tarjeta de pregunta es provisional hasta recibir el diseño de pick; ya no muestra la fuente en el pie.
+
+## Enlace al detalle (1 dic)
+
+La tarjeta ya lleva «Explorar» hacia `/q/[id]`; la prueba on-chain queda como icono secundario.

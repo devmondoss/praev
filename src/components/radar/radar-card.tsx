@@ -1,4 +1,5 @@
-import { ArrowUpRight, Clock, Users } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Clock, ExternalLink, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,15 +67,23 @@ export function RadarCard({ question, phase, now }: { question: RadarQuestion; p
           <Users aria-hidden="true" className="size-4 shrink-0" />
           <span className="truncate">{signalBrief(question, phase)}</span>
         </p>
-        {question.createdTx ? (
-          <Button asChild size="sm" className="shrink-0 pr-2 font-bold uppercase tracking-wider">
-            <a href={explorerTxUrl(question.createdTx)} target="_blank" rel="noopener noreferrer">
-              Prueba
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-              <span className="sr-only"> on-chain de esta pregunta (se abre en el explorador de Stellar testnet)</span>
-            </a>
+        <div className="flex shrink-0 items-center gap-1">
+          {question.createdTx ? (
+            <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
+              <a href={explorerTxUrl(question.createdTx)} target="_blank" rel="noopener noreferrer">
+                <ExternalLink aria-hidden="true" />
+                <span className="sr-only">Ver la prueba on-chain de esta pregunta (se abre en el explorador de Stellar testnet)</span>
+              </a>
+            </Button>
+          ) : null}
+          <Button asChild size="sm" className="pr-2 font-bold uppercase tracking-wider">
+            <Link href={`/q/${question.id}`}>
+              Explorar
+              <ArrowRight aria-hidden="true" className="size-4" />
+              <span className="sr-only"> la pregunta: {spec.title}</span>
+            </Link>
           </Button>
-        ) : null}
+        </div>
       </div>
     </Card>
   );

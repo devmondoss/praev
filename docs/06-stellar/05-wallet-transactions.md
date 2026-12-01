@@ -1,6 +1,6 @@
 # Wallet, firma y confirmación
 
-**Estado:** P0 · **Versión:** 1.1 · **Fecha:** 2026-12-01
+**Estado:** P0 · **Versión:** 1.2 · **Fecha:** 2026-12-01
 
 Stellar Wallets Kit v2 con adapter desktop y Varial (antes Freighter). Leer su guía vigente; no mezclar API v1 con v2. Conexión obtiene dirección y red; no significa autenticación servidor. UI muestra testnet, cuenta, acción y probabilidad. La cuenta humana es source account y forecaster; así se evita firma adicional de auth entry en camino simple. Preparar tx con SDK a partir de account sequence real, contract invocation y network passphrase; simular/assemble con RPC; revisar auth, fees, timebounds, contrato y args; wallet firma XDR; enviar signed XDR; confirmar mediante getTransaction + verificar payload esperado. Si SDK cambia, usar bindings generados y su flujo documentado. No confiar en tx enviada por cliente sin revisar.
 
@@ -11,3 +11,7 @@ Fuentes: [Wallet Kit v2](https://github.com/stellar/ecosystem-resources/blob/mai
 ## Implementación del lado servidor (1 dic)
 
 El servidor arma y simula la tx con los bindings generados, la devuelve sin firmar y solo envía la que vuelve firmada con el mismo hash (ver [02-api](../07-engineering/02-api.md)). La cuenta humana es source y forecaster, como pide este documento. El flujo ya se probó en testnet con una wallet simulada (`wallet:sim`); la parte del navegador (Wallets Kit v2) se documenta aquí al implementarla.
+
+## Implementación del lado navegador (1 dic)
+
+`src/lib/wallet.ts` carga `@creit.tech/stellar-wallets-kit` 2.8.0 (API v2: `StellarWalletsKit.init`, `authModal`, `signTransaction`) solo al pulsar «Conectar wallet», con los módulos Varial/Freighter, xBull, Albedo, Lobstr, Hana y Rabet y `Networks.TESTNET`. Conectar da solo la dirección. Antes de conectar y de firmar se comprueba la red: una wallet en otra red se rechaza («cambia a Testnet»); las que no informan red (Albedo, xBull) dependen de la passphrase de testnet dentro de la tx, que la red valida. Un rechazo se traduce a «tu borrador sigue aquí». El flujo completo de UI está en [06-question-screen](../01-product/06-question-screen.md).

@@ -33,7 +33,7 @@ No endpoint para actualizar forecast existente. `GET proof` incluye bytes de spe
 
 Implementados: `GET /questions`, `/questions/{id}`, `/questions/{id}/forecasts`, `/proof/{id}` y `/health`; el resto de la tabla sigue pendiente (Sprint 2). Código en `src/server/api/` y `src/app/api/v1/`.
 
-- **Filtros** `mode`, `status`, `category` con allowlist; `limit` 1–50 (20 por defecto); cursor opaco (base64url) con paginación por clave `(closes_at, id)` o `(address, seq)`. Un valor fuera de la lista o un cursor roto es `400 INVALID_INPUT`.
+- **Filtros** `mode`, `status`, `category` con allowlist (y `address` en `/forecasts` para conocer la siguiente versión de un maker); `limit` 1–50 (20 por defecto); cursor opaco (base64url) con paginación por clave `(closes_at, id)` o `(address, seq)`. Un valor fuera de la lista o un cursor roto es `400 INVALID_INPUT`.
 - **Errores** con el envelope `{error:{code,message,requestId,retryable}}`, `x-request-id` y sin stack ni SQL; una caída de la base es `503 DB_UNAVAILABLE` con `retryable: true`. Un borrador se ve como una pregunta que no existe (404).
 - **Nada se revela antes del cierre.** `/forecasts` devuelve address, seq, compromiso, hora y tx; solo cuando el último ledger indexado alcanza `closes_at` agrega la tesis y su estado (`revealed` / `unrevealed`). `/questions/{id}` trae `consensus` y `humanConsensus` en `null` hasta entonces; después son la mediana de la última versión de cada maker (todas / solo humanos). Un test busca `probabilityBps`, `thesis`, `changeMyMind` y `salt` en todas las respuestas previas al cierre.
 - **Conteo.** `sealedCount` es `null` mientras el indexador no haya corrido, nunca un 0 no verificado.

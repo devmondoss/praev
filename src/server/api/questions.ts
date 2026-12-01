@@ -1,6 +1,7 @@
 import "server-only";
 
 import { CATEGORY_IDS } from "@/domain/questions/categories";
+import { isStellarAccountId } from "@/lib/schemas/stellar";
 import { consensusOf } from "@/lib/consensus";
 import { DEPLOYMENT, explorerContractUrl, explorerTxUrl } from "@/lib/stellar/deployment";
 import { getBaseline } from "@/server/db/baselines";
@@ -133,6 +134,8 @@ export async function listForecastsApi(db: Db, deploymentId: string, rawId: stri
   const limit = parseLimit(params.get("limit"), 50);
   const cursor = params.get("cursor");
   const after = cursor ? decodeCursor(cursor, isForecastCursor) : null;
+  const address = params.get("address");
+  if (address !== null && !isStellarAccountId(address)) throw new ApiError("INVALID_INPUT", "address debe ser una dirección G… válida");
   const { lastLedgerTime } = await indexedClock(db, deploymentId);
   const revealable = isRevealable(q.spec.closesAt, lastLedgerTime);
 
@@ -140,8 +143,9 @@ export async function listForecastsApi(db: Db, deploymentId: string, rawId: stri
     `select address, seq, commitment, ledger_time, tx_hash from forecasts
      where question_id = $1::uuid
        and ($2::text is null or (address, seq) > ($2::text, $3::integer))
+       and ($5::text is null or address = $5::text)
      order by address asc, seq asc limit $4::integer`,
-    [q.id, after?.address ?? null, after?.seq ?? 0, limit + 1],
+    [q.id, after?.address ?? null, after?.seq ?? 0, limit + 1, address],
   );
   const page = rows.slice(0, limit);
   const revealed = revealable ? await listRevealedTheses(db, q.id) : [];

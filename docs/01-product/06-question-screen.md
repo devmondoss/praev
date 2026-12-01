@@ -1,9 +1,19 @@
 # Pantalla Decision Forecast
 
-**Estado:** P0 · **Versión:** 1.1 · **Fecha:** 2026-11-26
+**Estado:** P0 · **Versión:** 1.2 · **Fecha:** 2026-12-01
 
 Detalle de arriba a abajo: título, categoría, país y estado; antes del cierre "N tesis selladas de M makers" y cuenta regresiva al revelado, después consenso + mediana humana + n + hora de corte; ancla histórica; gráfico de la serie oficial hasta el último dato publicado; brief de evidencia; quién la propuso (`requester`) y umbral de referencia; por qué importa (humano/económico), decisión potencial, regla de resolución expandible, tesis con autor, tipo, versión, hora y estado (selladas sin contenido antes del cierre; reveladas con probabilidad, factores, evidencia y señal de cambio después), formulario de tesis, simulador de decisión, resultado y pruebas. Mostrar fuente de resolución exacta e independiente de fuentes predictivas.
 
 Columna derecha: tarjeta sticky en escritorio con forecast y plazo; debajo umbral de decisión. En móvil todo secuencial. El control de probabilidad acepta número y slider sincronizados; convertir a bps por validación, no por parse ambiguo. Formulario de tesis: probabilidad, ancla (prellenada con la de praev, editable), hasta 3 factores con dirección ↑/↓ (sugeridos por subcategoría o libres), evidencia (IDs del brief o URL HTTPS), "qué me haría cambiar de opinión" y nota opcional; contador de completitud. Texto de consentimiento “Tu tesis quedará sellada hasta el cierre; luego será pública junto a tu dirección en Stellar”. Tras confirmar, botón para descargar el recibo de sellado. Confirmación muestra contrato y red. Para P0 no gráficos de evolución si hay un solo punto; con varias versiones usar datos reales.
 
 Estados: `OPEN` botón activo; `CLOSED` solo lectura; `RESOLVED` muestra outcome/Brier; `INVALID` explica motivo y no puntúa; pendiente RPC no declara éxito. Evidencia no disponible se indica. El simulador conserva el snapshot observado aunque cambie consenso. Aceptación: no hay botón de compra ni apuesta; los enlaces a pruebas son navegables.
+
+## Implementación (1 dic)
+
+Ruta `/q/[id]` (`src/app/q/[id]/page.tsx`), con los mismos datos que la API pública (`getQuestionApi` y `listForecastsApi`), así que nada se muestra antes del cierre que la API no devuelva.
+
+- **Orden** (una columna de 430 px): volver al Radar; etiquetas (DEMO/LIVE, estado, categoría y país); título; cierre con cuenta atrás; tres celdas — ancla (con su método y muestra, «no es un pronóstico»), tesis selladas (antes del cierre) o consenso con mediana y mediana humana (después) y umbral —; resultado si la pregunta es terminal; por qué importa y decisión; fuente y regla completa expandible; lista de tesis; formulario; prueba (contrato, tx de creación, `Verificar en tu navegador`, `specHash`).
+- **Lista de tesis:** antes del cierre solo compromiso, versión, hora y enlace a la tx; después, probabilidad, factores y «cambiaría si…»; un compromiso sin su tesis aparece como «sin tesis revelada todavía», no se oculta.
+- **Formulario** (`thesis-form.tsx`, lógica pura en `src/lib/thesis-form.ts`): probabilidad con número y slider sincronizados (porcentaje con un decimal convertido a bps por validación estricta), ancla prellenada y editable, hasta 3 factores con ↑/↓, evidencia HTTPS opcional, «qué te haría cambiar de opinión» (obligatoria), nota, contador de completitud y el texto de consentimiento. Estados: idle → preparing → signing → submitting → confirming → confirmed/failed. Un rechazo de la wallet conserva el borrador; `NOT_FOUND` de la red es pendiente (sondeo 1, 2, 4, 5 s hasta ~45 s); sin confirmación no se pide repetir. Al confirmar: enlace a la tx y **descarga del recibo** (`praev.receipt.v1` con la tesis y su sal), más copia local.
+- **Wallet:** Stellar Wallets Kit 2.8.0 cargado bajo demanda (Varial/Freighter, xBull, Albedo, Lobstr, Hana, Rabet) con red Testnet; si la wallet informa otra red se rechaza.
+- **Pendiente de verificar a mano:** firma real con una extensión de wallet instalada (en el navegador sin interfaz se comprobó que el modal de wallets abre y que el servidor firma y confirma con `wallet:sim`), zoom 200 % y lector de pantalla.

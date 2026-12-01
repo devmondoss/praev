@@ -1,0 +1,199 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
+import { Suspense } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ResolutionBlock } from "@/components/question/resolution-block";
+import { SealedList } from "@/components/question/sealed-list";
+import { SectionRule, StatGrid } from "@/components/question/stat-grid";
+import { ThesisForm } from "@/components/question/thesis-form";
+import { categoryLabel, countryName, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
+import { ANCHOR_METHOD_LABEL, describeRule, formatBpsPercent, formatScaled, shortAddress } from "@/lib/question-view";
+import { ApiError } from "@/server/api/http";
+import { requestNow } from "@/server/clock";
+import { getDb } from "@/server/db/client";
+import { postgresDb } from "@/server/db/sql";
+import { loadQuestionDetail } from "@/server/question-detail";
+
+export const metadata: Metadata = { title: "Pregunta" };
+
+export default function QuestionPage({ params }: PageProps<"/q/[id]">) {
+  return (
+    <Suspense fallback={<DetailSkeleton />}>
+      <Detail params={params} />
+    </Suspense>
+  );
+}
+
+function DetailSkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-5">
+      <span className="sr-only">Cargando la pregunta…</span>
+      <Skeleton className="h-5 w-24" />
+      <Skeleton className="h-24 w-full" />
+      <Skeleton className="h-20 w-full" />
+    </div>
+  );
+}
+
+async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
+  const { id } = await params;
+  const now = await requestNow();
+  let data;
+  try {
+    data = await loadQuestionDetail(postgresDb(getDb()), id);
+  } catch (error) {
+    if (error instanceof ApiError && (error.code === "QUESTION_NOT_FOUND" || error.code === "INVALID_INPUT")) notFound();
+    throw error;
+  }
+  if (!data) notFound();
+  const { detail, forecasts } = data;
+  const { spec } = detail;
+  const open = detail.status === "OPEN" && now < spec.closesAt;
+  const demo = spec.mode === "DEMO";
+
+  return (
+    <article aria-labelledby="titulo" className="flex flex-col gap-6">
+      <Link href="/" className="inline-flex w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
+        <ArrowLeft aria-hidden="true" className="size-3.5" />
+        Radar
+      </Link>
+
+      <header className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {demo ? (
+            <Badge variant="outline" className="border-warning/40 bg-warning-soft font-semibold text-warning">
+              DEMO
+            </Badge>
+          ) : (
+            <Badge variant="secondary" className="font-semibold">
+              LIVE
+            </Badge>
+          )}
+          <Badge variant="outline">{statusLabel(detail.status, open)}</Badge>
+          <span className="text-xs text-muted-foreground">
+            {categoryLabel(spec.category)} · {countryName(spec.country)}
+          </span>
+        </div>
+        <h1 id="titulo" className="text-xl font-bold leading-snug">
+          {spec.title}
+        </h1>
+        <p className="text-xs text-muted-foreground">
+          {now < spec.closesAt ? `Cierra en ${distanceLabel(now, spec.closesAt)} · ` : "Cerró · "}
+          <time dateTime={new Date(spec.closesAt * 1000).toISOString()}>{formatPet(spec.closesAt)}</time>
+        </p>
+      </header>
+
+      <StatGrid
+        cells={[
+          {
+            label: "Ancla",
+            value: detail.anchor ? formatBpsPercent(detail.anchor.probabilityBps) : "—",
+            hint: detail.anchor
+              ? `${ANCHOR_METHOD_LABEL[detail.anchor.method] ?? detail.anchor.method}${detail.anchor.sampleSize > 0 ? `, ${detail.anchor.sampleSize} casos` : ""}. No es un pronóstico.`
+              : "Sin ancla fijada",
+          },
+          {
+            label: detail.revealed ? "Consenso" : "Selladas",
+            value: detail.revealed
+              ? detail.consensus
+                ? formatBpsPercent(detail.consensus.medianBps)
+                : "—"
+              : detail.sealedCount === null
+                ? "…"
+                : String(detail.sealedCount),
+            hint: detail.revealed
+              ? detail.consensus
+                ? `Mediana de ${detail.consensus.n} tesis${detail.humanConsensus ? ` · humanos ${formatBpsPercent(detail.humanConsensus.medianBps)}` : ""}`
+                : "Sin tesis reveladas"
+              : "El consenso se revela al cierre",
+            strong: true,
+          },
+          { label: "Umbral", value: `${formatScaled(spec.thresholdScaled, spec.scale)}`, hint: spec.unit },
+        ]}
+      />
+
+      {detail.resolution ? <ResolutionBlock resolution={detail.resolution} proofHref={`/api/v1/proof/${spec.id}`} /> : null}
+
+      <section aria-labelledby="importa" className="flex flex-col gap-3">
+        <SectionRule id="importa" title="Por qué importa" />
+        <div className="flex flex-col gap-2 text-sm leading-6">
+          {spec.economicImpact ? <p>{spec.economicImpact}</p> : null}
+          {spec.humanImpact ? <p>{spec.humanImpact}</p> : null}
+          <p className="text-muted-foreground">
+            <span className="font-semibold text-foreground">Decisión:</span> {spec.decisionContext}
+          </p>
+          {spec.requester ? <p className="text-xs text-muted-foreground">Propuesta por {shortAddress(spec.requester)}</p> : null}
+        </div>
+      </section>
+
+      <section aria-labelledby="regla" className="flex flex-col gap-3">
+        <SectionRule id="regla" title="Cómo se resuelve" />
+        <p className="text-sm leading-6">
+          Fuente: <span className="font-semibold">{spec.source.name}</span> · {spec.source.stationOrSeries}
+          {spec.mode === "LIVE" ? (
+            <a href={spec.source.url} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-1 text-link underline underline-offset-4">
+              ver fuente <ExternalLink aria-hidden="true" className="size-3" />
+            </a>
+          ) : null}
+        </p>
+        <details className="border bg-background p-3 text-sm">
+          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider">Regla completa</summary>
+          <ul className="mt-3 flex flex-col gap-2 leading-6 text-muted-foreground">
+            {describeRule(spec).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+            <li>
+              Observación: {formatPetShort(spec.observationStart)} → {formatPetShort(spec.observationEnd)} · se resuelve desde {formatPetShort(spec.resolveAfter)}.
+            </li>
+          </ul>
+        </details>
+      </section>
+
+      <SealedList forecasts={forecasts} />
+
+      {open ? (
+        <ThesisForm
+          questionId={spec.id}
+          closesAt={spec.closesAt}
+          anchorBps={detail.anchor?.probabilityBps ?? null}
+          curator={spec.curator}
+          resolver={spec.resolver}
+          demo={demo}
+        />
+      ) : null}
+
+      <section aria-labelledby="prueba" className="flex flex-col gap-3">
+        <SectionRule id="prueba" title="Prueba" />
+        <ul className="flex flex-col gap-2 text-sm">
+          <li>
+            <a href={detail.proof.explorer.contract} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-4">
+              Contrato en Stellar testnet <ExternalLink aria-hidden="true" className="size-3" />
+            </a>
+          </li>
+          {detail.proof.explorer.createdTx ? (
+            <li>
+              <a href={detail.proof.explorer.createdTx} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-4">
+                Transacción de creación <ExternalLink aria-hidden="true" className="size-3" />
+              </a>
+            </li>
+          ) : null}
+          <li>
+            <Link href={`/verify/${spec.id}`} className="inline-flex items-center gap-1 text-link underline underline-offset-4">
+              <ShieldCheck aria-hidden="true" className="size-3.5" /> Verificar en tu navegador
+            </Link>
+          </li>
+          <li className="break-all font-mono text-[11px] text-muted-foreground">specHash {detail.proof.specHash}</li>
+        </ul>
+      </section>
+    </article>
+  );
+}
+
+function statusLabel(status: string, open: boolean): string {
+  if (status === "OPEN") return open ? "Abierta" : "Por resolver";
+  return { RESOLVED: "Resuelta", INVALID: "Invalidada", CANCELLED: "Cancelada" }[status] ?? status;
+}
