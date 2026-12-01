@@ -173,3 +173,42 @@ export async function markQuestionOpen(db: Db, id: string, createdTx: string | n
   if (!stored) throw new Error(`la pregunta ${id} desapareció`);
   return stored;
 }
+
+export type QuestionPageFilter = {
+  mode?: "LIVE" | "DEMO" | null;
+  status?: "OPEN" | "RESOLVED" | "INVALID" | "CANCELLED" | null;
+  category?: string | null;
+  after?: { closesAt: number; id: string } | null;
+};
+
+/**
+ * Página de preguntas publicadas (nunca DRAFT/REVIEW), orden estable por cierre
+ * e id con paginación por clave: un cursor no se desordena si entran preguntas.
+ */
+export async function listQuestionsPage(
+  db: Db,
+  deploymentId: string,
+  filter: QuestionPageFilter,
+  limit: number,
+): Promise<StoredQuestion[]> {
+  const rows = await db.query<QuestionRow>(
+    `select ${COLUMNS} from questions
+     where deployment_id = $1::uuid and status not in ('DRAFT', 'REVIEW')
+       and ($2::text is null or mode = $2::text)
+       and ($3::text is null or status = $3::text)
+       and ($4::text is null or category = $4::text)
+       and ($5::bigint is null or (closes_at, id) > ($5::bigint, $6::uuid))
+     order by closes_at asc, id asc
+     limit $7::integer`,
+    [
+      deploymentId,
+      filter.mode ?? null,
+      filter.status ?? null,
+      filter.category ?? null,
+      filter.after?.closesAt ?? null,
+      filter.after?.id ?? "00000000-0000-0000-0000-000000000000",
+      limit,
+    ],
+  );
+  return rows.map(fromRow);
+}

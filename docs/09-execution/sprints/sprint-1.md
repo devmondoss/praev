@@ -19,15 +19,15 @@
 | HU-18 · Migración inicial y repositorios | 3 | Sáb 28 | Hecha: aplicada en Neon | `001_initial.sql`, regla de ocultar payloads antes del cierre |
 | HU-22 · CLI de preguntas | 3 | Sáb 28 | Hecha: DEMO publicada en testnet (tx `d864f0c9…`); el ancla se engancha con HU-46 | `question:create` y `question:fx`, misma función que la API |
 | HU-45 · Spike FX BR, CO, AR | 2 | Sáb 28 | Hecha: GO PE, BR, AR · NO-GO CO | GO/NO-GO por fuente |
-| HU-27 · Radar con datos tipados | 3 | Sáb–Dom | En curso: lee la base real (sábado); el domingo, conteo del indexador (HU-19) y API (HU-20) | Tarjetas, filtros, DEMO visible |
-| HU-44 · Adaptadores SENAMHI y BCRP | 3 | Dom 29 | Pendiente | Bytes exactos, normalización |
-| HU-46 · Ancla histórica | 2 | Dom 29 | Pendiente | `anchor.v1` para `fx_daily` y `precipitation` |
-| HU-12 · Regla `sum`/`single` | 3 | Dom 29 | Pendiente | T17, T35, muestras reales |
-| HU-19 · Indexador de eventos | 5 | Dom 29 | Pendiente | Cursor `getEvents`, reconciliación |
-| HU-20 · Endpoints públicos | 3 | Dom 29 | Pendiente | Preguntas y pronósticos, errores estándar |
-| HU-23 · Semilla DEMO | 2 | Dom 29 | Pendiente | `demo:seed` con cierre a +15 min, fixtures etiquetados |
-| HU-24 · CLI de resolución | 5 | Dom 29 | Pendiente | Manifest, preview, confirmación, lote `fx_daily` |
-| HU-25 · Preguntas LIVE publicadas | 3 | Dom 29 | Pendiente | FX del 30 nov al 3 dic y lluvia, con ancla |
+| HU-27 · Radar con datos tipados | 3 | Sáb–Dom | Hecha: lee la base real y el conteo de tesis sale del indexador | Tarjetas, filtros, DEMO visible |
+| HU-44 · Adaptadores SENAMHI y BCRP | 3 | Dom 29 | Parcial: BCRP y fixture completos; SENAMHI solo el parser (sin fetch ni plantilla LIVE) | Bytes exactos, normalización |
+| HU-46 · Ancla histórica | 2 | Dom 29 | Parcial: `anchor.v1` de `fx_daily` hecha; `precipitation` pendiente | `anchor.v1` para `fx_daily` y `precipitation` |
+| HU-12 · Regla `sum`/`single` | 3 | Dom 29 | Hecha: `rule.ts`, T17 y T35, muestras reales de BCRP y SENAMHI | T17, T35, muestras reales |
+| HU-19 · Indexador de eventos | 5 | Dom 29 | Hecha (1 dic): `chain:reconcile` con cursor real; proyectó el ciclo DEMO en testnet | Cursor `getEvents`, reconciliación |
+| HU-20 · Endpoints públicos | 3 | Dom 29 | Hecha (1 dic): `/questions`, `/questions/{id}`, `/forecasts`, `/proof/{id}`, `/health` | Preguntas y pronósticos, errores estándar |
+| HU-23 · Semilla DEMO | 2 | Dom 29 | Hecha (1 dic): `demo:seed` ejecutado en testnet | `demo:seed` con cierre a +15 min, fixtures etiquetados |
+| HU-24 · CLI de resolución | 5 | Dom 29 | Hecha (1 dic): `question:resolve` con preview, confirmación y lote; resolvió la DEMO en testnet | Manifest, preview, confirmación, lote `fx_daily` |
+| HU-25 · Preguntas LIVE publicadas | 3 | Dom 29 | En curso: 3 preguntas LIVE de tipo de cambio PE (2, 3 y 4 dic) publicadas con su ancla; las del 30 nov y 1 dic se perdieron; falta la lluvia | FX del 30 nov al 3 dic y lluvia, con ancla |
 
 **Compromiso:** 68 puntos. Si a fin de un día vamos con más de medio día de retraso, se aplica el [orden de recorte](../06-scrum.md#7-capacidad-y-plan-de-recorte).
 
@@ -50,6 +50,7 @@
 - Segunda pasada (ADR-033): estilo fintech con tema claro y oscuro, mosaicos de estado y categoría, cifra real de abiertas y barra inferior flotante.
 - Tercera pasada (ADR-034): marco móvil de 430 px también en escritorio, pestañas inferiores siempre, JetBrains Mono y cuadrícula de celdas con bordes compartidos. Tarjetas de pick pendientes del diseño del equipo.
 - Quinta pasada (ADR-036): el aviso legal pasa a una introducción de primera visita (carrusel de 4 pasos) y el pie conserva «Cómo funciona».
+- Backend (HU-19/20/23/24/25): ciclo completo ejecutado en testnet el 1 dic: pregunta DEMO de lluvia, dos tesis selladas (`0bdca58e…`, `afd121cb…`), revelado al cierre (mediana 6500) y resolución YES (`4f15be46…`) con `SHA-256(manifest)` igual al `evidence_hash` de la cadena. Tres preguntas LIVE de tipo de cambio PE (2, 3 y 4 dic) publicadas con ancla `anchor.v1`. 208 tests Vitest.
 - Cierre: 124 tests Vitest, lint, typecheck y build en verde; revisión visual con navegador sin interfaz a 390 px en ambos temas. La hoja de Modo abierta y el zoom 200 % siguen sin probarse a mano (HU-26).
 
 ## Review

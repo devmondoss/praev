@@ -1,6 +1,6 @@
 # Matriz de pruebas reproducibles
 
-**Estado:** P0; en curso · **Versión:** 1.3 · **Fecha:** 2026-11-28
+**Estado:** P0; en curso · **Versión:** 1.4 · **Fecha:** 2026-12-01
 
 **Pasan al 28 nov:** T01–T04, T05 (parte Rust), T06–T11 con `npm run contract:test` (26 tests, incluido el decode del XDR de los cinco eventos); T12, T13 y T29 con `npm test`. La parte de repositorio de T30 (ninguna fila de `thesis_payloads` antes del cierre) pasa en `tests/unit/db.test.ts` contra PGlite; la parte de API llega con HU-20. El resto sigue pendiente. T11 «sin score» se cumple on-chain porque el contrato no calcula score; la exclusión del ranking se prueba en TS con T15.
 
@@ -44,3 +44,7 @@
 | T36 | API | propuesta con firma inválida, de otra dirección o con montos | rechazo |
 
 Tests Rust usan `Env` y testutils, ledger timestamps controlados solo en unitarias. Verificar auth negativa sin `mock_all_auths` indiscriminado. Vitest dominio puro, integración con DB aislada, Playwright UI con adapter fake marcado solo en test; no usar mock para evidencia final. T25 es manual con wallet real testnet. Registrar comando, fecha, versión, commit y resultado. No escribir PASS antes de ejecutar.
+
+## Cobertura añadida el 1 dic
+
+`tests/unit/indexer.test.ts` (proyección idempotente, huérfanos, conflictos sin avanzar cursor, cursor paginado, hueco de retención, reloj de revelado), `oracle.test.ts` (regla T17/T35, parsers con las muestras reales de BCRP y SENAMHI, manifest), `resolve.test.ts` (espera vs invalidación, firma solo con relectura de la cadena, lote), `anchor.test.ts` (anchor.v1) y `api.test.ts` (filtros, cursor, envelope de error y que ninguna respuesta filtre una probabilidad antes del cierre). Contra testnet real: ciclo DEMO completo y `chain:reconcile -- --full` idempotente.

@@ -1,6 +1,6 @@
 # API REST y contratos de transporte
 
-**Estado:** P0 especificación · **Versión:** 1.1 · **Fecha:** 2026-11-26
+**Estado:** P0 especificación · **Versión:** 1.2 · **Fecha:** 2026-12-01
 
 Base `/api/v1`, JSON UTF-8; timestamps Unix segundos; bps integer; IDs UUID; hashes lowercase hex. Lecturas públicas, sin credenciales. Escrituras de usuario son preparación y envío de tx, no autoridad de negocio. Admin por CLI local, no ruta pública de resolución.
 
@@ -28,3 +28,14 @@ Ejemplo prepare:
 La dirección ejemplo es placeholder, no ejecutable. Server valida question OPEN, address, rango de p, longitudes, sal y IDs; comprueba que `seq` es el siguiente leído de la cadena; canonicaliza, calcula el compromiso y guarda el payload en `thesis_payloads` (no visible hasta el cierre), guarda intent con expected args, simula. No firma ni cobra. `submit` parsea XDR con testnet passphrase, rechaza operación extra/fee bump no soportado, compara hash de envelope sin firmas (transaction hash), source, contract y args con intent, valida expiración, envía a RPC. La firma y require_auth se validan en red; no crear sesión de login a partir de mera conexión wallet. Enviar XDR firmada repetida devuelve estado existente si coincide; jamás crear otra versión automática.
 
 No endpoint para actualizar forecast existente. `GET proof` incluye bytes de spec base64 y hashes; historial de forecast paginado, evidencia descarga bajo content. Metadata pública puede ser cacheada brevemente, estados y prepare no-cache. Limitaciones: indexación eventualmente consistente, 202 no es SUCCESS, cursor opaco y estable. Documentar OpenAPI futuro; contrato de MVP en este archivo.
+
+## Implementación de lectura (1 dic, HU-20)
+
+Implementados: `GET /questions`, `/questions/{id}`, `/questions/{id}/forecasts`, `/proof/{id}` y `/health`; el resto de la tabla sigue pendiente (Sprint 2). Código en `src/server/api/` y `src/app/api/v1/`.
+
+- **Filtros** `mode`, `status`, `category` con allowlist; `limit` 1–50 (20 por defecto); cursor opaco (base64url) con paginación por clave `(closes_at, id)` o `(address, seq)`. Un valor fuera de la lista o un cursor roto es `400 INVALID_INPUT`.
+- **Errores** con el envelope `{error:{code,message,requestId,retryable}}`, `x-request-id` y sin stack ni SQL; una caída de la base es `503 DB_UNAVAILABLE` con `retryable: true`. Un borrador se ve como una pregunta que no existe (404).
+- **Nada se revela antes del cierre.** `/forecasts` devuelve address, seq, compromiso, hora y tx; solo cuando el último ledger indexado alcanza `closes_at` agrega la tesis y su estado (`revealed` / `unrevealed`). `/questions/{id}` trae `consensus` y `humanConsensus` en `null` hasta entonces; después son la mediana de la última versión de cada maker (todas / solo humanos). Un test busca `probabilityBps`, `thesis`, `changeMyMind` y `salt` en todas las respuestas previas al cierre.
+- **Conteo.** `sealedCount` es `null` mientras el indexador no haya corrido, nunca un 0 no verificado.
+- **`/proof/{id}`** devuelve los bytes de la spec (base64), sus hashes, los recibos (creación, tesis, resolución) y el manifest de resolución con sus bytes: cualquiera comprueba `SHA-256(manifest) = evidence_hash` anclado en la cadena sin confiar en praev (verificado con el ciclo DEMO).
+- **Caché:** lista, detalle y prueba `public, s-maxage=10`; `/forecasts` y errores `no-store`.
