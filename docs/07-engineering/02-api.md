@@ -1,6 +1,6 @@
 # API REST y contratos de transporte
 
-**Estado:** P0 especificación · **Versión:** 1.5 · **Fecha:** 2026-12-01
+**Estado:** P0 especificación · **Versión:** 1.6 · **Fecha:** 2026-12-01
 
 Base `/api/v1`, JSON UTF-8; timestamps Unix segundos; bps integer; IDs UUID; hashes lowercase hex. Lecturas públicas, sin credenciales. Escrituras de usuario son preparación y envío de tx, no autoridad de negocio. Admin por CLI local, no ruta pública de resolución.
 
@@ -31,7 +31,7 @@ No endpoint para actualizar forecast existente. `GET proof` incluye bytes de spe
 
 ## Implementación de lectura (1 dic, HU-20)
 
-Implementados: `GET /questions`, `/questions/{id}`, `/questions/{id}/forecasts`, `/proof/{id}`, `/makers`, `/makers/{address}` y `/health`; el resto de la tabla sigue pendiente (Sprint 2). Código en `src/server/api/` y `src/app/api/v1/`.
+Implementados: `GET /questions`, `/questions/{id}`, `/questions/{id}/forecasts`, `/proof/{id}`, `/questions/{id}/evidence`, `/evidence/{id}/content`, `/makers`, `/makers/{address}` y `/health`; el resto de la tabla sigue pendiente (Sprint 2). Código en `src/server/api/` y `src/app/api/v1/`.
 
 - **Filtros** `mode`, `status`, `category` con allowlist (y `address` en `/forecasts` para conocer la siguiente versión de un maker); `limit` 1–50 (20 por defecto); cursor opaco (base64url) con paginación por clave `(closes_at, id)` o `(address, seq)`. Un valor fuera de la lista o un cursor roto es `400 INVALID_INPUT`.
 - **Errores** con el envelope `{error:{code,message,requestId,retryable}}`, `x-request-id` y sin stack ni SQL; una caída de la base es `503 DB_UNAVAILABLE` con `retryable: true`. Un borrador se ve como una pregunta que no existe (404).
@@ -53,3 +53,5 @@ Implementados: `POST /forecasts/prepare`, `POST /transactions/submit`, `GET /tra
 ## Propuestas del taker (1 dic, HU-50)
 
 `POST /proposals` con `{ proposal, signature }` (`src/server/proposals/`, `src/domain/questions/proposal.ts`): la propuesta `praev.proposal.v1` se valida (categoría y subcategoría con fuente habilitada, país ISO, sin correos, números largos ni montos; el umbral de referencia va como porcentaje), la **firma de mensaje SEP-53** (`SHA-256("Stellar Signed Message:\n" + texto canónico)`, base64 o hex) debe ser de la cuenta `requester`, la hora de la propuesta debe estar a ±10 min del servidor (anti-repetición) y cada cuenta puede tener 3 propuestas sin revisar (`RATE_LIMITED`). 201 con `{ id, status: "submitted" }`; reenviar lo mismo es idempotente (200). No da permisos: el curador revisa por CLI (`npm run proposal:review`) y publica con las plantillas. Pendiente de verificar con una wallet real: el formato exacto de la firma que devuelve cada wallet.
+
+**Evidencia (1 dic, HU-21):** `GET /questions/{id}/evidence?purpose=forecast|resolution` lista los metadatos (fuente, hora de descarga, MIME, SHA-256, tamaño y `contentUrl`); `GET /evidence/{id}/content` devuelve los **bytes exactos** como descarga (`application/octet-stream`, `attachment`, `nosniff`) con el hash en `x-content-sha256`, solo de preguntas públicas.

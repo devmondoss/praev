@@ -24,7 +24,8 @@
     "ops:daily": "tsx --conditions=react-server scripts/ops-daily.ts",
     "proposal:review": "tsx --conditions=react-server scripts/proposal-review.ts",
     "agent:brief": "tsx --conditions=react-server scripts/agent.ts brief",
-    "agent:forecast": "tsx --conditions=react-server scripts/agent.ts forecast"
+    "agent:forecast": "tsx --conditions=react-server scripts/agent.ts forecast",
+    "contract:extend": "tsx scripts/contract-extend.ts"
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",

@@ -168,3 +168,49 @@ describe("verifyProof", () => {
     expect(await sha256Hex(new Uint8Array())).toHaveLength(64);
   });
 });
+
+describe("verifyProof: releer los bytes de la fuente", () => {
+  it("con la muestra real del BCRP, el hash coincide y las observaciones salen de esos bytes; si se manipulan, falla", async () => {
+    const { readFileSync } = await import("node:fs");
+    const nodePath = await import("node:path");
+    const { fxDailySpec } = await import("@/domain/questions/templates/fx-daily");
+    const { parseBcrp } = await import("@/domain/oracle/adapters/bcrp");
+    const { CURATOR, RESOLVER } = await import("../helpers/specs");
+    const sample = new Uint8Array(readFileSync(nodePath.resolve(__dirname, "../../fixtures/sources/bcrp/PD04638PD-2026-11-12_2026-11-28.json")));
+
+    const spec = fxDailySpec({ id: "3a1f6c2e-7b4d-4e8a-9c10-2d3e4f5a6b7c", date: "2026-11-25", threshold: "3.485", country: "PE", mode: "LIVE", curator: CURATOR, resolver: RESOLVER });
+    const { bytes, specHash } = await hashQuestionSpec(spec);
+    const observations = parseBcrp(sample, { localDate: "2026-11-25", scale: spec.scale, observationStart: spec.observationStart, observationEnd: spec.observationEnd });
+    const manifest = await sealManifest({
+      schema: "praev.resolution.v1", questionId: spec.id, specHash, mode: "LIVE", notice: null, source: spec.source,
+      evidence: [{ url: "https://x", sha256: await sha256Hex(sample), bytes: sample.byteLength, retrievedAt: 5, mime: "application/json" }],
+      observations,
+      rule: { aggregation: spec.aggregation, operator: "gt", thresholdScaled: spec.thresholdScaled, scale: spec.scale, missingPolicy: spec.missingPolicy, observationStart: spec.observationStart, observationEnd: spec.observationEnd },
+      result: { outcome: "YES", reason: "valor > umbral", total: 349_157_142_857_143, coveredSeconds: 86_400, windowSeconds: 86_400 },
+      resolvedAtLedgerTime: spec.resolveAfter + 5,
+    });
+    const liveProof: ProofInput = {
+      questionId: spec.id, specHash, chainId: await chainIdFromUuid(spec.id), specBytesB64: b64(bytes),
+      receipts: { forecasts: [], resolution: { outcome: "YES", evidenceHash: manifest.evidenceHash } },
+      manifestBytesB64: b64(manifest.bytes),
+    };
+    const liveChain: ChainReader = {
+      getQuestion: async () => ({ specHash, curator: spec.curator, resolver: spec.resolver, mode: 0, closesAt: spec.closesAt, observationStart: spec.observationStart, observationEnd: spec.observationEnd, resolveAfter: spec.resolveAfter, resolveBy: spec.resolveBy, terminal: 1 }),
+      getForecast: async () => null,
+      getResolution: async () => ({ outcome: 1, evidenceHash: manifest.evidenceHash }),
+    };
+
+    const good = await verifyProof(liveProof, liveChain, [], [{ bytes: sample }]);
+    expect(failing(good)).toEqual([]);
+    expect(good.map((c) => c.id)).toEqual(expect.arrayContaining(["evidence-hash", "evidence-observations"]));
+
+    const tampered = new Uint8Array(sample);
+    tampered[tampered.length - 20] ^= 1;
+    expect(failing(await verifyProof(liveProof, liveChain, [], [{ bytes: tampered }]))).toContain("evidence-hash");
+
+    // Sin bytes descargados no es un fallo: es «no aplica».
+    const none = await verifyProof(liveProof, liveChain, [], null);
+    expect(none.find((c) => c.id === "evidence")?.status).toBe("na");
+    expect(allVerified(none)).toBe(true);
+  });
+});

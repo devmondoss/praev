@@ -8,6 +8,25 @@ import { browserChainReader } from "@/lib/chain-reader-browser";
 import { allVerified, type Check, type ProofInput, type RevealedInput, verifyProof } from "@/lib/verify";
 import { cn } from "@/lib/utils";
 
+/** Baja los bytes de la fuente que respaldan la resolución; si algo falla, esa comprobación queda «no aplica». */
+async function downloadEvidence(proof: ProofInput): Promise<{ bytes: Uint8Array }[] | null> {
+  if (!proof.receipts.resolution) return null;
+  try {
+    const list = await fetch(`/api/v1/questions/${proof.questionId}/evidence?purpose=resolution`, { cache: "no-store" });
+    if (!list.ok) return null;
+    const { items } = (await list.json()) as { items: { contentUrl: string }[] };
+    return await Promise.all(
+      items.map(async (item) => {
+        const response = await fetch(item.contentUrl, { cache: "no-store" });
+        if (!response.ok) throw new Error("descarga fallida");
+        return { bytes: new Uint8Array(await response.arrayBuffer()) };
+      }),
+    );
+  } catch {
+    return null;
+  }
+}
+
 const ICON = { ok: CheckIcon, fail: X, na: Minus } as const;
 
 /**
@@ -25,7 +44,7 @@ export function VerifyPanel({ proof, revealed }: { proof: ProofInput; revealed: 
     setError(null);
     try {
       const reader = await browserChainReader();
-      setChecks(await verifyProof(proof, reader, revealed));
+      setChecks(await verifyProof(proof, reader, revealed, await downloadEvidence(proof)));
       setState("done");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo leer el contrato.");

@@ -250,3 +250,29 @@ describe("ancla, resolución y prueba", () => {
     expect(proof.contractId).toBe(DEPLOYMENT.contractId);
   });
 });
+
+describe("evidencia pública", () => {
+  it("lista los metadatos y entrega los bytes exactos con su hash, solo de preguntas públicas", async () => {
+    const { getEvidenceContentApi, listEvidenceApi } = await import("@/server/api/questions");
+    const { insertResolutionEvidence } = await import("@/server/db/resolution");
+    await open(fx());
+    const bytes = new TextEncoder().encode('{"x":1}');
+    const a = await insertResolutionEvidence(db, { questionId: fx().id, purpose: "resolution", sourceUrl: "https://f", sourceLabel: "BCRP", retrievedAt: 5, mime: "application/json", bytes });
+    await insertResolutionEvidence(db, { questionId: fx().id, purpose: "forecast", sourceUrl: "https://g", sourceLabel: "BCRP historial", retrievedAt: 3, mime: "application/json", bytes: new TextEncoder().encode("{}") });
+
+    const all = await listEvidenceApi(db, deploymentId, fx().id, q());
+    expect(all.items.map((i) => i.purpose)).toEqual(["forecast", "resolution"]);
+    const res = await listEvidenceApi(db, deploymentId, fx().id, q({ purpose: "resolution" }));
+    expect(res.items).toEqual([expect.objectContaining({ id: a.id, contentHash: a.contentHash, size: bytes.byteLength, contentUrl: `/api/v1/evidence/${a.id}/content` })]);
+    await expect(listEvidenceApi(db, deploymentId, fx().id, q({ purpose: "x" }))).rejects.toMatchObject({ code: "INVALID_INPUT" });
+
+    const content = await getEvidenceContentApi(db, deploymentId, a.id);
+    expect(Buffer.from(content.bytes).equals(Buffer.from(bytes))).toBe(true);
+    expect(content.contentHash).toBe(a.contentHash);
+    await expect(getEvidenceContentApi(db, deploymentId, "11111111-1111-4111-8111-111111111111")).rejects.toMatchObject({ code: "PROOF_NOT_FOUND" });
+
+    await db.query(`update questions set status = 'DRAFT'`);
+    await expect(getEvidenceContentApi(db, deploymentId, a.id)).rejects.toMatchObject({ code: "PROOF_NOT_FOUND" });
+    await expect(listEvidenceApi(db, deploymentId, fx().id, q())).rejects.toMatchObject({ code: "QUESTION_NOT_FOUND" });
+  });
+});

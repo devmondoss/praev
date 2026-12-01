@@ -225,3 +225,40 @@ export async function proofApi(db: Db, deploymentId: string, rawId: string) {
     manifestBytesB64,
   };
 }
+
+/** GET /questions/{id}/evidence — metadatos de las evidencias (los bytes van en /evidence/{id}/content). */
+export async function listEvidenceApi(db: Db, deploymentId: string, rawId: string, params: URLSearchParams) {
+  const q = await requireQuestion(db, deploymentId, rawId);
+  const purpose = parseEnum(params.get("purpose"), ["forecast", "resolution"] as const, "purpose");
+  const rows = await db.query<{ id: string; purpose: string; source_url: string; source_label: string; retrieved_at: unknown; mime: string; content_hash: string; size: unknown }>(
+    `select id, purpose, source_url, source_label, retrieved_at, mime, content_hash, octet_length(content_bytes) as size
+     from evidence where question_id = $1::uuid and ($2::text is null or purpose = $2) order by retrieved_at asc, id asc`,
+    [q.id, purpose],
+  );
+  return {
+    items: rows.map((r) => ({
+      id: r.id,
+      purpose: r.purpose,
+      sourceUrl: r.source_url,
+      sourceLabel: r.source_label,
+      retrievedAt: Number(r.retrieved_at),
+      mime: r.mime,
+      contentHash: r.content_hash,
+      size: r.size === null ? null : Number(r.size),
+      contentUrl: `/api/v1/evidence/${r.id}/content`,
+    })),
+  };
+}
+
+/** GET /evidence/{id}/content — los bytes exactos, con su SHA-256, solo de preguntas públicas. */
+export async function getEvidenceContentApi(db: Db, deploymentId: string, rawId: string) {
+  const id = parseUuid(rawId);
+  const [row] = await db.query<{ content_bytes: Uint8Array | null; content_hash: string; question_id: string }>(
+    `select e.content_bytes, e.content_hash, e.question_id from evidence e
+     join questions q on q.id = e.question_id
+     where e.id = $1::uuid and q.deployment_id = $2::uuid and q.status not in ('DRAFT', 'REVIEW')`,
+    [id, deploymentId],
+  );
+  if (!row || !row.content_bytes) throw new ApiError("PROOF_NOT_FOUND", "No hay evidencia publicable con ese id.");
+  return { bytes: new Uint8Array(row.content_bytes), contentHash: row.content_hash };
+}

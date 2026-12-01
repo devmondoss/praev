@@ -7,7 +7,11 @@
 import { canonicalBytes, chainIdFromUuid, isCanonicalJson, sha256Hex } from "@/lib/hash";
 import { evaluateRule } from "@/domain/oracle/rule";
 import { resolutionManifestSchema } from "@/domain/oracle/manifest";
-import { parseQuestionSpec } from "@/domain/questions/spec";
+import { parseQuestionSpec, type QuestionSpec } from "@/domain/questions/spec";
+import { parseBcrp } from "@/domain/oracle/adapters/bcrp";
+import { parseFixture } from "@/domain/oracle/adapters/fixture";
+import { parseSenamhi } from "@/domain/oracle/adapters/senamhi";
+import { PRECIPITATION_STATIONS } from "@/domain/questions/templates/precipitation";
 
 export type Check = {
   id: string;
@@ -55,7 +59,33 @@ const ok = (id: string, label: string, detail?: string): Check => ({ id, label, 
 const fail = (id: string, label: string, detail: string): Check => ({ id, label, status: "fail", detail });
 const na = (id: string, label: string, detail: string): Check => ({ id, label, status: "na", detail });
 
-export async function verifyProof(proof: ProofInput, chain: ChainReader, revealed: readonly RevealedInput[] = []): Promise<Check[]> {
+/** Bytes de la fuente descargados de `/evidence/{id}/content`, para recalcular desde cero. */
+export type EvidenceFile = { bytes: Uint8Array };
+
+/** Fecha local `YYYY-MM-DD` de un instante en una zona IANA (la de la pregunta). */
+function localDateOf(unix: number, timezone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(unix * 1000));
+}
+
+/** Observaciones que salen de los bytes de la fuente con el adaptador de su fuente, o `null` si no hay adaptador. */
+function reparse(spec: QuestionSpec, bytes: Uint8Array) {
+  if (spec.mode === "DEMO") return parseFixture(bytes, { questionId: spec.id, scale: spec.scale });
+  if (spec.source.name === "BCRP") {
+    return parseBcrp(bytes, { localDate: localDateOf(spec.observationStart, spec.timezone), scale: spec.scale, observationStart: spec.observationStart, observationEnd: spec.observationEnd });
+  }
+  const station = Object.values(PRECIPITATION_STATIONS).find((s) => spec.source.stationOrSeries.startsWith(s.wigos));
+  if (spec.source.name === "SENAMHI" && station) return parseSenamhi(bytes, { stationId: station.wigos, variable: station.variable, scale: spec.scale });
+  return null;
+}
+
+const byTime = <T extends { start: number; end: number }>(xs: readonly T[]) => [...xs].sort((a, b) => a.start - b.start || a.end - b.end);
+
+export async function verifyProof(
+  proof: ProofInput,
+  chain: ChainReader,
+  revealed: readonly RevealedInput[] = [],
+  evidence: readonly EvidenceFile[] | null = null,
+): Promise<Check[]> {
   const checks: Check[] = [];
 
   // 1. Los bytes de la spec producen el specHash publicado, son canónicos y válidos.
@@ -195,6 +225,37 @@ export async function verifyProof(proof: ProofInput, chain: ChainReader, reveale
         ? ok("outcome", "El resultado del manifest coincide con el de la cadena")
         : fail("outcome", "El resultado del manifest coincide con el de la cadena", "el contrato registró otro resultado"),
     );
+
+    // 7. Los bytes de la fuente: su hash es el del manifest y, releídos, dan las mismas observaciones.
+    if (evidence === null || evidence.length === 0) {
+      checks.push(na("evidence", "Bytes de la fuente", "no se descargaron los bytes de la evidencia"));
+    } else {
+      const hashes = await Promise.all(evidence.map((e) => sha256Hex(e.bytes)));
+      const wanted = manifest.evidence.map((e) => e.sha256);
+      const missing = wanted.filter((h) => !hashes.includes(h));
+      checks.push(
+        missing.length === 0
+          ? ok("evidence-hash", "El SHA-256 de los bytes de la fuente coincide con el del manifest")
+          : fail("evidence-hash", "El SHA-256 de los bytes de la fuente coincide con el del manifest", `faltan o difieren: ${missing.map((h) => h.slice(0, 12)).join(", ")}`),
+      );
+      const match = evidence.find((_, i) => hashes[i] === wanted[0]);
+      if (match && missing.length === 0) {
+        try {
+          const again = reparse(spec, match.bytes);
+          if (again === null) checks.push(na("evidence-observations", "Releer la fuente", "no hay adaptador para esta fuente en el navegador"));
+          else {
+            const same = JSON.stringify(byTime(again)) === JSON.stringify(byTime(manifest.observations));
+            checks.push(
+              same
+                ? ok("evidence-observations", "Releyendo los bytes de la fuente salen las mismas observaciones del manifest", `${again.length} observación(es)`)
+                : fail("evidence-observations", "Releyendo los bytes de la fuente salen las mismas observaciones del manifest", "las observaciones del manifest no salen de esos bytes"),
+            );
+          }
+        } catch (error) {
+          checks.push(fail("evidence-observations", "Releyendo los bytes de la fuente salen las mismas observaciones del manifest", error instanceof Error ? error.message : "no se pudo leer"));
+        }
+      }
+    }
   } catch (error) {
     checks.push(fail("manifest-schema", "El manifest cumple el esquema praev.resolution.v1", error instanceof Error ? error.message : "inválido"));
   }
