@@ -1,6 +1,6 @@
 # Pantalla Radar
 
-**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.1 · **Fecha:** 2026-11-28
+**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.2 · **Fecha:** 2026-12-01
 
 Objetivo: entender en menos de 20 segundos qué futuro merece atención. Encabezado: “Anticipa lo que importa” + subtítulo sobre consecuencias y pruebas; banner testnet. Filtros `LIVE / DEMO / todos`, estado (abierta/resuelta), dominio clima/abastecimiento. 1–3 tarjetas reales si están validadas, más fixture identificado; no rellenar catálogo con falsos datos.
 
@@ -18,3 +18,7 @@ Orden: preguntas abiertas por fecha de cierre y relevancia editorial; demo separ
 - **Señal sin números inventados:** antes del cierre, «N tesis selladas · el consenso se revela al cierre»; después, «consenso pendiente de revelado». Si el indexador (HU-19) aún no corrió, «conteo pendiente del indexador» en vez de un 0 no verificado. Ninguna etiqueta lleva porcentaje; un test lo comprueba.
 - **CTA:** «Ver prueba on-chain» mientras no exista el detalle `/q/[id]`; «Explorar» se añade con la pantalla de pregunta para no enlazar a un 404.
 - **Error:** si la base no está configurada o falla, la página muestra el aviso y conserva los filtros; no rompe el shell.
+
+## Rediseño móvil (1 dic, ADR-032)
+
+La lista y las reglas de arriba no cambian; sí su presentación, detallada en [04-visual-system](04-visual-system.md). Filtro de estado como control segmentado de tres opciones (se quitó «Todas») y modo/categoría en una hoja inferior. La tarjeta se reduce a etiqueta, pregunta, cierre relativo, señal breve, fuente y «Prueba»; `signalLabel` (texto largo con «el consenso se revela al cierre») queda para el detalle. El texto largo del encabezado se retiró: el principio de revelado vive en Metodología.

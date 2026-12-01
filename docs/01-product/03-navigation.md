@@ -11,4 +11,4 @@
 | `/verify/[id]` | Prueba, especificación, resolución, hashes, tx | Público |
 | `/methodology` | Cómo se selecciona, pronostica y resuelve; límites | Público |
 
-Cabecera con wordmark `praev.`, Radar, Makers, Proponer, Metodología, indicador Testnet y conectar wallet. Decisión y resolución no requieren rutas nuevas: secciones del detalle. Admin por CLI en P0; no sidebar enterprise ni wallet balance. Footer enlaces al repo, metodología, fuentes y disclaimer. En móvil, navegación simple y botones de firma con tamaño accesible. Deep links conservan ID exacto y muestran 404 honesto cuando no existe.
+Cabecera con wordmark `praev.`, Radar, Makers, Proponer, Metodología, indicador Testnet y conectar wallet. Decisión y resolución no requieren rutas nuevas: secciones del detalle. Admin por CLI en P0; no sidebar enterprise ni wallet balance. Footer enlaces al repo, metodología, fuentes y disclaimer. En móvil, la navegación es una barra inferior de cuatro destinos (ADR-032) y los botones de firma miden 44 px. Deep links conservan ID exacto y muestran 404 honesto cuando no existe.

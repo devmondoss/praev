@@ -1,75 +1,50 @@
 import Link from "next/link";
 
 import { CATEGORIES, type CategoryId, isCategoryEnabled } from "@/domain/questions/categories";
-import type { RadarFilters as Filters } from "@/lib/radar";
+import { radarHref, type RadarFilters as Filters, type RadarState } from "@/lib/radar";
+import { cn } from "@/lib/utils";
 
-const MODE_OPTIONS = [
-  ["all", "Todas"],
-  ["LIVE", "LIVE"],
-  ["DEMO", "DEMO"],
-] as const;
-const STATE_OPTIONS = [
+import { RadarFilterSheet } from "./radar-filter-sheet";
+
+const STATES: readonly (readonly [RadarState, string])[] = [
   ["open", "Abiertas"],
   ["closed", "Por resolver"],
-  ["resolved", "Terminadas"],
-  ["all", "Todas"],
-] as const;
+  ["resolved", "Resueltas"],
+];
 
-export function radarHref(filters: Filters): string {
-  const params = new URLSearchParams();
-  if (filters.mode !== "all") params.set("modo", filters.mode);
-  if (filters.state !== "open") params.set("estado", filters.state);
-  if (filters.category !== "all") params.set("categoria", filters.category);
-  const query = params.toString();
-  return query ? `/?${query}` : "/";
-}
-
-function Group<V extends string>({
-  label,
-  options,
-  current,
-  href,
-}: {
-  label: string;
-  options: readonly (readonly [V, string])[];
-  current: V;
-  href: (value: V) => string;
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="text-[13px] text-muted">{label}</span>
-      {options.map(([value, text]) => (
-        <Link
-          key={value}
-          href={href(value)}
-          aria-current={value === current ? "true" : undefined}
-          className="min-h-11 content-center rounded-lg border border-border px-3 text-[15px] aria-[current=true]:border-accent aria-[current=true]:bg-accent aria-[current=true]:text-white"
-        >
-          {text}
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-/** Filtros como enlaces: funcionan sin JavaScript y se pueden compartir. */
+/**
+ * Estado como control segmentado (enlaces: funcionan sin JavaScript y se
+ * comparten); modo y categoría quedan en la hoja de filtros.
+ */
 export function RadarFilters({ filters }: { filters: Filters }) {
-  const categories = [
-    ["all", "Todas"] as const,
-    ...(Object.keys(CATEGORIES) as CategoryId[])
-      .filter(isCategoryEnabled)
-      .map((id) => [id, CATEGORIES[id].label] as const),
-  ];
+  const categories = (Object.keys(CATEGORIES) as CategoryId[])
+    .filter(isCategoryEnabled)
+    .map((id) => [id, CATEGORIES[id].label] as const);
+
   return (
-    <div className="flex flex-col gap-3">
-      <Group label="Modo" options={MODE_OPTIONS} current={filters.mode} href={(mode) => radarHref({ ...filters, mode })} />
-      <Group label="Estado" options={STATE_OPTIONS} current={filters.state} href={(state) => radarHref({ ...filters, state })} />
-      <Group
-        label="Categoría"
-        options={categories}
-        current={filters.category}
-        href={(category) => radarHref({ ...filters, category })}
-      />
+    <div className="flex items-center gap-2">
+      <nav aria-label="Estado de las preguntas" className="min-w-0 flex-1">
+        <ul className="grid grid-cols-3 rounded-full bg-muted p-1">
+          {STATES.map(([value, label]) => {
+            const current = filters.state === value;
+            return (
+              <li key={value}>
+                <Link
+                  href={radarHref({ ...filters, state: value })}
+                  aria-current={current ? "true" : undefined}
+                  className={cn(
+                    "flex h-10 items-center justify-center rounded-full px-2 text-sm font-medium transition-colors",
+                    current ? "bg-card font-semibold text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <RadarFilterSheet filters={filters} categories={categories} />
     </div>
   );
 }

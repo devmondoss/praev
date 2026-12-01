@@ -1,21 +1,11 @@
-/** Cabecera de página sobria: título, bajada y estado opcional, sin hero. */
-export function PageIntro({
-  title,
-  lead,
-  status,
-}: {
-  title: string;
-  lead?: string;
-  status?: string;
-}) {
+/** Cabecera de página compacta: título, una línea de bajada y estado opcional. */
+export function PageIntro({ title, lead, status }: { title: string; lead?: string; status?: string }) {
   return (
-    <div className="flex flex-col gap-3">
-      <h1 className="text-[24px] font-semibold tracking-tight md:text-[32px]">{title}</h1>
-      {lead ? <p className="max-w-3xl text-base leading-7 text-muted">{lead}</p> : null}
+    <div className="flex flex-col gap-1.5">
+      <h1 className="text-[28px] font-bold leading-tight md:text-4xl">{title}</h1>
+      {lead ? <p className="max-w-2xl text-[15px] leading-6 text-muted-foreground md:text-base">{lead}</p> : null}
       {status ? (
-        <p className="w-fit rounded-lg border border-border bg-surface px-3 py-2 text-[13px] text-muted">
-          {status}
-        </p>
+        <p className="mt-2 w-fit rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">{status}</p>
       ) : null}
     </div>
   );

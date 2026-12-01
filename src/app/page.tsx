@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 
+import { SearchX } from "lucide-react";
+
 import { RadarCard } from "@/components/radar/radar-card";
 import { RadarFilters } from "@/components/radar/radar-filters";
 import { PageIntro } from "@/components/ui/page-intro";
+import { Skeleton } from "@/components/ui/skeleton";
 import { parseRadarFilters, phaseOf, type RadarQuestion, selectRadar } from "@/lib/radar";
 import { DatabaseNotConfiguredError, getDb } from "@/server/db/client";
 import { postgresDb } from "@/server/db/sql";
@@ -12,11 +15,8 @@ import { loadRadar } from "@/server/radar";
 export default function RadarPage({ searchParams }: PageProps<"/">) {
   return (
     <>
-      <PageIntro
-        title="Radar"
-        lead="Preguntas con fecha, fuente oficial y una decisión detrás. Antes del cierre verás cuántas tesis selladas tiene cada una; el consenso se revela al cierre."
-      />
-      <Suspense fallback={<Notice title="Cargando preguntas…" />}>
+      <PageIntro title="Radar" lead="Anticipa lo que importa." />
+      <Suspense fallback={<RadarSkeleton />}>
         <RadarResults searchParams={searchParams} />
       </Suspense>
     </>
@@ -64,17 +64,17 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
           title={result.questions.length === 0 ? "No hay preguntas publicadas todavía" : "Ninguna pregunta coincide con estos filtros"}
           body={
             result.questions.length === 0
-              ? "Las primeras preguntas LIVE de tipo de cambio y lluvia se publican el 29 nov 2026."
-              : "Prueba con otro estado o modo."
+              ? "Las primeras preguntas LIVE llegan pronto."
+              : "Prueba con otro estado o filtro."
           }
         />
       ) : null}
-      {live.length > 0 ? <Section id="radar-live" title="Preguntas LIVE" questions={live} now={now} /> : null}
+      {live.length > 0 ? <Section id="radar-live" title="LIVE" questions={live} now={now} /> : null}
       {demo.length > 0 ? (
         <Section
           id="radar-demo"
-          title="DEMO · datos de prueba"
-          note="Se resuelven con fixtures etiquetados y no cuentan en el perfil ni en rankings reales."
+          title="DEMO"
+          note="Datos de prueba: no cuentan en rankings reales."
           questions={demo}
           now={now}
         />
@@ -97,27 +97,41 @@ function Section({
   now: number;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4">
-      <div>
-        <h2 id={id} className="text-lg font-semibold">
-          {title} <span className="font-normal text-muted">({questions.length})</span>
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h2 id={id} className="text-base font-bold">
+          {title} <span className="font-normal text-muted-foreground">{questions.length}</span>
         </h2>
-        {note ? <p className="mt-1 text-[15px] text-muted">{note}</p> : null}
+        {note ? <p className="text-[13px] text-muted-foreground">{note}</p> : null}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4">
         {questions.map((q) => (
-          <RadarCard key={q.id} question={q} phase={phaseOf(q, now)} />
+          <RadarCard key={q.id} question={q} phase={phaseOf(q, now)} now={now} />
         ))}
       </div>
     </section>
   );
 }
 
+function RadarSkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-4">
+      <span className="sr-only">Cargando preguntas…</span>
+      <Skeleton className="h-12 w-full rounded-full" />
+      <Skeleton className="h-44 w-full rounded-2xl" />
+    </div>
+  );
+}
+
 function Notice({ title, body }: { title: string; body?: string }) {
   return (
-    <section aria-live="polite" className="rounded-xl border border-border bg-surface p-6">
+    <section
+      aria-live="polite"
+      className="flex flex-col items-center gap-2 rounded-2xl border border-dashed px-6 py-10 text-center"
+    >
+      <SearchX aria-hidden="true" className="size-6 text-muted-foreground" />
       <h2 className="text-base font-semibold">{title}</h2>
-      {body ? <p className="mt-2 max-w-2xl text-[15px] leading-6 text-muted">{body}</p> : null}
+      {body ? <p className="max-w-sm text-[15px] leading-6 text-muted-foreground">{body}</p> : null}
     </section>
   );
 }

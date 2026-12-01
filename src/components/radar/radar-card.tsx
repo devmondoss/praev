@@ -1,74 +1,85 @@
-import { categoryLabel, countryName, formatPet, PHASE_LABEL, type Phase, type RadarQuestion, signalLabel } from "@/lib/radar";
+import { Clock, ExternalLink, Users } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  categoryLabel,
+  countryName,
+  distanceLabel,
+  formatPetShort,
+  PHASE_LABEL,
+  type Phase,
+  type RadarQuestion,
+  signalBrief,
+} from "@/lib/radar";
 import { explorerTxUrl } from "@/lib/stellar/deployment";
 
-/** Tarjeta del Radar. La etiqueta DEMO va siempre visible y antes del título. */
-export function RadarCard({ question, phase }: { question: RadarQuestion; phase: Phase }) {
+/** Cierre en una línea: «Cierra en 5 h» / «Cerró hace 2 d» según la fase. */
+function closingText(phase: Phase, closesAt: number, now: number): string {
+  if (phase === "open") return `Cierra en ${distanceLabel(now, closesAt)}`;
+  if (phase === "cancelled") return "Cancelada";
+  return `Cerró hace ${distanceLabel(closesAt, now)}`;
+}
+
+/**
+ * Tarjeta del Radar pensada para móvil: etiqueta, pregunta, cierre y señal.
+ * La etiqueta DEMO va siempre visible y antes del título.
+ */
+export function RadarCard({ question, phase, now }: { question: RadarQuestion; phase: Phase; now: number }) {
   const { spec } = question;
   const demo = spec.mode === "DEMO";
   const titleId = `q-${question.id}`;
-  const impact = spec.economicImpact || spec.humanImpact;
   const closesIso = new Date(spec.closesAt * 1000).toISOString();
 
   return (
-    <article aria-labelledby={titleId} className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5">
-      <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
+    <Card role="article" aria-labelledby={titleId} className="gap-3 p-4 shadow-xs md:p-5">
+      <div className="flex items-center gap-2">
         {demo ? (
-          <span className="rounded-full border border-warning/40 px-2.5 py-0.5 text-warning">
-            DEMO · datos de prueba, no cuenta en rankings
-          </span>
+          <Badge variant="outline" className="border-warning/40 bg-warning-soft text-warning">
+            DEMO
+          </Badge>
         ) : (
-          <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-accent">LIVE</span>
+          <Badge variant="secondary">LIVE</Badge>
         )}
-        <span className="rounded-full border border-border px-2.5 py-0.5 text-muted">{PHASE_LABEL[phase]}</span>
-        <span className="text-muted">
+        {phase !== "open" ? <Badge variant="outline">{PHASE_LABEL[phase]}</Badge> : null}
+        <span className="min-w-0 truncate text-xs text-muted-foreground">
           {categoryLabel(spec.category)} · {countryName(spec.country)}
-          {spec.region ? ` · ${spec.region}` : ""}
         </span>
       </div>
 
-      <h3 id={titleId} className="text-[17px] font-semibold leading-6">
+      <h3 id={titleId} className="text-lg font-semibold leading-snug md:text-xl">
         {spec.title}
       </h3>
 
-      <dl className="grid gap-x-6 gap-y-3 text-[15px] leading-6 sm:grid-cols-2">
-        <div>
-          <dt className="text-[13px] text-muted">{phase === "open" ? "Cierra" : "Cerró"}</dt>
-          <dd>
-            <time dateTime={closesIso}>{formatPet(spec.closesAt)}</time>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[13px] text-muted">Tesis</dt>
-          <dd>{signalLabel(question, phase)}</dd>
-        </div>
-        <div>
-          <dt className="text-[13px] text-muted">Relevancia</dt>
-          <dd>
-            {spec.relevance === "high" ? "Alta" : "Estándar"}
-            <span className="text-muted"> · {spec.relevanceReason}</span>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[13px] text-muted">Se resuelve con</dt>
-          <dd>
-            {spec.source.name} · {spec.source.dataset}
-          </dd>
-        </div>
-      </dl>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted-foreground">
+        <Clock aria-hidden="true" className="size-3.5" />
+        <span className="font-medium text-foreground">{closingText(phase, spec.closesAt, now)}</span>
+        <span aria-hidden="true">·</span>
+        <time dateTime={closesIso} className="font-mono text-xs">
+          {formatPetShort(spec.closesAt)}
+        </time>
+      </p>
 
-      {impact ? <p className="text-[15px] leading-6 text-muted">{impact}</p> : null}
-
-      {question.createdTx ? (
-        <a
-          href={explorerTxUrl(question.createdTx)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 w-fit items-center rounded-lg border border-border px-3 text-[15px] font-medium text-accent underline-offset-4 hover:underline"
-        >
-          Ver prueba on-chain
-          <span className="sr-only"> de esta pregunta (se abre en el explorador de Stellar testnet)</span>
-        </a>
-      ) : null}
-    </article>
+      <div className="flex items-center justify-between gap-3 border-t pt-3">
+        <p className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+          <Users aria-hidden="true" className="size-4 shrink-0" />
+          <span className="truncate">{signalBrief(question, phase)}</span>
+          <span aria-hidden="true" className="hidden sm:inline">
+            ·
+          </span>
+          <span className="hidden shrink-0 font-mono text-xs sm:inline">{spec.source.name}</span>
+        </p>
+        {question.createdTx ? (
+          <Button asChild variant="ghost" size="sm" className="-mr-2 shrink-0 text-primary">
+            <a href={explorerTxUrl(question.createdTx)} target="_blank" rel="noopener noreferrer">
+              Prueba
+              <ExternalLink aria-hidden="true" />
+              <span className="sr-only"> on-chain de esta pregunta (se abre en el explorador de Stellar testnet)</span>
+            </a>
+          </Button>
+        ) : null}
+      </div>
+    </Card>
   );
 }

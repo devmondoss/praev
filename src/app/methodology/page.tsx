@@ -9,14 +9,14 @@ export default function MethodologyPage() {
     <>
       <PageIntro
         title="Metodología"
-        lead="Cómo se elige una pregunta, cómo se sella una tesis, cómo se resuelve con la fuente pactada y qué límites tiene."
-        status="La versión completa se publica en el Sprint 3."
+        lead="Cómo se elige, se sella y se resuelve una pregunta."
+        status="Versión completa próximamente"
       />
       <section id="fuentes" aria-labelledby="fuentes-titulo" className="flex flex-col gap-2">
-        <h2 id="fuentes-titulo" className="text-base font-semibold">
+        <h2 id="fuentes-titulo" className="text-lg font-bold">
           Fuentes
         </h2>
-        <p className="max-w-3xl text-[15px] leading-6 text-muted">
+        <p className="max-w-2xl text-[15px] leading-6 text-muted-foreground">
           Cada pregunta declara su fuente oficial antes de abrirse. En el MVP: tipo de cambio de bancos centrales
           y lluvia de estaciones meteorológicas oficiales. Sin fuente verificable no hay pregunta.
         </p>

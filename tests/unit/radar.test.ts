@@ -1,15 +1,19 @@
 // HU-27: modelo del Radar (puro) y su carga desde Postgres (PGlite).
 import { describe, expect, it } from "vitest";
 
-import { radarHref } from "@/components/radar/radar-filters";
 import { hashQuestionSpec } from "@/domain/questions/spec";
 import {
+  activeFilterCount,
   countryName,
+  distanceLabel,
   formatPet,
+  formatPetShort,
   parseRadarFilters,
   phaseOf,
+  radarHref,
   type RadarQuestion,
   selectRadar,
+  signalBrief,
   signalLabel,
 } from "@/lib/radar";
 import { DEPLOYMENT } from "@/lib/stellar/deployment";
@@ -100,6 +104,40 @@ describe("señal: nunca un consenso inventado", () => {
         expect(signalLabel(item({ sealedMakers }), phase)).not.toMatch(/%|\d+\s*por ciento/);
       }
     }
+  });
+});
+
+describe("señal breve de la tarjeta móvil", () => {
+  it("no inventa números ni porcentajes", () => {
+    expect(signalBrief(item({ sealedMakers: null }), "open")).toBe("Conteo pendiente");
+    expect(signalBrief(item({ sealedMakers: 0 }), "open")).toBe("Sin tesis aún");
+    expect(signalBrief(item({ sealedMakers: 1 }), "open")).toBe("1 tesis sellada");
+    expect(signalBrief(item({ sealedMakers: 4 }), "awaiting_resolution")).toBe("4 tesis selladas");
+    expect(signalBrief(item({ sealedMakers: 4 }), "cancelled")).toBe("Cancelada");
+    for (const sealedMakers of [null, 0, 1, 7]) {
+      expect(signalBrief(item({ sealedMakers }), "open")).not.toMatch(/%/);
+    }
+  });
+});
+
+describe("tiempo hasta el cierre", () => {
+  it("elige la unidad por tramos y es simétrico", () => {
+    expect(distanceLabel(0, 30)).toBe("menos de 1 min");
+    expect(distanceLabel(0, 12 * 60)).toBe("12 min");
+    expect(distanceLabel(0, 5 * 3600 + 1800)).toBe("5 h");
+    expect(distanceLabel(0, 2 * 86_400 + 3600)).toBe("2 d");
+    expect(distanceLabel(2 * 86_400, 0)).toBe("2 d");
+  });
+
+  it("fecha corta en hora de Lima", () => {
+    expect(formatPetShort(PET("2026-11-30T18:00:00"))).toBe("lun 30 nov, 18:00 PET");
+  });
+});
+
+describe("filtros activos de la hoja", () => {
+  it("cuenta modo y categoría, no el estado", () => {
+    expect(activeFilterCount({ mode: "all", state: "closed", category: "all" })).toBe(0);
+    expect(activeFilterCount({ mode: "DEMO", state: "open", category: "economy_finance" })).toBe(2);
   });
 });
 

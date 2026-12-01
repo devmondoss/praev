@@ -28,23 +28,33 @@ function contrast(a: string, b: string): number {
 }
 
 describe("contraste WCAG AA de los tokens", () => {
-  const grounds = ["bg", "surface"] as const;
+  const grounds = ["background", "card"] as const;
 
-  it("texto normal ≥ 4.5:1 sobre bg y surface", () => {
-    for (const fg of ["ink", "muted", "accent", "warning", "focus"]) {
+  it("texto normal ≥ 4.5:1 sobre background y card", () => {
+    for (const fg of ["foreground", "muted-foreground", "primary", "warning", "ring"]) {
       for (const ground of grounds) {
         expect(contrast(token(fg), token(ground)), `${fg} sobre ${ground}`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
 
-  it("texto blanco sobre accent ≥ 4.5:1 (botones primarios)", () => {
-    expect(contrast("#ffffff", token("accent"))).toBeGreaterThanOrEqual(4.5);
+  it("pares de texto sobre fondos suaves y rellenos ≥ 4.5:1", () => {
+    const pairs: [string, string][] = [
+      ["primary-foreground", "primary"],
+      ["secondary-foreground", "secondary"],
+      ["accent-foreground", "accent"],
+      ["muted-foreground", "muted"],
+      ["warning", "warning-soft"],
+      ["foreground", "muted"],
+    ];
+    for (const [fg, bg] of pairs) {
+      expect(contrast(token(fg), token(bg)), `${fg} sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
-  it("anillo de foco ≥ 3:1 frente al fondo (componente no textual)", () => {
-    for (const ground of grounds) {
-      expect(contrast(token("focus"), token(ground))).toBeGreaterThanOrEqual(3);
+  it("anillo de foco ≥ 3:1 frente a todos los fondos donde puede aparecer", () => {
+    for (const ground of [...grounds, "muted", "secondary"]) {
+      expect(contrast(token("ring"), token(ground)), `ring sobre ${ground}`).toBeGreaterThanOrEqual(3);
     }
   });
 

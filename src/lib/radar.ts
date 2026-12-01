@@ -99,9 +99,46 @@ export function signalLabel(q: RadarQuestion, phase: Phase): string {
   return phase === "open" ? `${n} · el consenso se revela al cierre` : `${n} · consenso pendiente de revelado`;
 }
 
+/** Versión corta para la tarjeta móvil; el texto largo vive en `signalLabel`. */
+export function signalBrief(q: RadarQuestion, phase: Phase): string {
+  if (phase === "cancelled") return "Cancelada";
+  if (q.sealedMakers === null) return "Conteo pendiente";
+  if (q.sealedMakers === 0) return "Sin tesis aún";
+  return q.sealedMakers === 1 ? "1 tesis sellada" : `${q.sealedMakers} tesis selladas`;
+}
+
+const SHORT = new Intl.DateTimeFormat("es-PE", {
+  timeZone: "America/Lima",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Fecha corta en hora de Lima, p. ej. «lun 30 nov, 18:00 PET». */
+export function formatPetShort(unixSeconds: number): string {
+  return `${SHORT.format(new Date(unixSeconds * 1000)).replace(/\./g, "").replace(/^(\S+),/, "$1")} PET`;
+}
+
+/** Distancia legible al cierre: «5 h», «12 min», «2 d». Siempre positiva. */
+export function distanceLabel(fromSeconds: number, toSeconds: number): string {
+  const s = Math.abs(toSeconds - fromSeconds);
+  if (s < 60) return "menos de 1 min";
+  if (s < 3600) return `${Math.floor(s / 60)} min`;
+  if (s < 86_400) return `${Math.floor(s / 3600)} h`;
+  return `${Math.floor(s / 86_400)} d`;
+}
+
+/** Filtros activos en la hoja (el estado va aparte, en las pestañas). */
+export function activeFilterCount(filters: RadarFilters): number {
+  return Number(filters.mode !== "all") + Number(filters.category !== "all");
+}
+
 export const PHASE_LABEL: Record<Phase, string> = {
   open: "Abierta",
-  awaiting_resolution: "Cerrada · por resolver",
+  awaiting_resolution: "Por resolver",
   resolved: "Resuelta",
   invalid: "Invalidada",
   cancelled: "Cancelada",
@@ -120,4 +157,14 @@ export function countryName(code: string): string {
 
 export function categoryLabel(id: string): string {
   return Object.hasOwn(CATEGORIES, id) ? CATEGORIES[id as CategoryId].label : id;
+}
+
+/** Enlace del Radar con los filtros dados; omite los valores por defecto. */
+export function radarHref(filters: RadarFilters): string {
+  const params = new URLSearchParams();
+  if (filters.mode !== "all") params.set("modo", filters.mode);
+  if (filters.state !== "open") params.set("estado", filters.state);
+  if (filters.category !== "all") params.set("categoria", filters.category);
+  const query = params.toString();
+  return query ? `/?${query}` : "/";
 }
