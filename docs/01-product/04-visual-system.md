@@ -1,10 +1,10 @@
 # Sistema visual y responsive
 
-**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.1 · **Fecha:** 2026-12-01
+**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.2 · **Fecha:** 2026-12-01
 
-Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-032): Bricolage Grotesque para títulos y marca, Instrument Sans para texto, Geist Mono para datos (fechas, fuentes, hashes); números tabulares. Tokens con nombres shadcn en dos temas (ADR-033; valores en `src/app/globals.css`). Oscuro: background #0F100D, card #1A1B17, foreground #F2F4EA, primary #E4FB52 (lima) con texto #12130D. Claro: background #F3F4EE, card #FFFFFF, foreground #14150F, primary #171A10 (tinta) con texto lima #E4FB52. Extras: `link` (texto de acento: lima en oscuro, #455800 en claro), warning y warning-soft. Verificar contraste WCAG AA; no depender solo de color.
+Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-034): JetBrains Mono para todo; números tabulares. Tokens con nombres shadcn en dos temas (ADR-033; valores en `src/app/globals.css`). Oscuro: background #0F100D, card #1A1B17, foreground #F2F4EA, primary #E4FB52 (lima) con texto #12130D. Claro: background #F3F4EE, card #FFFFFF, foreground #14150F, primary #171A10 (tinta) con texto lima #E4FB52. Extras: `link` (texto de acento: lima en oscuro, #455800 en claro), warning y warning-soft. Verificar contraste WCAG AA; no depender solo de color.
 
-Layout escritorio max 1280px, padding 32px, grid 12 columnas gap 24; detalle 8/4. Tablet 24px y 2 columnas; móvil 16px, una columna; breakpoint 768/1024. Header 64px, títulos 32/24, cuerpo 15–16, etiquetas 12–13, espaciado múltiplos de 4/8, radios 8–12. Componentes shadcn/ui (Radix) copiados a `src/components/ui/`; no se agregan otras bibliotecas de UI. Tablas con scroll accesible y resumen móvil.
+Layout (ADR-034): una columna de 430 px máx. centrada en cualquier pantalla, padding 16 px, sin breakpoints de 2 o 3 columnas; el fondo de puntos solo se ve fuera de la columna. Header 56 px, cuerpo 14 (mono), etiquetas 10–12 en mayúsculas con tracking, espaciado múltiplos de 4/8, radio 4 px. Componentes shadcn/ui (Radix) copiados a `src/components/ui/`; no se agregan otras bibliotecas de UI. Tablas con scroll accesible y resumen móvil.
 
 Estados: skeleton breve, sin dato, pendiente, fallo, demo, confirmado, invalidado. Ninguna cifra ficticia sin etiqueta. Todo campo tiene label visible, foco y mensaje de error; gráficos con tabla equivalente. No hero gigante que empuje el radar. Iconos consistentes, decoración mínima.
 
@@ -44,3 +44,16 @@ Se diseña para 360–430 px y el escritorio hereda el mismo diseño con más ai
 - **Radar:** cifra grande de preguntas abiertas (conteo real; «Próxima cierra en X» solo si hay una) → cuatro mosaicos (Abiertas, Por resolver, Resueltas y Modo, este abre una hoja inferior con LIVE/DEMO/Todas y su explicación) → un mosaico por categoría habilitada con su conteo (tocar el activo lo quita) → tarjetas de pregunta de bordes muy redondeados con el botón «Prueba» en el color primario. La categoría salió de la hoja de filtros.
 - **Navegación móvil:** barra flotante redondeada de solo iconos; el ítem activo se ensancha y muestra su nombre. Desde 768 px vuelve a la cabecera.
 - **Pendiente de verificar a mano:** la hoja de Modo abierta, el botón de tema con almacenamiento bloqueado, zoom 200 % y lector de pantalla.
+
+## Marco móvil y cuadrícula mono (1 dic, ADR-034)
+
+Sustituye lo dicho antes sobre tipografía, columnas de escritorio y barra flotante.
+
+- **Marco:** `layout.tsx` envuelve todo en una columna `max-w-[430px]` con bordes laterales; en escritorio queda centrada sobre un fondo de puntos de 16 px. Cabecera pegajosa y pestañas fijas dentro de esa columna, así que en escritorio se ve y se prueba igual que en el teléfono.
+- **Pestañas inferiores** (`nav-list.tsx`): cuadrícula de 4 celdas separadas por líneas, icono + nombre en mayúsculas de 10 px, siempre visibles. La activa se invierte (relleno `primary`, texto `primary-foreground`) y lleva `aria-current="page"`. Ya no hay navegación en la cabecera.
+- **Tipografía:** JetBrains Mono con variable `--font-mono-main`; `font-sans`, `font-heading` y `font-mono` de Tailwind apuntan a ella. Los adornos son CSS (bordes, reglas `h-px`, cursor de bloque), no glifos de caja, porque el subconjunto latino de la fuente no los trae.
+- **Cuadrícula:** el contenedor es `grid gap-px border bg-border` y cada celda `bg-background`, así los bordes se comparten y se alinean; lo usan los cuatro estados y las categorías. Secciones con regla `// TÍTULO ──── 01`. La cifra del Radar va con dos dígitos (`00`), solo tipografía: el valor no cambia.
+- **Radio y sombras:** `--radius` 4 px; nada de píldoras ni sombras. Bordes `#C3C7B5` (claro) y `#34362E` (oscuro).
+- **Cursor de la marca:** `.cursor-blink` parpadea y se detiene con «reducir movimiento».
+- **Tarjetas de pick:** provisionales. El diseño definitivo lo aporta el equipo; hasta entonces heredan tipografía y bordes. La fuente de resolución se quitó del pie de la tarjeta (en 430 px no cabe junto a la señal) y volverá con ese diseño.
+- **Pendiente de verificar a mano:** la hoja de Modo abierta en escritorio, zoom 200 % y lector de pantalla.

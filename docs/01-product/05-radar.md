@@ -1,6 +1,6 @@
 # Pantalla Radar
 
-**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.3 · **Fecha:** 2026-12-01
+**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.4 · **Fecha:** 2026-12-01
 
 Objetivo: entender en menos de 20 segundos qué futuro merece atención. Encabezado: “Anticipa lo que importa” + subtítulo sobre consecuencias y pruebas; banner testnet. Filtros `LIVE / DEMO / todos`, estado (abierta/resuelta), dominio clima/abastecimiento. 1–3 tarjetas reales si están validadas, más fixture identificado; no rellenar catálogo con falsos datos.
 
@@ -26,3 +26,7 @@ La lista y las reglas de arriba no cambian; sí su presentación, detallada en [
 ## Estilo fintech (1 dic, ADR-033)
 
 El orden y las reglas no cambian. Arriba va la cifra real de abiertas (`radarSummary`), luego los mosaicos de estado y modo (la categoría pasa a sus propios mosaicos con conteo, `countByCategory`, que sigue estado y modo pero no la categoría). Detalle visual en [04-visual-system](04-visual-system.md). Nada de lo mostrado se inventa: sin abiertas, «0» y «Ninguna abierta ahora».
+
+## Marco móvil y cuadrícula (1 dic, ADR-034)
+
+Mismo contenido y orden, ahora en una columna de 430 px con estados y categorías como celdas de cuadrícula y secciones `// LIVE` / `// DEMO`. La tarjeta de pregunta es provisional hasta recibir el diseño de pick; ya no muestra la fuente en el pie.

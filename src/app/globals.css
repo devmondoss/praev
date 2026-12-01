@@ -30,10 +30,10 @@
   --warning: #8a4b00;
   --warning-soft: #fdf0dc;
   --destructive: #b42318;
-  --border: #dcdfd0;
-  --input: #dcdfd0;
+  --border: #c3c7b5;
+  --input: #c3c7b5;
   --ring: #2a5bd7;
-  --radius: 1.25rem;
+  --radius: 0.25rem;
 }
 
 .dark {
@@ -56,8 +56,8 @@
   --warning: #f5b858;
   --warning-soft: #36270f;
   --destructive: #ff8a7a;
-  --border: #2c2d27;
-  --input: #2c2d27;
+  --border: #34362e;
+  --input: #34362e;
   --ring: #e4fb52;
 }
 
@@ -84,10 +84,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Tipografía: Instrument Sans (texto), Bricolage Grotesque (títulos y marca), Geist Mono (datos). */
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-bricolage), var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  /* Tipografía (ADR-034): una sola monoespaciada para todo, la cuadrícula de caracteres manda. */
+  --font-sans: var(--font-mono-main), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-heading: var(--font-mono-main), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font-mono-main), ui-monospace, "SF Mono", Menlo, monospace;
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -107,8 +107,11 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-sm;
     font-variant-numeric: tabular-nums;
+    /* Fondo de puntos cada 16 px: solo se ve fuera del marco móvil, en escritorio. */
+    background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+    background-size: 16px 16px;
   }
   h1,
   h2,
@@ -118,5 +121,20 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+/* Cursor de bloque de la marca. Respeta «reducir movimiento». */
+@keyframes praev-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.cursor-blink {
+  animation: praev-blink 1.1s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor-blink {
+    animation: none;
   }
 }

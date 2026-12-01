@@ -24,15 +24,15 @@ export function RadarModeSheet({ filters, className }: { filters: RadarFilters; 
       <SheetTrigger
         className={cn(
           className,
-          active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+          active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
         )}
       >
         <SlidersHorizontal aria-hidden="true" className="size-5" />
         <span>{active ? filters.mode : "Modo"}</span>
       </SheetTrigger>
-      <SheetContent side="bottom" className="gap-0 rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <SheetContent side="bottom" className="inset-x-0 mx-auto w-full max-w-[430px] gap-0 border-x pb-[max(1rem,env(safe-area-inset-bottom))]">
         <SheetHeader className="p-5 pb-3">
-          <SheetTitle className="text-xl font-bold">Modo</SheetTitle>
+          <SheetTitle className="text-lg font-bold uppercase tracking-wider">Modo</SheetTitle>
           <SheetDescription>Qué preguntas ver en el Radar.</SheetDescription>
         </SheetHeader>
         <ul className="flex flex-col gap-2 px-4 pb-2">
@@ -45,13 +45,13 @@ export function RadarModeSheet({ filters, className }: { filters: RadarFilters; 
                   onClick={() => setOpen(false)}
                   aria-current={current ? "true" : undefined}
                   className={cn(
-                    "flex min-h-14 items-center justify-between gap-3 rounded-2xl px-4 py-2",
-                    current ? "bg-primary text-primary-foreground" : "bg-muted",
+                    "flex min-h-14 items-center justify-between gap-3 border px-4 py-2",
+                    current ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                   )}
                 >
                   <span className="flex flex-col">
-                    <span className="text-base font-semibold">{label}</span>
-                    <span className={cn("text-[13px]", current ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                    <span className="text-sm font-bold">{label}</span>
+                    <span className={cn("text-xs", current ? "text-primary-foreground/80" : "text-muted-foreground")}>
                       {hint}
                     </span>
                   </span>

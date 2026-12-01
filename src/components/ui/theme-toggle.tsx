@@ -22,7 +22,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <Button type="button" variant="secondary" size="icon" className="rounded-full" onClick={toggle}>
+    <Button type="button" variant="outline" size="icon" onClick={toggle}>
       <Sun aria-hidden="true" className="hidden dark:block" />
       <Moon aria-hidden="true" className="dark:hidden" />
       <span className="sr-only">Cambiar entre tema claro y oscuro</span>

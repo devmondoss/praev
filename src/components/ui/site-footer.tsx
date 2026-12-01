@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t pb-28 md:pb-0">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground md:px-6">
-        <p className="max-w-2xl leading-5">
-          praev no es una casa de apuestas ni reemplaza comunicados oficiales. <strong className="font-semibold text-foreground">DEMO</strong>{" "}
+    <footer className="mt-auto border-t pb-24">
+      <div className="flex flex-col gap-3 px-4 py-5 text-[11px] leading-5 text-muted-foreground">
+        <p>
+          praev no es una casa de apuestas ni reemplaza comunicados oficiales. <strong className="font-bold text-foreground">DEMO</strong>{" "}
           es información de prueba. Funciona en Stellar Testnet.
         </p>
         <nav aria-label="Pie de página">

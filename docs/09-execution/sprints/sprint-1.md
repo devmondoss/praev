@@ -48,7 +48,8 @@
 ### 1 dic
 - Hoy: rediseño visual móvil primero de shell y Radar (ADR-032): shadcn/ui, barra inferior, filtros en hoja, tarjeta reducida y nueva tipografía. Sin cambios de contrato, base ni reglas de producto.
 - Segunda pasada (ADR-033): estilo fintech con tema claro y oscuro, mosaicos de estado y categoría, cifra real de abiertas y barra inferior flotante.
-- Cierre: 123 tests Vitest, lint, typecheck y build en verde; revisión visual con navegador sin interfaz a 390 px en ambos temas. La hoja de Modo abierta y el zoom 200 % siguen sin probarse a mano (HU-26).
+- Tercera pasada (ADR-034): marco móvil de 430 px también en escritorio, pestañas inferiores siempre, JetBrains Mono y cuadrícula de celdas con bordes compartidos. Tarjetas de pick pendientes del diseño del equipo.
+- Cierre: 124 tests Vitest, lint, typecheck y build en verde; revisión visual con navegador sin interfaz a 390 px en ambos temas. La hoja de Modo abierta y el zoom 200 % siguen sin probarse a mano (HU-26).
 
 ## Review
 

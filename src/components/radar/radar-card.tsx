@@ -33,7 +33,7 @@ export function RadarCard({ question, phase, now }: { question: RadarQuestion; p
   const closesIso = new Date(spec.closesAt * 1000).toISOString();
 
   return (
-    <Card role="article" aria-labelledby={titleId} className="gap-4 rounded-3xl p-5 shadow-none">
+    <Card role="article" aria-labelledby={titleId} className="gap-3 rounded-sm p-4 shadow-none ring-0 border">
       <div className="flex items-center gap-2">
         {demo ? (
           <Badge variant="outline" className="border-warning/40 bg-warning-soft font-semibold text-warning">
@@ -48,7 +48,7 @@ export function RadarCard({ question, phase, now }: { question: RadarQuestion; p
         </span>
       </div>
 
-      <h3 id={titleId} className="text-xl font-semibold leading-snug">
+      <h3 id={titleId} className="text-base font-bold leading-snug">
         {spec.title}
       </h3>
 
@@ -65,18 +65,12 @@ export function RadarCard({ question, phase, now }: { question: RadarQuestion; p
         <p className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
           <Users aria-hidden="true" className="size-4 shrink-0" />
           <span className="truncate">{signalBrief(question, phase)}</span>
-          <span aria-hidden="true" className="hidden sm:inline">
-            ·
-          </span>
-          <span className="hidden shrink-0 font-mono text-xs sm:inline">{spec.source.name}</span>
         </p>
         {question.createdTx ? (
-          <Button asChild size="sm" className="shrink-0 rounded-full pl-4 pr-2 font-semibold">
+          <Button asChild size="sm" className="shrink-0 pr-2 font-bold uppercase tracking-wider">
             <a href={explorerTxUrl(question.createdTx)} target="_blank" rel="noopener noreferrer">
               Prueba
-              <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-full bg-primary-foreground/10">
-                <ArrowUpRight className="size-4" />
-              </span>
+              <ArrowUpRight aria-hidden="true" className="size-4" />
               <span className="sr-only"> on-chain de esta pregunta (se abre en el explorador de Stellar testnet)</span>
             </a>
           </Button>

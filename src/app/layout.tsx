@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 
 import { BottomNav } from "@/components/ui/bottom-nav";
 import { SiteFooter } from "@/components/ui/site-footer";
@@ -9,9 +9,7 @@ import { cn } from "@/lib/utils";
 
 import "./globals.css";
 
-const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin", "latin-ext"] });
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin", "latin-ext"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const mono = JetBrains_Mono({ variable: "--font-mono-main", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
   title: { default: "praev · Anticipa lo que importa", template: "%s · praev" },
@@ -35,27 +33,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       suppressHydrationWarning
-      className={cn("h-full antialiased", instrument.variable, bricolage.variable, geistMono.variable)}
+      className={cn("h-full antialiased", mono.variable)}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col">
+      <body className="min-h-full">
         <a
           href="#contenido"
-          className="sr-only rounded-lg bg-card px-4 py-2 text-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]"
+          className="sr-only rounded-sm bg-card px-4 py-2 text-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]"
         >
           Saltar al contenido
         </a>
-        <SiteHeader />
-        <main
-          id="contenido"
-          tabIndex={-1}
-          className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pb-8 pt-5 outline-none md:gap-8 md:px-6 md:pt-8"
-        >
-          {children}
-        </main>
-        <SiteFooter />
+        {/* Marco móvil: en escritorio la app es una columna de 430 px centrada, igual que en el teléfono. */}
+        <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col border-x bg-background">
+          <SiteHeader />
+          <main id="contenido" tabIndex={-1} className="flex flex-1 flex-col gap-6 px-4 pb-8 pt-5 outline-none">
+            {children}
+          </main>
+          <SiteFooter />
+        </div>
         <BottomNav />
       </body>
     </html>
