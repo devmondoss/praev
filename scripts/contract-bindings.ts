@@ -40,7 +40,8 @@ try {
     { stdio: "inherit" },
   );
   for (const file of ["types.ts", "client.ts", "index.ts"]) {
-    const source = readFileSync(path.join(work, "src", file), "utf8");
+    // El generador emite `./client.js`; Turbopack y vitest resuelven mejor sin la extensión.
+    const source = readFileSync(path.join(work, "src", file), "utf8").replace(/(from\s+['"]\.\/[\w-]+)\.js(['"])/g, "$1$2");
     writeFileSync(path.join(target, file), `${header}${source}\n`);
   }
   console.log(`bindings de ${deployment.contractId} escritos en ${path.relative(process.cwd(), target)}`);

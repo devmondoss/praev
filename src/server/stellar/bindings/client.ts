@@ -1,6 +1,6 @@
 // Generado por @stellar/stellar-sdk 17.4.0 (`npm run contract:bindings`) desde el contrato desplegado.
 // No editar a mano: regenerar tras cada despliegue.
-import {Error, Forecast, Question, Resolution, Cancellation, ContractEvent} from './types.js';
+import {Error, Forecast, Question, Resolution, Cancellation, ContractEvent} from './types';
 import {Result, Spec, AssembledTransaction, Client as ContractClient, ClientOptions as ContractClientOptions, MethodOptions, ExternalExecutableRef} from '@stellar/stellar-sdk/contract';
 import {Address, xdr} from '@stellar/stellar-sdk';
 
