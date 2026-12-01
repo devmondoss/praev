@@ -1,6 +1,6 @@
 # Consensus Engine y ancla histórica
 
-**Estado:** P0 · **Versión:** 2.0 · **Fecha:** 2026-11-26
+**Estado:** P0 · **Versión:** 2.1 · **Fecha:** 2026-12-01
 
 **Cuándo existe el consenso.** Como las tesis están selladas (ADR-026), el consenso se calcula **desde el cierre**. Antes del cierre la pregunta muestra cuántas tesis selladas hay y de cuántos makers distintos, nunca un número de probabilidad. El cierre es la fecha en que el taker tiene que decidir (`closesAt ≤ observationStart`), así que recibe el consenso a tiempo y antes de que ocurra el evento.
 
@@ -18,3 +18,7 @@ Se guarda en `baselines` con `method`, `probability_bps`, `sample_size`, `fixed_
 Ejemplo DEMO: A=7000, rival IA B=6000 → mediana 6500; si A actualiza a 8000 antes del cierre → 7000. Si la última versión de A queda `unrevealed`, la mediana es solo B.
 
 P1: ponderación por historial con shrinkage y validación fuera de muestra, diversidad y errores correlacionados. No asignar peso reputacional con n pequeño ni vender el consenso como mejor que un mercado.
+
+## Implementación de `anchor.v1` para `fx_daily` (1 dic, HU-46)
+
+`src/domain/questions/anchor.ts` (puro) y `src/server/questions/anchor.ts`. `question:create` calcula el ancla **antes** de publicar con el historial del BCRP (400 días, últimos 250 valores publicados) y la guarda en `baselines` con su método, muestra y la evidencia (`evidence`, `purpose='forecast'`); si la fuente cae, no se publica. El horizonte `h` cuenta días hábiles lun–vie entre el último dato publicado y la fecha observada (los feriados no se conocen). Con menos de 30 pares, control de 5000 bps etiquetado `control`. DEMO usa el control. Primeras anclas LIVE (1 dic): 2 dic → 3158 bps (247 pares, h = 3), 3 dic → 2642, 4 dic → 2571. `precipitation` queda pendiente del adaptador LIVE de SENAMHI.
