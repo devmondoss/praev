@@ -18,7 +18,8 @@
     "question:create": "tsx --conditions=react-server scripts/question-create.ts",
     "chain:reconcile": "tsx --conditions=react-server scripts/chain-reconcile.ts",
     "demo:seed": "tsx --conditions=react-server scripts/demo-seed.ts",
-    "question:resolve": "tsx --conditions=react-server scripts/question-resolve.ts"
+    "question:resolve": "tsx --conditions=react-server scripts/question-resolve.ts",
+    "wallet:sim": "tsx --conditions=react-server scripts/wallet-sim.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0",

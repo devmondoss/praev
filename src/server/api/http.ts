@@ -5,14 +5,40 @@ import { randomUUID } from "node:crypto";
 /** Códigos de error del contrato de transporte (07-engineering/03-errors). */
 export type ApiErrorCode =
   | "INVALID_INPUT"
+  | "INVALID_XDR"
+  | "WRONG_NETWORK"
   | "QUESTION_NOT_FOUND"
   | "PROOF_NOT_FOUND"
+  | "INTENT_NOT_FOUND"
+  | "QUESTION_CLOSED"
+  | "QUESTION_NOT_CLOSED"
+  | "SEQ_CONFLICT"
+  | "TERMINAL"
+  | "ROLE_CONFLICT"
+  | "INTENT_MISMATCH"
+  | "COMMITMENT_MISMATCH"
+  | "INTENT_EXPIRED"
+  | "PAYLOAD_TOO_LARGE"
+  | "RPC_UNAVAILABLE"
   | "DB_UNAVAILABLE"
   | "INTEGRITY_ERROR"
   | "INTERNAL_ERROR";
 
 const STATUS: Record<ApiErrorCode, { status: number; retryable: boolean }> = {
   INVALID_INPUT: { status: 400, retryable: false },
+  INVALID_XDR: { status: 400, retryable: false },
+  WRONG_NETWORK: { status: 400, retryable: false },
+  INTENT_NOT_FOUND: { status: 404, retryable: false },
+  QUESTION_CLOSED: { status: 409, retryable: false },
+  QUESTION_NOT_CLOSED: { status: 409, retryable: false },
+  SEQ_CONFLICT: { status: 409, retryable: false },
+  TERMINAL: { status: 409, retryable: false },
+  ROLE_CONFLICT: { status: 409, retryable: false },
+  INTENT_MISMATCH: { status: 409, retryable: false },
+  COMMITMENT_MISMATCH: { status: 409, retryable: false },
+  INTENT_EXPIRED: { status: 410, retryable: false },
+  PAYLOAD_TOO_LARGE: { status: 413, retryable: false },
+  RPC_UNAVAILABLE: { status: 503, retryable: true },
   QUESTION_NOT_FOUND: { status: 404, retryable: false },
   PROOF_NOT_FOUND: { status: 404, retryable: false },
   DB_UNAVAILABLE: { status: 503, retryable: true },

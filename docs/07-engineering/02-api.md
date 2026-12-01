@@ -1,6 +1,6 @@
 # API REST y contratos de transporte
 
-**Estado:** P0 especificación · **Versión:** 1.2 · **Fecha:** 2026-12-01
+**Estado:** P0 especificación · **Versión:** 1.3 · **Fecha:** 2026-12-01
 
 Base `/api/v1`, JSON UTF-8; timestamps Unix segundos; bps integer; IDs UUID; hashes lowercase hex. Lecturas públicas, sin credenciales. Escrituras de usuario son preparación y envío de tx, no autoridad de negocio. Admin por CLI local, no ruta pública de resolución.
 
@@ -39,3 +39,13 @@ Implementados: `GET /questions`, `/questions/{id}`, `/questions/{id}/forecasts`,
 - **Conteo.** `sealedCount` es `null` mientras el indexador no haya corrido, nunca un 0 no verificado.
 - **`/proof/{id}`** devuelve los bytes de la spec (base64), sus hashes, los recibos (creación, tesis, resolución) y el manifest de resolución con sus bytes: cualquiera comprueba `SHA-256(manifest) = evidence_hash` anclado en la cadena sin confiar en praev (verificado con el ciclo DEMO).
 - **Caché:** lista, detalle y prueba `public, s-maxage=10`; `/forecasts` y errores `no-store`.
+
+## Implementación de la firma humana (1 dic, HU-31 parcial)
+
+Implementados: `POST /forecasts/prepare`, `POST /transactions/submit`, `GET /transactions/{hash}` y `POST /forecasts/reveal` (`src/server/forecasts/prepare.ts`, `src/server/stellar/prepare-chain.ts`, `src/app/api/v1/`). Cuerpo máximo 16 KB (413).
+
+- **prepare** valida la tesis (solo `kind: human`; la IA la sella el operador), que la pregunta esté OPEN con al menos 30 s de margen, que la dirección no sea el curador ni el resolvedor y que `seq` sea el siguiente de la cadena (si no, 409 `SEQ_CONFLICT`: nunca cambia la versión sola). Guarda los bytes (`thesis_payloads`, `source='prepare'`), simula `submit_forecast` con los bindings (los errores del contrato se traducen: `Closed`→`QUESTION_CLOSED`, `Terminal`→`TERMINAL`, `RoleConflict`→`ROLE_CONFLICT`) y devuelve la tx **sin firmar** más un intent con el hash esperado; el intent vence al cierre o al vencer la tx.
+- **submit** acepta solo el XDR cuya tx, sin firmas, tiene el hash del intent (así cualquier cambio de fuente, contrato, argumentos o fee se rechaza como `INTENT_MISMATCH`), con al menos una firma y sin fee-bump. Repetir el mismo envelope es idempotente. `200` si ya hay SUCCESS, `202` `submitted` si aún no (no es éxito) y se consulta `GET /transactions/{hash}`; `NOT_FOUND` de la red se informa como pendiente, no como fallo.
+- Al confirmar se reconcilia de inmediato (proyecta el evento a `forecasts`).
+- **reveal** (recibo): 200 solo si los bytes abren un compromiso sellado en la cadena y la pregunta ya cerró; si no, 409 `COMMITMENT_MISMATCH` / `QUESTION_NOT_CLOSED`. Una tesis preparada y nunca firmada no se revela ni entra al consenso: la revelación exige el compromiso en `forecasts`.
+- **Verificado en testnet:** `npm run wallet:sim -- <pregunta> <identidad>` hace prepare → firma con el keystore (como una wallet) → submit → estado → reconcilia, y confirmó una tesis real (`9b48729a…`).

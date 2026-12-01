@@ -249,7 +249,7 @@ describe("reloj de revelado conectado al indexador", () => {
       bytes: sealed.bytes,
       source: "prepare",
     });
-    const events = [ev(1, 20, created())];
+    const events = [ev(1, 20, created()), ev(2, 30, forecast(1, sealed.commitment))];
     const page = { events: events.map(rawEvent), cursor: cursorAt(100), latestLedger: 100 };
 
     await indexer(events, [{ ...page, latestLedgerCloseTime: String(fx().closesAt - 1) }]).run();

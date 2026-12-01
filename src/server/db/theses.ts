@@ -59,13 +59,17 @@ export type RevealedThesis = {
 };
 
 /**
- * Tesis guardadas de una pregunta ya cerrada según el último ledger indexado.
- * El filtro está en el SQL, no después: antes del cierre no sale ni una fila.
+ * Tesis de una pregunta ya cerrada según el último ledger indexado, SOLO las
+ * que tienen su compromiso sellado en la cadena (`forecasts`): un payload
+ * preparado y nunca firmado no es una tesis y no se revela ni entra al consenso.
+ * El filtro de tiempo está en el SQL, no después: antes del cierre no sale ni una fila.
  */
 export async function listRevealedTheses(db: Db, questionId: string): Promise<RevealedThesis[]> {
   const rows = await db.query<{ address: string; seq: unknown; commitment: string; payload_bytes: Uint8Array }>(
     `select t.address, t.seq, t.commitment, t.payload_bytes
      from thesis_payloads t
+     join forecasts f on f.question_id = t.question_id and f.address = t.address
+                     and f.seq = t.seq and f.commitment = t.commitment
      join questions q on q.id = t.question_id
      join sync_state s on s.deployment_id = q.deployment_id
      where t.question_id = $1::uuid

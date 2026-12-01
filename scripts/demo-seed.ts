@@ -1,11 +1,12 @@
 /**
- * Siembra el ciclo DEMO (HU-23):  npm run demo:seed [-- --minutes 15]
+ * Siembra el ciclo DEMO (HU-23):  npm run demo:seed [-- --minutes 15] [--bare]
  *
  * Crea una pregunta DEMO de lluvia que cierra en N minutos (15 por defecto) con
  * observación de 120 s, fija su ancla de control (5000 bps) y sella en testnet
  * dos tesis antes del cierre: A (cuenta técnica `demo_maker`, probabilidad 7000)
  * y B (rival de referencia, cuenta `agent`, 6000). Luego reconcilia para que la
  * app las muestre. Todo está etiquetado «Simulación técnica, no observación oficial».
+ * Con `--bare` solo crea la pregunta (sin tesis): sirve para probar la firma con una wallet real.
  * Resolver después del cierre: npm run question:resolve -- <id> (con el fixture 12+16 mm).
  */
 import { randomUUID } from "node:crypto";
@@ -28,7 +29,7 @@ function minutesArg(): number {
   const i = process.argv.indexOf("--minutes");
   if (i === -1) return 15;
   const n = Number(process.argv[i + 1]);
-  if (!Number.isInteger(n) || n < 6 || n > 240) throw new Error("--minutes debe ser un entero entre 6 y 240");
+  if (!Number.isInteger(n) || n < 6 || n > 1440) throw new Error("--minutes debe ser un entero entre 6 y 1440");
   return n;
 }
 
@@ -72,7 +73,8 @@ run(async () => {
     });
     console.log(`pregunta ${spec.id} creada: ${explorerTxUrl(created.txHash ?? "")}`);
 
-    const makers = [
+    const bare = process.argv.includes("--bare");
+    const makers = bare ? [] : [
       { keyName: "demo_maker", kind: "human" as const, probabilityBps: 7000, note: "DEMO: tesis de prueba firmada con una cuenta técnica." },
       { keyName: "agent", kind: "agent" as const, probabilityBps: 6000, note: "DEMO: rival de referencia ficticio, no es una predicción real." },
     ];

@@ -198,6 +198,12 @@ describe("tesis selladas: regla de revelado (ADR-026, T30 en repositorio)", () =
         bytes: sealed.bytes,
         source: "prepare",
       });
+      // El compromiso sellado en la cadena (lo que proyecta el indexador).
+      await db.query(
+        `insert into forecasts (question_id, address, seq, commitment, ledger_time, tx_hash, ledger)
+         values ($1::uuid, $2, 1, $3, 1, $4, 1)`,
+        [fx().id, sealed.thesis.forecaster, sealed.commitment, sealed.commitment],
+      );
     }
 
     // Sin ledger indexado todavía: nada.
@@ -215,6 +221,21 @@ describe("tesis selladas: regla de revelado (ADR-026, T30 en repositorio)", () =
       ].sort(),
     );
     expect(revealed[0]!.commitment).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("una tesis preparada y nunca sellada en la cadena no se revela tras el cierre", async () => {
+    await storeFx();
+    const unsealed = await sealThesis(thesisFor());
+    await insertThesisPayload(db, {
+      questionId: fx().id,
+      address: MAKER,
+      seq: 1,
+      commitment: unsealed.commitment,
+      bytes: unsealed.bytes,
+      source: "prepare",
+    });
+    await advanceSyncState(db, deploymentId, { cursor: "c", lastLedger: 100, lastLedgerTime: fx().closesAt + 10 });
+    expect(await listRevealedTheses(db, fx().id)).toEqual([]);
   });
 
   it("el reloj no retrocede con un reintento atrasado", async () => {
