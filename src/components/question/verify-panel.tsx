@@ -1,0 +1,100 @@
+"use client";
+
+import { Check as CheckIcon, Loader2, Minus, ShieldCheck, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { browserChainReader } from "@/lib/chain-reader-browser";
+import { allVerified, type Check, type ProofInput, type RevealedInput, verifyProof } from "@/lib/verify";
+import { cn } from "@/lib/utils";
+
+const ICON = { ok: CheckIcon, fail: X, na: Minus } as const;
+
+/**
+ * Recalcula la prueba en TU navegador y la compara con el contrato de Stellar.
+ * No usa el servidor de praev para decidir nada: solo para descargar los bytes.
+ */
+export function VerifyPanel({ proof, revealed }: { proof: ProofInput; revealed: RevealedInput[] }) {
+  const [state, setState] = useState<"idle" | "running" | "done" | "error">("idle");
+  const [checks, setChecks] = useState<Check[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const started = useRef(false);
+
+  const run = useCallback(async () => {
+    setState("running");
+    setError(null);
+    try {
+      const reader = await browserChainReader();
+      setChecks(await verifyProof(proof, reader, revealed));
+      setState("done");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo leer el contrato.");
+      setState("error");
+    }
+  }, [proof, revealed]);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void run();
+  }, [run]);
+
+  const verified = state === "done" && allVerified(checks);
+  const failed = state === "done" && !verified;
+
+  return (
+    <section aria-label="Resultado de la verificación" className="flex flex-col gap-4">
+      <div
+        aria-live="polite"
+        className={cn(
+          "flex items-center gap-3 border p-4",
+          verified && "bg-primary text-primary-foreground",
+          failed && "border-destructive/60 bg-destructive/10 text-destructive",
+        )}
+      >
+        {state === "running" || state === "idle" ? <Loader2 aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" /> : <ShieldCheck aria-hidden="true" className="size-5" />}
+        <p className="text-sm font-bold">
+          {state === "running" || state === "idle"
+            ? "Verificando contra el contrato de Stellar…"
+            : state === "error"
+              ? "No se pudo completar la verificación"
+              : verified
+                ? "Todo coincide con lo anclado en la cadena"
+                : "Hay diferencias: no confíes en esta prueba"}
+        </p>
+      </div>
+      {error ? <p className="border border-destructive/50 p-3 text-xs text-destructive">{error} Reintenta en unos segundos.</p> : null}
+
+      {checks.length > 0 ? (
+        <ul className="flex flex-col gap-px border bg-border">
+          {checks.map((c) => {
+            const Icon = ICON[c.status];
+            return (
+              <li key={c.id} className="flex items-start gap-3 bg-background p-3">
+                <span
+                  className={cn(
+                    "mt-0.5 flex size-5 shrink-0 items-center justify-center border",
+                    c.status === "ok" && "border-primary bg-primary text-primary-foreground",
+                    c.status === "fail" && "border-destructive bg-destructive text-background",
+                    c.status === "na" && "text-muted-foreground",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-3.5" />
+                  <span className="sr-only">{c.status === "ok" ? "Correcto" : c.status === "fail" ? "Falló" : "No aplica todavía"}</span>
+                </span>
+                <div className="flex min-w-0 flex-col gap-1">
+                  <p className="text-sm font-semibold leading-snug">{c.label}</p>
+                  {c.detail ? <p className="break-all font-mono text-[11px] text-muted-foreground">{c.detail}</p> : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+
+      <Button variant="outline" onClick={() => void run()} disabled={state === "running"} className="w-fit font-bold uppercase tracking-wider">
+        Verificar de nuevo
+      </Button>
+    </section>
+  );
+}
