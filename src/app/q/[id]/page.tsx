@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BriefBlock } from "@/components/question/brief-block";
 import { DecisionSimulator } from "@/components/question/decision-simulator";
+import { SeriesChart } from "@/components/question/series-chart";
 import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
 import { SectionRule, StatGrid } from "@/components/question/stat-grid";
@@ -19,6 +20,7 @@ import { requestNow } from "@/server/clock";
 import { getDb } from "@/server/db/client";
 import { postgresDb } from "@/server/db/sql";
 import { loadQuestionDetail } from "@/server/question-detail";
+import { loadQuestionSeries } from "@/server/question-series";
 
 export const metadata: Metadata = { title: "Pregunta" };
 
@@ -54,6 +56,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
   if (!data) notFound();
   const { detail, forecasts } = data;
   const { spec } = detail;
+  const series = await loadQuestionSeries(postgresDb(getDb()), spec);
   const open = detail.status === "OPEN" && now < spec.closesAt;
   const demo = spec.mode === "DEMO";
 
@@ -131,6 +134,8 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
           {spec.requester ? <p className="text-xs text-muted-foreground">Propuesta por {shortAddress(spec.requester)}</p> : null}
         </div>
       </section>
+
+      {series ? <SeriesChart series={series} /> : null}
 
       {detail.brief ? <BriefBlock brief={detail.brief} /> : null}
 

@@ -10,13 +10,13 @@ El detalle de cada historia está en la columna *Estado* del [product backlog](0
 
 ## 2. Cómo vamos
 
-**165 puntos en 51 historias:** 102 hechos (62 %), 32 construidos y pendientes de una prueba manual o real, 26 parciales y 5 pendientes.
+**165 puntos en 51 historias:** 105 hechos (64 %), 32 construidos y pendientes de una prueba manual o real, 23 parciales y 5 pendientes.
 
 | Estado | Historias | Puntos |
 |---|---:|---:|
-| Hecha | 34 | 102 |
+| Hecha | 35 | 105 |
 | En revisión (construida; falta una prueba manual o real) | 9 | 32 |
-| Parcial | 6 | 26 |
+| Parcial | 5 | 23 |
 | Pendiente | 2 | 5 |
 
 ### Bloque Stellar / Web3 — verde
@@ -40,7 +40,7 @@ Hecho: dominio y hashes, base con reglas en SQL, indexador (también se refresca
 
 ### Frontend — verde con pruebas pendientes
 
-Hecho: sistema visual móvil (claro/oscuro, marco de 430 px), onboarding, Radar con datos reales, detalle de pregunta (formulario con wallet, simulador de decisión, brief de la IA, tesis, prueba), verificador, Makers y perfil, **Proponer**, **Metodología**. Comprobado por script a 360 px y a ~200 % de zoom: ninguna ruta tiene desbordamiento horizontal. Falta: gráfico de la serie, filtros del perfil y las pruebas **manuales** (wallet real, zoom y lector de pantalla en un dispositivo).
+Hecho: sistema visual móvil (claro/oscuro, marco de 430 px), onboarding, Radar con datos reales, detalle de pregunta (serie oficial con el umbral, formulario con wallet, simulador de decisión, brief de la IA, tesis, prueba), verificador, Makers y perfil, **Proponer**, **Metodología**. Comprobado por script a 360 px y a ~200 % de zoom: ninguna ruta tiene desbordamiento horizontal. Falta: filtros del perfil y las pruebas **manuales** (wallet real, zoom y lector de pantalla en un dispositivo).
 
 ### Agente de IA — construido, falta la clave
 
@@ -66,7 +66,7 @@ Ciclo real ejecutado y desplegado; README con la evidencia y la guía de makers 
 
 ## 4. Qué avanza el agente
 
-**Ya hecho hoy:** operación diaria (`ops:daily`), lluvia LIVE con ancla, Metodología, README con evidencia y guía de makers, Proponer con revisión por CLI, simulador de decisión y Decision Register, pipeline del agente, seguridad básica y CI, evidencia por API y verificador ampliado, renovación del TTL.
+**Ya hecho hoy:** operación diaria (`ops:daily`), lluvia LIVE con ancla, Metodología, README con evidencia y guía de makers, Proponer con revisión por CLI, simulador de decisión y Decision Register, gráfico de la serie, pipeline del agente, seguridad básica y CI, evidencia por API y verificador ampliado, renovación del TTL.
 
 **Lo que sigue (en este orden):**
 
@@ -74,7 +74,7 @@ Ciclo real ejecutado y desplegado; README con la evidencia y la guía de makers 
 |---|---|---|---|
 | 1 | **Resolver lo vencido y publicar por delante** cada día (`ops:daily`); la primera resolución LIVE es la pregunta del 2 dic desde el 3 dic | HU-24, HU-25 | Las llaves en la máquina |
 | 2 | **Brief y rival de IA reales** sobre las preguntas LIVE abiertas | HU-33, HU-34, HU-49 | La clave (tarea 2 del equipo) |
-| 3 | **Perfil completo:** calibración, frente al consenso, frente a la IA, P&L, filtros; gráfico de la serie en el detalle | HU-43, HU-37, HU-28 | Datos resueltos para que tengan sentido |
+| 3 | **Perfil completo:** calibración, frente al consenso, frente a la IA, P&L y filtros | HU-43, HU-37 | Datos resueltos para que tengan sentido |
 | 4 | **Matriz de pruebas documentada y E2E** del ciclo real, con la evidencia de las resoluciones LIVE | HU-40 | Primeras resoluciones LIVE |
 | 5 | **Adaptadores de Brasil y Argentina** y sus preguntas (solo si sobra tiempo; BR y AR ya tienen GO) | HU-44, HU-45 | Nada |
 | 6 | **Guion del video** de 3 minutos y checklist final de entrega | HU-42 | Nada |

@@ -18,4 +18,6 @@ Ruta `/q/[id]` (`src/app/q/[id]/page.tsx`), con los mismos datos que la API púb
 - **Wallet:** Stellar Wallets Kit 2.8.0 cargado bajo demanda (Varial/Freighter, xBull, Albedo, Lobstr, Hana, Rabet) con red Testnet; si la wallet informa otra red se rechaza.
 - **Pendiente de verificar a mano:** firma real con una extensión de wallet instalada (en el navegador sin interfaz se comprobó que el modal de wallets abre y que el servidor firma y confirma con `wallet:sim`), zoom 200 % y lector de pantalla.
 
+**Gráfico de la serie (1 dic, HU-28):** `SeriesChart` dibuja los últimos valores que publicó la fuente (línea para el tipo de cambio sin los `n.d.`; barras de lluvia diaria solo con días de 24 horas publicadas) con la línea punteada del umbral, un texto alternativo con el resumen y la tabla equivalente expandible. Sale de la evidencia ya guardada (sin red) y no se muestra en DEMO.
+
 **Simulador de decisión (1 dic):** después de la lista de tesis, con coste de actuar y pérdida evitable ficticios, el umbral p*, la probabilidad usada y su fuente, y el guardado del snapshot con su revisión al resolverse. Ver [07-exposure](../04-domain/07-exposure.md) y [08-decision-register](../04-domain/08-decision-register.md).

@@ -164,7 +164,7 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 |---|---|---|---:|---|---|---|
 | HU-26 | Como visitante, quiero una interfaz sobria con el sistema visual de praev, usable en móvil y con teclado, para leer sin fricción | FE | 3 | S1 | 01-product/03, 04, 08 | En revisión |
 | HU-27 | Como visitante, quiero un Radar con las preguntas, filtros y la etiqueta DEMO siempre visible, para entender en 20 segundos qué merece atención | FE | 3 | S1 | B09, A09, 01-product/05 | Hecha |
-| HU-28 | Como visitante, quiero el detalle de una pregunta con estado, tesis selladas o consenso revelado, ancla, gráfico de la serie, brief, regla, fuente, quién la propuso y resultado, para evaluarla por mi cuenta | FE | 5 | S2 | B09, 01-product/06 | Parcial |
+| HU-28 | Como visitante, quiero el detalle de una pregunta con estado, tesis selladas o consenso revelado, ancla, gráfico de la serie, brief, regla, fuente, quién la propuso y resultado, para evaluarla por mi cuenta | FE | 5 | S2 | B09, 01-product/06 | Hecha |
 | HU-29 | Como visitante, quiero una página de metodología, para entender cómo se elige, pronostica y resuelve, y sus límites | FE | 1 | S3 | 01-product/03 | Hecha |
 
 **Criterios de aceptación**
@@ -273,12 +273,12 @@ La re-estimación del 26 nov (ADR-024 a ADR-030) sube el total de 135 a 165 punt
 
 | Estado | Historias | Puntos |
 |---|---:|---:|
-| Hecha | 34 | 102 |
+| Hecha | 35 | 107 |
 | En revisión (construida; falta una prueba manual o real) | 9 | 32 |
-| Parcial | 6 | 26 |
+| Parcial | 5 | 21 |
 | En curso | 0 | 0 |
 | Bloqueada (falta la clave del LLM) | 0 | 0 |
 | Pendiente | 2 | 5 |
 | **Total** | **51** | **165** |
 
-Por pista: contrato `SC` 18 de 18 puntos hechos; backend `BE` 56 de 78 hechos (11 parciales, 11 en revisión); frontend `FE` 15 de 38 hechos (13 en revisión, 10 parciales, 0 pendientes). Los puntos «Hecha» no incluyen lo parcial: cuando una historia se cierra, se actualiza esta tabla.
+Por pista: contrato `SC` 18 de 18 puntos hechos; backend `BE` 56 de 78 hechos (11 parciales, 11 en revisión); frontend `FE` 20 de 38 hechos (13 en revisión, 5 parciales, 0 pendientes). Los puntos «Hecha» no incluyen lo parcial: cuando una historia se cierra, se actualiza esta tabla.
