@@ -4,8 +4,10 @@ import { randomUUID } from "node:crypto";
 
 import { DEPLOYMENT } from "@/lib/stellar/deployment";
 import { getDb } from "@/server/db/client";
+import { refreshIfStale } from "@/server/chain/refresh";
 import { findDeploymentId } from "@/server/db/deployments";
 import { postgresDb } from "@/server/db/sql";
+import { getServerEnv } from "@/server/env";
 
 import { ApiError, errorResponse } from "./http";
 
@@ -21,6 +23,7 @@ export async function readRoute(
     const db = postgresDb(getDb());
     const deploymentId = await findDeploymentId(db, DEPLOYMENT);
     if (!deploymentId) throw new ApiError("QUESTION_NOT_FOUND", "Todavía no hay preguntas publicadas.");
+    await refreshIfStale(db, deploymentId, { rpcUrl: getServerEnv().STELLAR_RPC_URL });
     return await handler({ db, deploymentId, requestId });
   } catch (error) {
     return errorResponse(error, requestId);
