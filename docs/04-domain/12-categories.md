@@ -1,6 +1,6 @@
 # Taxonomía de categorías
 
-**Estado:** P0 para las dos macros habilitadas; el resto es mapa de crecimiento · **Versión:** 1.0 · **Fecha:** 2026-11-26
+**Estado:** P0 para las dos macros habilitadas; el resto es mapa de crecimiento · **Versión:** 1.1 · **Fecha:** 2026-12-01
 
 praev no está atado a un país ni a un dominio (ADR-028). Cada pregunta lleva `category` (macro), `subcategory` y `country` (ISO 3166-1 alfa-2, o `XX` si es global). La taxonomía es un catálogo de datos en `src/domain`: habilitar una macro nueva no exige migrar el esquema, solo una fuente de resolución con GO.
 
@@ -44,3 +44,7 @@ El umbral se fija cerca del valor actual para que la incertidumbre sea real, y e
 `src/domain/questions/templates/fx-daily.ts` genera y valida la spec a partir de fecha, umbral, país y modo. Cierre a las 18:00 locales del día anterior; observación del día completo; resolución desde el fin del día y hasta 7 días después. Rechaza sábados y domingos; los feriados los revisa el curador. Solo admite países cuya fuente tiene GO en [05-data-sources](../07-engineering/05-data-sources.md). Una pregunta DEMO usa una fuente `urn:praev:fixture:fx-<país>-<fecha>`, nunca la fuente real.
 
 **Escala exacta.** La API del BCRP publica promedios con hasta 14 decimales (25 nov: `3.49157142857143`) aunque declara `"dec":"3"` para mostrarlos. Por eso la plantilla usa `scale = 10^14`: cada valor publicado es un entero exacto (seguro en JS) y `gt` se compara sin redondear y sin agregar un campo de redondeo a la spec. El umbral admite 3 decimales.
+
+## Plantilla `precipitation` (1 dic)
+
+`src/domain/questions/templates/precipitation.ts`: escala 10 (0,1 mm), `sum` con `partial_yes_else_invalidate`. Por ahora solo DEMO (fuente `urn:praev:fixture:rain-<id>`, «Simulación técnica, no observación oficial»); el modo LIVE exige el adaptador de SENAMHI con su plantilla de estación.
