@@ -1,6 +1,6 @@
 # Definition of Done y entrega
 
-**Estado:** Normativo P0 · **Versión:** 1.2 · **Fecha:** 2026-11-26
+**Estado:** Normativo P0 · **Versión:** 1.3 · **Fecha:** 2026-11-26
 
 - [ ] Stack fijado, lockfiles, `npm ci` desde clon limpio.
 - [ ] SQL migrada, schema y API probados.
@@ -19,3 +19,11 @@
 - [ ] Video público (YouTube no listado, Drive o Loom), enlaces probados sin sesión iniciada, una sola entrega en APEX y recepción confirmada.
 
 No confundir un documento completo con software funcional. Completar `release-evidence.md` durante implementación con commit, timestamps, test commands, resultados, contractId, appUrl, hashes, screenshot/video y limitaciones. Si algo falta, registrar qué y por qué. No ocultar la diferencia entre resultado de fixture y desempeño real. P1 solo después de cerrar esta lista.
+
+## Estado de la lista (2 dic, honesto)
+
+**Hecho y comprobado:** stack y lockfiles con `npm ci` en clon limpio (T28); SQL migrada y API probados; contrato probado (26) y desplegado en testnet; URL pública, contract ID y transacciones reales; evidencia descargable con hash verificado y LIVE/DEMO separados; ninguna tesis visible antes del cierre (T30); propuesta de taker firmada en el código y probada con una firma simulada; Decision Register local; UI móvil y de escritorio sin desbordamiento a 360 px; fuentes LIVE (BCRP y SENAMHI) con adaptador y muestra real; matriz de pruebas con PASS y NOT RUN ([03-tests](../08-quality/03-tests.md)); TTL renovado el 2 dic.
+
+**Falta y no depende del código:** firma real con una wallet (T25); un rival de IA real (espera la clave de OpenRouter); makers reales y su número declarado; las primeras resoluciones LIVE (desde el 3 dic); video público y entrega en APEX con recepción confirmada; hito «Stellar testnet» del Hub; repetir `npm run contract:extend` justo antes de entregar.
+
+**Decidido dejar fuera del MVP:** CSP completa y límite por IP ([01-security](../08-quality/01-security.md)); adaptadores de Brasil y Argentina (sin fuente validada, no se inventa un endpoint); filtro por horizonte y P&L de decisión en el perfil del servidor.

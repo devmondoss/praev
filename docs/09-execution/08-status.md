@@ -1,6 +1,6 @@
 # Estado del proyecto y reparto de trabajo
 
-**Estado:** Vigente · **Versión:** 1.1 · **Fecha:** 2026-12-01 (noche, hora de Lima) · Quedan **3 días** para la entrega (vie 4 dic, 23:59 PET; meta interna: enviar antes de las 18:00).
+**Estado:** Vigente · **Versión:** 1.2 · **Fecha:** 2026-12-02 (hora de Lima) · **Plan:** el desarrollo se cierra hoy (mié 2 dic), el jueves 3 se pule por la mañana y se entrega por la tarde-noche; el viernes 4 no se toca nada (plazo oficial: vie 4 dic, 23:59 PET).
 
 El detalle de cada historia está en la columna *Estado* del [product backlog](07-product-backlog.md). Este documento resume el avance por bloque y separa lo que solo puede hacer el equipo de lo que avanza el agente de programación.
 
@@ -10,13 +10,13 @@ El detalle de cada historia está en la columna *Estado* del [product backlog](0
 
 ## 2. Cómo vamos
 
-**165 puntos en 51 historias:** 107 hechos (65 %), 32 construidos y pendientes de una prueba manual o real, 21 parciales y 5 pendientes.
+**165 puntos en 51 historias** (estados al 2 dic): 107 hechos (65 %), 37 construidos y pendientes de una prueba manual o real, 16 parciales y 5 pendientes.
 
 | Estado | Historias | Puntos |
 |---|---:|---:|
 | Hecha | 35 | 107 |
-| En revisión (construida; falta una prueba manual o real) | 9 | 32 |
-| Parcial | 5 | 21 |
+| En revisión (construida; falta una prueba manual o real) | 10 | 37 |
+| Parcial | 4 | 16 |
 | Pendiente | 2 | 5 |
 
 ### Bloque Stellar / Web3 — verde
@@ -52,34 +52,33 @@ Ciclo real ejecutado y desplegado; README con la evidencia y la guía de makers 
 
 ## 3. Qué hace el equipo (solo ustedes pueden)
 
+Calendario: **hoy mié 2** = cierre del desarrollo y pruebas reales; **jue 3** = pulido por la mañana, video y entrega por la tarde-noche; **vie 4** = no se toca nada.
+
 | # | Tarea | Por qué solo ustedes | Cuándo |
 |---|---|---|---|
-| 1 | **Probar la firma con una wallet real** en `/q/b19250ae-4ef0-462a-8f1f-80df85b31156` (DEMO abierta hasta el 2 dic 16:31 PET) con la wallet en Testnet y fondeada; y probar **Proponer** (`/proponer`), que firma un mensaje | Requiere una extensión instalada; decide si HU-30, 31, 32, 48 y 50 pasan a Hecha | Hoy |
-| 2 | **Poner `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` en `.env.local`** (modelo con salidas estructuradas); nunca en el chat ni en git | Es un secreto de su cuenta | Hoy o mañana a primera hora |
-| 3 | **Pedir el hito «Stellar testnet» en el Hub** | Es su cuenta del Hub; el contrato ya está desplegado y verificado | Hoy |
-| 4 | **Probar en el teléfono** zoom 200 % y lector de pantalla (HU-26) | Hace falta un dispositivo y una persona | Mañana |
-| 5 | **Invitar makers reales** (HU-51) con la [guía corta](../01-product/11-maker-guide.md) y pedirles una tesis antes de los cierres | Son sus contactos; sin personas no hay perfil ni consenso reales | Desde hoy |
-| 6 | **Decidir** si se confirma el ADR-031 (tres agentes de proveedores distintos) y si el onboarding queda como está | Son decisiones de producto | Mañana |
-| 7 | **Grabar el video (≤ 3 min)** y subirlo (enlace sin sesión) | Es su cara y su cuenta; el guion lo preparo yo | Jue 3 dic |
-| 8 | **Entregar en APEX** antes de las 18:00 PET del vie 4 dic y confirmar la recepción | Es su cuenta; yo no entrego | Vie 4 dic |
-| 9 | Dejar la máquina encendida con las llaves del keystore (`curator`, `resolver`, `agent`) para que se pueda firmar | Las llaves viven solo en su equipo | Hasta la entrega |
+| 1 | **Firmar una tesis con una wallet real** en una pregunta LIVE abierta (o la DEMO `b19250ae-4ef0-462a-8f1f-80df85b31156`, hasta las 16:31 PET de hoy) con la wallet en Testnet y fondeada; probar también **Proponer** (`/proponer`), que firma un mensaje | Requiere una extensión instalada; decide si HU-30, 31, 32, 48 y 50 pasan a Hecha (caso T25) | **Hoy** |
+| 2 | **Poner `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` en `.env.local`**; nunca en el chat ni en git | Es un secreto de su cuenta | Hoy |
+| 3 | **Pedir el hito «Stellar testnet» en el Hub** | Es su cuenta del Hub | Hoy |
+| 4 | **Invitar makers reales** (HU-51) con la [guía corta](../01-product/11-maker-guide.md) y pedirles una tesis antes de los cierres | Son sus contactos | Hoy |
+| 5 | **Probar en el teléfono** (zoom 200 %, lector de pantalla) | Hace falta un dispositivo y una persona | Jue por la mañana |
+| 6 | **Decidir** si se confirma el ADR-031 (tres agentes de proveedores distintos) | Es una decisión de producto | Jue por la mañana |
+| 7 | **Grabar el video (≤ 3 min)** con la [lista](03-demo.md) y subirlo con enlace sin sesión | Es su cara y su cuenta | Jue |
+| 8 | **Entregar en APEX** y confirmar la recepción (captura) | Es su cuenta; el agente no entrega | **Jue tarde-noche** |
+| 9 | Dejar la máquina encendida con las llaves del keystore (`curator`, `resolver`, `agent`) hasta la entrega | Las llaves viven solo en su equipo | Hasta la entrega |
 
 ## 4. Qué avanza el agente
 
-**Ya hecho hoy:** operación diaria (`ops:daily`), lluvia LIVE con ancla, Metodología, README con evidencia y guía de makers, Proponer con revisión por CLI, simulador de decisión y Decision Register, gráfico de la serie, pipeline del agente, seguridad básica y CI, evidencia por API y verificador ampliado, renovación del TTL.
+**Hecho (2 dic):** `ops:daily` (1 resolución DEMO y 14 preguntas LIVE publicadas hasta el 17 dic, así el Radar tiene preguntas abiertas durante la evaluación); TTL del contrato renovado; icono de evento y tarjeta destacada; tesis en tres fases; perfil con frente al consenso, frente a la IA, calibración (desde n ≥ 20) y filtro por tema; matriz de pruebas con su registro de ejecución (HU-40, T28 en clon limpio); lista de grabación y entrega; mensaje de venta; decisión documentada sobre CSP y límite por IP; push y despliegue en producción.
 
-**Lo que sigue (en este orden):**
+**Queda para el agente (depende de ustedes o de la fecha):**
 
 | # | Tarea | Historias | Depende de |
 |---|---|---|---|
-| 1 | **Resolver lo vencido y publicar por delante** cada día (`ops:daily`); la primera resolución LIVE es la pregunta del 2 dic desde el 3 dic | HU-24, HU-25 | Las llaves en la máquina |
+| 1 | **Resolver las primeras preguntas LIVE** con `ops:daily` (la lluvia del 2 dic resuelve el 3 dic; el tipo de cambio cuando el BCRP publique) y anotar la evidencia | HU-24, HU-25, HU-40 | La fecha y las llaves en la máquina |
 | 2 | **Brief y rival de IA reales** sobre las preguntas LIVE abiertas | HU-33, HU-34, HU-49 | La clave (tarea 2 del equipo) |
-| 3 | **Perfil completo:** calibración, frente al consenso, frente a la IA, P&L y filtros | HU-43, HU-37 | Datos resueltos para que tengan sentido |
-| 4 | **Matriz de pruebas documentada y E2E** del ciclo real, con la evidencia de las resoluciones LIVE | HU-40 | Primeras resoluciones LIVE |
-| 5 | **Adaptadores de Brasil y Argentina** y sus preguntas (solo si sobra tiempo; BR y AR ya tienen GO) | HU-44, HU-45 | Nada |
-| 6 | **Guion del video** de 3 minutos y checklist final de entrega | HU-42 | Nada |
-| 7 | **CSP completa** y límite por IP | HU-39 | Nada |
-| 8 | Renovar el TTL otra vez el 4 dic y comprobar producción | ADR-020 | Las llaves en la máquina |
+| 3 | **Revisión final y despliegue** del jueves: `ops:daily`, `contract:extend`, `/api/v1/health` y `/verify/<id>` en producción, clon limpio | HU-39, HU-40 | Que el pulido de la mañana esté cerrado |
+
+**Fuera del MVP, por decisión:** adaptadores de Brasil y Argentina (HU-44/45: no hay fuente validada, no se inventa un endpoint), CSP completa y límite por IP (HU-39, ver [01-security](../08-quality/01-security.md)), P&L de decisión y filtro por horizonte en el perfil del servidor (HU-43/37, ver [07-reputation-screen](../01-product/07-reputation-screen.md)).
 
 Lo que **no** haré sin pedírselo: entregar en APEX, pedir hitos en el Hub, invitar personas, poner claves o gastar nada fuera de testnet.
 

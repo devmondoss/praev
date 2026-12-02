@@ -1,6 +1,6 @@
 # Matriz de pruebas reproducibles
 
-**Estado:** P0; en curso · **Versión:** 1.4 · **Fecha:** 2026-12-01
+**Estado:** P0; en curso · **Versión:** 1.5 · **Fecha:** 2026-12-02
 
 **Pasan al 28 nov:** T01–T04, T05 (parte Rust), T06–T11 con `npm run contract:test` (26 tests, incluido el decode del XDR de los cinco eventos); T12, T13 y T29 con `npm test`. La parte de repositorio de T30 (ninguna fila de `thesis_payloads` antes del cierre) pasa en `tests/unit/db.test.ts` contra PGlite; la parte de API llega con HU-20. El resto sigue pendiente. T11 «sin score» se cumple on-chain porque el contrato no calcula score; la exclusión del ranking se prueba en TS con T15.
 
@@ -48,3 +48,42 @@ Tests Rust usan `Env` y testutils, ledger timestamps controlados solo en unitari
 ## Cobertura añadida el 1 dic
 
 `tests/unit/indexer.test.ts` (proyección idempotente, huérfanos, conflictos sin avanzar cursor, cursor paginado, hueco de retención, reloj de revelado), `oracle.test.ts` (regla T17/T35, parsers con las muestras reales de BCRP y SENAMHI, manifest), `resolve.test.ts` (espera vs invalidación, firma solo con relectura de la cadena, lote), `anchor.test.ts` (anchor.v1) y `api.test.ts` (filtros, cursor, envelope de error y que ninguna respuesta filtre una probabilidad antes del cierre). Contra testnet real: ciclo DEMO completo y `chain:reconcile -- --full` idempotente.
+
+## Registro de ejecución (2 dic 2026, HU-40)
+
+Comandos corridos en este equipo, sobre el commit `528292f` salvo donde se indica. **PASS** solo donde el comando se ejecutó y terminó en verde; lo demás figura como **NOT RUN**.
+
+| Comando | Resultado |
+|---|---|
+| `cargo test --manifest-path contracts/Cargo.toml` | 26 passed, 0 failed |
+| `npx vitest run` | 37 archivos, **374 passed** |
+| `npm run lint` y `npm run typecheck` | sin errores |
+| **T28, clon limpio** (`git clone` del commit `1eac869` → `npm ci` → lint → typecheck → vitest → `npm run build`) | todo con código de salida 0; 369 tests |
+| `npm run ops:daily -- --yes --days 10` contra testnet y la base real | 1 resolución DEMO confirmada y 14 preguntas LIVE publicadas con ancla; reconciliación con 0 conflictos |
+| `npm run contract:extend` | instancia y Wasm renovados (~31 días) |
+| `/`, `/makers`, `/proponer`, `/methodology`, `/api/v1/health` en producción tras el despliegue | 200; health con `db: ok`, `rpc: ok`, red testnet |
+
+| ID | Estado | Dónde se comprueba |
+|---|---|---|
+| T01–T11 | PASS | Rust, 26 tests (`contracts/`) |
+| T12, T13 | PASS | `hash.test.ts` |
+| T14 | PASS | `api.test.ts` (consenso: impar, par, vacía, última versión) |
+| T15, T34 | PASS | `reputation.test.ts` (Brier, acierto con p = 5000, skill con ancla 0, pares, calibración) |
+| T16 | PASS | `decision.test.ts` |
+| T17, T35 | PASS | `oracle.test.ts` (con las muestras reales de BCRP y SENAMHI) |
+| T18 | PASS | `agent.test.ts` (ids inventados, posteriores al corte, abstención con número) |
+| T19 | PASS | `indexer.test.ts` (idempotencia, conflictos sin avanzar el cursor) |
+| T20 | PASS | `prepare.test.ts` (otra tx, sin firma, XDR basura, fee-bump, intent vencido) y `rpc.test.ts` (otra red) |
+| T21 | PASS | `prepare.test.ts` (envío sin resultado = `submitted`, idempotente); con RPC simulado |
+| T26 | PASS (parcial) | `verify.test.ts`: spec, compromiso, tesis y manifest alterados, y resultado distinto en la cadena, dan mismatch; hueco de retención en `indexer.test.ts` |
+| T27 | PASS | BCRP (tipo de cambio) y SENAMHI (lluvia) con adaptador y muestra real; `ops:daily` publicó preguntas LIVE con su ancla |
+| T28 | PASS | clon limpio, ver arriba |
+| T29, T31, T32 | PASS | `thesis.test.ts`, `api.test.ts` / `db.test.ts` / `indexer.test.ts` (revelado), `prepare.test.ts` |
+| T30 | PASS | `db.test.ts` y `api.test.ts` (ninguna respuesta filtra probabilidad antes del cierre) |
+| T33 | PASS | `anchor.test.ts` |
+| T36 | PASS | `proposal.test.ts` |
+| T22 | PASS (por script) | `/` y `/q/…` a 360 px y ~200 % de zoom sin desbordamiento horizontal; lectura sin wallet. **NOT RUN** con un lector de pantalla ni en un teléfono real |
+| T23, T24 | NOT RUN | rechazo de firma con borrador intacto y recarga de snapshots: están construidos (el formulario conserva el estado) pero no hay prueba de navegador ni se ejecutó con una wallet |
+| T25 | **NOT RUN** | ciclo real con wallet y dos direcciones: pendiente de una persona con una extensión instalada |
+
+**Límites que no se ocultan:** no hay tests de navegador automatizados (Playwright); la firma con una wallet real no se ha ejecutado; todas las tesis selladas hasta hoy son de cuentas técnicas; el rival de IA real espera la clave de OpenRouter. T25 es el único caso que decide si el ciclo humano funciona de punta a punta.

@@ -1,6 +1,6 @@
 # Guion de demo ≤3 minutos
 
-**Estado:** P0 propuesta · **Versión:** 1.3 · **Fecha:** 2026-12-01
+**Estado:** P0 propuesta · **Versión:** 1.4 · **Fecha:** 2026-12-01
 
 0:00–0:25 Problema: quien tiene que decidir recibe muchos pronósticos y no sabe a quién creerle; quien sabe anticipar no tiene cómo demostrarlo. "Una API dice qué pasó; una IA da un número; praev registra quién anticipa bien y por qué." Mostrar el Radar LIVE/DEMO, sin afirmar clientes ni impacto medido.
 
@@ -28,3 +28,24 @@ Rutas reales para grabar (todas en https://praev.vercel.app, con el onboarding y
 | 2:40–2:55 | Cierre con el repo y el contrato `CD6NNKKS…KY5X` en el explorador | README y explorador |
 
 Antes de grabar: correr `npm run ops:daily` para tener preguntas LIVE al día; si ya hay una resolución LIVE (desde el 3 dic), sustituirla por la DEMO en 2:00–2:40 y decir cuál es cuál. Si la red tarda en la firma, grabar la espera real; no editar para fingir SUCCESS. Declarar siempre que las cuentas de los DEMO son técnicas y que no hay dinero en juego.
+
+## Mensaje de venta y cómo decir lo del oráculo (2 dic)
+
+Dilo con estas ideas, en este orden y sin inflar nada:
+
+1. **El hueco.** Hay decisiones reales (quien paga en dólares, quien siembra en Piura) que dependen de eventos con datos oficiales públicos, pero nadie deja registrado *quién anticipó bien y con qué razones*. Y para muchos eventos locales no existe un mercado ni un oráculo en cadena que los resuelva.
+2. **Qué hace praev.** No hace falta un mercado ni dinero: la **fuente oficial se pacta antes** (BCRP, SENAMHI), cada persona **sella su tesis** en Stellar antes del cierre, se revela al cerrar y cualquiera puede **verificar** quién dijo qué, cuándo y cómo se resolvió.
+3. **El oráculo, con franqueza.** Hoy lo hace un resolvedor explícito: calcula la regla sobre la fuente oficial, guarda los **bytes exactos** de la respuesta, ancla su hash en la cadena y el verificador los vuelve a bajar y recalcula. La confianza se ve y se audita; un dato que falta nunca se convierte en NO. Un comité de resolución y las disputas son el siguiente paso, no algo que ya existe.
+4. **Hacia dónde va** (una frase, sin cifras): con un historial verificable se puede ofrecer verificación y calificación de pronosticadores, y probabilidades con su origen. No se afirman clientes, ingresos ni impacto medido.
+
+**Verifica antes de decirlo:** que los mercados de predicción actuales no cubren estos eventos locales es una afirmación que no se ha comprobado aquí; si la dices, que sea como «por lo que hemos visto» o déjala fuera. **No digas** que praev «ganó» ni que hay personas reales usando el perfil si todas las tesis siguen siendo de cuentas técnicas.
+
+## Lista para grabar y entregar
+
+- [ ] El video enseña el flujo en este orden: Radar → una pregunta (la tarjeta con su icono) → **tesis en tres fases** (estimación, razones, firma con la wallet) → recibo → una pregunta cerrada con tesis reveladas → resultado y `evidence_hash` → perfil con «Frente al consenso/IA» → Verificar.
+- [ ] Si ya resolvió una pregunta LIVE (la de lluvia del 2 dic resuelve el 3 dic), úsala en 2:00–2:40 y di cuál es DEMO y cuál LIVE.
+- [ ] La wallet está en Testnet, con XLM, y probada **antes** de grabar. Si la red tarda, graba la espera real.
+- [ ] Texto legible a 1080p, audio claro, ≤ 3 min.
+- [ ] El enlace del video abre **sin sesión iniciada** (probado en una ventana privada).
+- [ ] Repo público, README con IDs testnet, declaración de uso de IA y limitaciones.
+- [ ] Entrega **única** en APEX y recepción confirmada (captura).

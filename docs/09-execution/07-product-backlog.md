@@ -234,7 +234,7 @@ El **Decision Register** vive solo en el navegador (localStorage + export JSON) 
 | ID | Historia | Track | Pts | Sprint | Trazabilidad | Estado |
 |---|---|---|---:|---|---|---|
 | HU-39 | Como desarrollador, quiero los controles de seguridad básicos, para que la app pública no sea fácil de abusar | BE | 3 | S3 | 08-quality/01, 05 | Parcial |
-| HU-40 | Como verificador, quiero un ciclo real completo en testnet documentado con su matriz de pruebas, para confiar en que funciona | QA | 5 | S3 | B14, T22–T25 | Parcial |
+| HU-40 | Como verificador, quiero un ciclo real completo en testnet documentado con su matriz de pruebas, para confiar en que funciona | QA | 5 | S3 | B14, T22–T25 | En revisión |
 | HU-41 | Como verificador, quiero un README final con la evidencia y las instrucciones de ejecución, para reproducir praev desde un clon limpio | QA | 2 | S3 | B15, A10 | Hecha |
 | HU-42 | Como jurado, quiero un video de 3 minutos como máximo y la entrega en APEX confirmada, para evaluar praev | QA | 3 | S3 | B15, 09-execution/03 | Pendiente |
 
