@@ -188,7 +188,7 @@ Estos datos vienen de la investigación de `research/` y se verifican antes de u
 
 El MVP demuestra el mercado completo en Stellar Testnet con dos categorías de partida, elegidas porque tienen fuentes oficiales que respondieron en vivo:
 
-- **Economía y finanzas:** tipo de cambio diario de bancos centrales de la región, con preguntas que se resuelven en 1–3 días. Así, para la entrega habrá decenas de resoluciones reales y perfiles de makers con datos, no simulados.
+- **Economía y finanzas:** tipo de cambio diario de bancos centrales de la región, con preguntas que se resuelven en 1–3 días. Así se acumulan resoluciones reales con una fuente oficial, no simuladas; el número exacto a la fecha de entrega se declara en el video y en la evidencia, no aquí.
 - **Clima y ambiente:** lluvia acumulada en una estación meteorológica oficial, con consecuencias humanas y económicas.
 
 Son casos de prueba, no un límite: la [taxonomía](docs/04-domain/12-categories.md) tiene 11 macrocategorías y cada una se habilita cuando tiene una fuente verificada.
@@ -198,7 +198,7 @@ Son casos de prueba, no un límite: la [taxonomía](docs/04-domain/12-categories
 | Contrato Soroban `PraevRegistry` en testnet con tesis selladas | Pago del taker repartido entre makers por reputación previa (USDC) |
 | Preguntas LIVE de tipo de cambio y lluvia, y un escenario DEMO etiquetado | Más categorías de la taxonomía |
 | Tesis estructurada con wallet, recibo de sellado y revelado al cierre | Varios agentes makers |
-| Rival de IA y brief de evidencia vía LLM real | Consenso ponderado por reputación |
+| Rival de IA y brief de evidencia vía LLM (pipeline y validación construidos; la corrida con el modelo real depende de la clave de OpenRouter) | Consenso ponderado por reputación |
 | Perfil del maker con métricas y verificador público | Credencial portable |
 | Propuesta de pregunta del taker y Decision Register local | Decisiones en servidor con autenticación |
 
@@ -306,6 +306,18 @@ O abre https://praev.vercel.app/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae: tu 
 **Preguntas LIVE** con fuentes oficiales (BCRP para el tipo de cambio, SENAMHI para la lluvia de Chulucanas) y su ancla histórica: ver [`/api/v1/questions?mode=LIVE`](https://praev.vercel.app/api/v1/questions?mode=LIVE).
 
 **Estado del proyecto:** [docs/09-execution/08-status.md](docs/09-execution/08-status.md). **Guía para makers:** [docs/01-product/11-maker-guide.md](docs/01-product/11-maker-guide.md).
+
+## Limitaciones (a la fecha de entrega)
+
+- **Solo testnet.** No hay mainnet, ni tokens propios, ni apuestas, ni custodia: no se mueve dinero.
+- **La firma con una wallet real aún no se ha probado de punta a punta.** El flujo preparar → firmar → enviar → confirmar está probado con una wallet simulada en testnet; la prueba con una extensión es el caso T25 de la [matriz de pruebas](docs/08-quality/03-tests.md) y figura como NOT RUN hasta que se ejecute.
+- **Las tesis selladas hasta ahora son de cuentas técnicas del equipo**, no de personas reales; el perfil y el consenso solo cobran sentido con makers reales (se invitan con la [guía](docs/01-product/11-maker-guide.md)). Los casos DEMO están etiquetados y no cuentan en rankings reales.
+- **El rival de IA real está pendiente de la clave del modelo.** El pipeline y la validación (ids de evidencia admitidos, corte temporal, abstención) están probados con un modelo falso; el rival de los DEMO es ficticio y está etiquetado.
+- **El resolvedor es un operador explícito**, no una red descentralizada: calcula la regla sobre una fuente oficial, guarda los bytes exactos y ancla su hash, y el verificador los recalcula; un operador comprometido podría mentir. Comité y disputas son P1.
+- **La resolución es manual** (un comando local con las llaves del equipo): sin cron, las preguntas que vencen esperan hasta la siguiente corrida.
+- **Sin CSP completa ni límite por IP** (decisión razonada en [seguridad](docs/08-quality/01-security.md)); sin auditoría externa.
+- **Sin pruebas de navegador automatizadas** ni prueba con lector de pantalla en un dispositivo real; el P&L de decisión vive en el navegador del taker y no se muestra en el perfil.
+- **Fuentes:** BCRP (tipo de cambio de Perú) y SENAMHI (lluvia en Chulucanas). Brasil y Argentina no tienen adaptador todavía; las fuentes publican con retraso y pueden revisar datos.
 
 ## Código previo y de terceros
 
