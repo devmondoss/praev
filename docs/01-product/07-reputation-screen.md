@@ -1,6 +1,6 @@
 # Pantallas Makers, perfil del maker y verificador
 
-**Estado:** P0 · **Versión:** 1.2 · **Fecha:** 2026-12-01
+**Estado:** P0 · **Versión:** 1.3 · **Fecha:** 2026-12-01
 
 Makers: tabla `autor`, `tipo declarado` (humano / IA), `categoría`, `horizonte`, `n`, `Brier`, `skill frente al ancla`, `acierto` y etiqueta de suficiencia.
 
@@ -13,3 +13,15 @@ Criterio: un tercero sin cuenta puede descargar payload y verificar hash/tx; si 
 ## Implementación (1 dic)
 
 `/makers` (LIVE por defecto, DEMO con `?modo=DEMO`): n, Brier, skill, acierto y «Provisional», orden alfabético (sin ranking con n < 20). `/makers/[address]`: métricas por modo, acierto y el historial de tesis con enlace a la tx; una tesis aún no puntuada no muestra su probabilidad. API: `GET /makers` y `GET /makers/{address}`. El verificador está descrito en [06-onchain-proof](../06-stellar/06-onchain-proof.md).
+
+## Perfil completo: pares, calibración y filtro (2 dic, ADR-029)
+
+Cada cohorte (LIVE o DEMO) del perfil añade, además de n, Brier, skill y acierto:
+
+- **Frente al consenso:** el Brier del maker menos el de la **mediana de los demás humanos** sobre las *mismas* preguntas (`versusPeers` en `src/domain/reputation/metrics.ts`). Positivo = mejor que ellos. Se muestra «N/D» si no hay otros humanos en sus preguntas; un maker nunca se compara consigo mismo y LIVE no se mezcla con DEMO.
+- **Frente a la IA:** lo mismo contra la tesis del agente. «N/D» si la IA aún no selló en esas preguntas, y «Este maker es la IA» en el perfil del agente.
+- **Calibración:** cinco tramos de 20 puntos (lo que dijo, cuántas veces pasó SÍ y cuántas tesis), **solo desde 20 preguntas**; antes dice que se mostrará desde ese n.
+- **P&L de decisión:** **no disponible en el servidor**. Sale del Decision Register, que vive en el navegador del taker y no se sube; el perfil lo declara como «N/D · hipotético; lo calcula cada taker en su navegador» en vez de inventar una cifra.
+- **Filtro por tema:** `?categoria=` en la página y `?category=` en la API, para estadísticas y pares. El filtro por horizonte queda fuera del MVP (no hay una definición de horizonte comparable con tan pocas preguntas).
+
+Pruebas: `tests/unit/reputation.test.ts` (pares, calibración con su mínimo) y `makers-api.test.ts` (campos nuevos y filtro).

@@ -1,7 +1,7 @@
 // Perfil del maker: ejemplos exactos de 04-domain/10-reputation y la lectura desde Postgres.
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { brier, hitRate, lossUnits, MIN_SAMPLE, type ScoredThesis, skillVsBaseline, statsByMaker } from "@/domain/reputation/metrics";
+import { brier, calibration, hitRate, lossUnits, MIN_SAMPLE, type ScoredThesis, skillVsBaseline, statsByMaker, versusPeers } from "@/domain/reputation/metrics";
 import { sealThesis } from "@/domain/forecasts/thesis";
 import { hashQuestionSpec } from "@/domain/questions/spec";
 import { DEPLOYMENT } from "@/lib/stellar/deployment";
@@ -146,5 +146,52 @@ describe("listScoredTheses (Postgres)", () => {
     await db.query(`insert into forecasts (question_id, address, seq, commitment, ledger_time, tx_hash, ledger) values ($1::uuid, $2, 1, $3, 5, $4, 5)`, [spec.id, A, "ee".repeat(32), "dd".repeat(32)]);
     await resolve(spec.id, 1);
     expect(await listScoredTheses(db, deploymentId)).toEqual([]);
+  });
+});
+
+describe("frente a los pares y calibración (ADR-029)", () => {
+  const set = [
+    t({ questionId: "q1", address: "A", probabilityBps: 7000, outcome: 1 }),
+    t({ questionId: "q1", address: "B", probabilityBps: 6000, outcome: 1 }),
+    t({ questionId: "q1", address: "C", probabilityBps: 8000, outcome: 1 }),
+    t({ questionId: "q1", address: "IA", kind: "agent", probabilityBps: 5000, outcome: 1 }),
+    t({ questionId: "q2", address: "A", probabilityBps: 3000, outcome: 0 }),
+  ];
+
+  it("compara con la mediana de los demás humanos solo en preguntas en común", () => {
+    const vs = versusPeers(set, "A", "DEMO", "human")!;
+    expect(vs.n).toBe(1); // q2 no tiene otros humanos
+    expect(vs.own).toBeCloseTo(0.09, 10);
+    expect(vs.peer).toBeCloseTo(0.09, 10); // mediana de B (.6) y C (.8) = .70 → (1 − .7)² = .09
+    expect(vs.edge).toBeCloseTo(0, 10); // empate exacto con el consenso
+  });
+
+  it("compara con la IA, y devuelve null sin pares o sin tesis propias", () => {
+    const ai = versusPeers(set, "A", "DEMO", "agent")!;
+    expect(ai).toMatchObject({ n: 1 });
+    expect(ai.peer).toBeCloseTo(0.25, 10);
+    expect(ai.edge).toBeGreaterThan(0); // A (.7) mejor que la IA (.5) en q1
+    expect(versusPeers(set, "A", "LIVE", "human")).toBeNull();
+    expect(versusPeers(set, "NADIE", "DEMO", "human")).toBeNull();
+    expect(versusPeers([t({ address: "A" })], "A", "DEMO", "agent")).toBeNull();
+  });
+
+  it("nunca mezcla LIVE con DEMO ni se compara consigo mismo", () => {
+    const mixed = [t({ questionId: "q1", address: "A" }), t({ questionId: "q1", address: "B", mode: "LIVE" })];
+    expect(versusPeers(mixed, "A", "DEMO", "human")).toBeNull();
+    expect(versusPeers([t({ questionId: "q1", address: "A" }), t({ questionId: "q1", address: "A" })], "A", "DEMO", "human")).toBeNull();
+  });
+
+  it("la calibración exige el n mínimo y agrupa en tramos de 20 puntos", () => {
+    const few = Array.from({ length: MIN_SAMPLE - 1 }, (_, i) => t({ questionId: `q${i}` }));
+    expect(calibration(few)).toBeNull();
+    const enough = [
+      ...Array.from({ length: 10 }, (_, i) => t({ questionId: `a${i}`, probabilityBps: 1000, outcome: i === 0 ? 1 : 0 })),
+      ...Array.from({ length: 10 }, (_, i) => t({ questionId: `b${i}`, probabilityBps: 10_000, outcome: 1 })),
+    ];
+    const bins = calibration(enough)!;
+    expect(bins).toHaveLength(2);
+    expect(bins[0]).toMatchObject({ fromBps: 0, toBps: 2000, n: 10, meanBps: 1000, observedBps: 1000 });
+    expect(bins[1]).toMatchObject({ fromBps: 8000, toBps: 10_000, n: 10, observedBps: 10_000 }); // 100 % entra en el último tramo
   });
 });

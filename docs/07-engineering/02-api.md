@@ -12,7 +12,7 @@ Base `/api/v1`, JSON UTF-8; timestamps Unix segundos; bps integer; IDs UUID; has
 | GET `/questions/{id}/evidence` | purpose opcional | `{items}` metadata |
 | GET `/evidence/{id}/content` | UUID | bytes exactos si publicables, MIME seguro |
 | GET `/makers?mode=LIVE&category=economy_finance` | filtros | `{items:[{address,kind,n,brier,provisional}]}` |
-| GET `/makers/{address}` | dirección G | perfil con las métricas de [10-reputation](../04-domain/10-reputation.md) por cohorte e historial paginado con enlaces a tx |
+| GET `/makers/{address}?category=` | dirección G; categoría opcional | perfil con las métricas de [10-reputation](../04-domain/10-reputation.md) por cohorte (incluye `versusConsensus`, `versusAi`, `calibration` desde n ≥ 20 y `pnl: null`) e historial paginado con enlaces a tx |
 | GET `/proof/{id}` | UUID pregunta | spec bytes b64, chain ID, contract, hashes, status, receipts y manifest si existe |
 | POST `/forecasts/prepare` | `ThesisPayload` completo (con sal del cliente) | intentId, commitment, expected, unsignedXdr, expiresAt |
 | POST `/forecasts/reveal` | `ThesisPayload` del recibo | 200 si el hash coincide con el compromiso on-chain y la pregunta ya cerró; 409 si no |

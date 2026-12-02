@@ -54,6 +54,18 @@ describe("API de makers", () => {
     expect(profile.history[0]!.scored).toEqual({ mode: "DEMO", probabilityBps: 7000, outcome: "YES" });
   });
 
+  it("el perfil trae los pares, la calibración y el P&L como no disponibles, y filtra por categoría", async () => {
+    await db.query(`insert into resolutions (question_id, outcome, evidence_hash, ledger_time, tx_hash, ledger) values ($1::uuid, 1, $2, 1, $3, 1)`, [rain().id, "aa".repeat(32), "bb".repeat(32)]);
+    const profile = await getMakerApi(db, deploymentId, A);
+    expect(profile.stats[0]).toMatchObject({ versusConsensus: null, versusAi: null, calibration: null, pnl: null });
+    const climate = await getMakerApi(db, deploymentId, A, new URLSearchParams({ category: "climate_environment" }));
+    expect(climate.category).toBe("climate_environment");
+    expect(climate.stats).toHaveLength(1);
+    const finance = await getMakerApi(db, deploymentId, A, new URLSearchParams({ category: "economy_finance" }));
+    expect(finance.stats).toEqual([]);
+    await expect(getMakerApi(db, deploymentId, A, new URLSearchParams({ category: "otra" }))).rejects.toMatchObject({ code: "INVALID_INPUT" });
+  });
+
   it("rechaza una dirección inválida y un modo fuera de la lista", async () => {
     await expect(getMakerApi(db, deploymentId, "no-es-g")).rejects.toMatchObject({ code: "INVALID_INPUT" });
     await expect(listMakersApi(db, deploymentId, new URLSearchParams({ mode: "X" }))).rejects.toMatchObject({ code: "INVALID_INPUT" });

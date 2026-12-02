@@ -60,6 +60,79 @@ export function hitRate(items: readonly Pick<ScoredThesis, "probabilityBps" | "o
   return { hits, decided, undecided, rate: decided === 0 ? null : hits / decided };
 }
 
+export type PeerComparison = {
+  /** Preguntas en las que hay a la vez tesis del maker y de los pares. */
+  n: number;
+  /** Brier del maker en esas preguntas. */
+  own: number;
+  /** Brier de los pares en las mismas preguntas. */
+  peer: number;
+  /** `peer − own`: positivo = el maker lo hizo mejor que sus pares. */
+  edge: number;
+};
+
+const median = (values: readonly number[]): number => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[mid]! : Math.round((sorted[mid - 1]! + sorted[mid]!) / 2);
+};
+
+/**
+ * Compara a un maker con sus pares sobre las MISMAS preguntas y el mismo modo: la mediana de
+ * los demás humanos («consenso») o la tesis del agente de IA. `null` si no hay preguntas en común:
+ * sin pares no se inventa una comparación. Un maker no se compara consigo mismo.
+ */
+export function versusPeers(
+  all: readonly ScoredThesis[],
+  address: string,
+  mode: "LIVE" | "DEMO",
+  peers: "human" | "agent",
+): PeerComparison | null {
+  const own = all.filter((t) => t.address === address && t.mode === mode);
+  if (own.length === 0) return null;
+  const mine: { probabilityBps: number; outcome: 0 | 1 }[] = [];
+  const theirs: { probabilityBps: number; outcome: 0 | 1 }[] = [];
+  for (const t of own) {
+    const others = all.filter((o) => o.questionId === t.questionId && o.mode === mode && o.address !== address && o.kind === peers);
+    if (others.length === 0) continue;
+    mine.push({ probabilityBps: t.probabilityBps, outcome: t.outcome });
+    theirs.push({ probabilityBps: median(others.map((o) => o.probabilityBps)), outcome: t.outcome });
+  }
+  if (mine.length === 0) return null;
+  const ownBrier = brier(mine)!;
+  const peerBrier = brier(theirs)!;
+  return { n: mine.length, own: ownBrier, peer: peerBrier, edge: peerBrier - ownBrier };
+}
+
+export type CalibrationBin = {
+  /** Límites del tramo de probabilidad, en bps (el último incluye 10000). */
+  fromBps: number;
+  toBps: number;
+  n: number;
+  /** Probabilidad media dicha y frecuencia real de SÍ en el tramo, en bps. */
+  meanBps: number;
+  observedBps: number;
+};
+
+/** Cinco tramos de 20 puntos. Solo tramos con datos y solo con n ≥ `MIN_SAMPLE`: antes sería ruido. */
+export function calibration(items: readonly ScoredThesis[]): CalibrationBin[] | null {
+  if (new Set(items.map((t) => t.questionId)).size < MIN_SAMPLE) return null;
+  const bins: CalibrationBin[] = [];
+  for (let from = 0; from < SCALE; from += 2000) {
+    const to = from + 2000;
+    const inBin = items.filter((t) => t.probabilityBps >= from && (to === SCALE ? t.probabilityBps <= to : t.probabilityBps < to));
+    if (inBin.length === 0) continue;
+    bins.push({
+      fromBps: from,
+      toBps: to,
+      n: inBin.length,
+      meanBps: Math.round(inBin.reduce((a, t) => a + t.probabilityBps, 0) / inBin.length),
+      observedBps: Math.round((inBin.reduce((a, t) => a + t.outcome, 0) / inBin.length) * SCALE),
+    });
+  }
+  return bins;
+}
+
 export type MakerStats = {
   address: string;
   kind: "human" | "agent";
