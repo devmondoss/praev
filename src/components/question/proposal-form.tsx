@@ -11,7 +11,8 @@ import { sealProposal } from "@/domain/questions/proposal";
 import { CATEGORIES } from "@/domain/questions/categories";
 import { shortAddress } from "@/lib/question-view";
 import { buildProposal, enabledCategoryIds, enabledSubcategories, type ProposalValues } from "@/lib/proposal-form";
-import { connectWallet, signText, WalletError } from "@/lib/wallet";
+import { signText } from "@/lib/wallet";
+import { useWallet, walletSession } from "@/components/wallet/use-wallet";
 import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "signing" | "sending" | "done";
@@ -22,7 +23,7 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 export function ProposalForm() {
   const uid = useId();
   const categories = enabledCategoryIds();
-  const [address, setAddress] = useState<string | null>(null);
+  const { address, connecting } = useWallet();
   const [phase, setPhase] = useState<Phase>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -44,11 +45,8 @@ export function ProposalForm() {
 
   async function connect() {
     setMessage(null);
-    try {
-      setAddress(await connectWallet());
-    } catch (error) {
-      setMessage(error instanceof WalletError ? error.message : "No se pudo conectar la wallet.");
-    }
+    const ok = await walletSession.connect();
+    if (!ok) setMessage(walletSession.getSnapshot().error ?? "No se pudo conectar la wallet.");
   }
 
   async function send() {
@@ -197,8 +195,8 @@ export function ProposalForm() {
           </Button>
         </div>
       ) : (
-        <Button type="button" size="lg" onClick={() => void connect()} className="font-bold uppercase tracking-wider">
-          <Wallet aria-hidden="true" /> Conectar wallet
+        <Button type="button" size="lg" disabled={connecting} onClick={() => void connect()} className="font-bold uppercase tracking-wider">
+          <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar wallet"}
         </Button>
       )}
     </form>

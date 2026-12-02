@@ -5,6 +5,7 @@ import { Onboarding } from "@/components/onboarding/onboarding";
 import { BottomNav } from "@/components/ui/bottom-nav";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { FRAME } from "@/lib/frame";
 import { THEME_KEY } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -46,8 +47,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Saltar al contenido
         </a>
-        {/* Marco móvil: en escritorio la app es una columna de 430 px centrada, igual que en el teléfono. */}
-        <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col border-x bg-background">
+        {/* Marco: columna de teléfono (430 px) que se ensancha en pantallas grandes (ADR-037). */}
+        <div className={cn(FRAME, "flex min-h-dvh flex-col border-x bg-background")}>
           <SiteHeader />
           <main id="contenido" tabIndex={-1} className="flex flex-1 flex-col gap-6 px-4 pb-8 pt-5 outline-none">
             {children}

@@ -1,6 +1,6 @@
 # Pantalla Decision Forecast
 
-**Estado:** P0 · **Versión:** 1.3 · **Fecha:** 2026-12-01
+**Estado:** P0 · **Versión:** 1.4 · **Fecha:** 2026-12-01
 
 Detalle de arriba a abajo: título, categoría, país y estado; antes del cierre "N tesis selladas de M makers" y cuenta regresiva al revelado, después consenso + mediana humana + n + hora de corte; ancla histórica; gráfico de la serie oficial hasta el último dato publicado; brief de evidencia; quién la propuso (`requester`) y umbral de referencia; por qué importa (humano/económico), decisión potencial, regla de resolución expandible, tesis con autor, tipo, versión, hora y estado (selladas sin contenido antes del cierre; reveladas con probabilidad, factores, evidencia y señal de cambio después), formulario de tesis, simulador de decisión, resultado y pruebas. Mostrar fuente de resolución exacta e independiente de fuentes predictivas.
 
@@ -21,3 +21,5 @@ Ruta `/q/[id]` (`src/app/q/[id]/page.tsx`), con los mismos datos que la API púb
 **Gráfico de la serie (1 dic, HU-28):** `SeriesChart` dibuja los últimos valores que publicó la fuente (línea para el tipo de cambio sin los `n.d.`; barras de lluvia diaria solo con días de 24 horas publicadas) con la línea punteada del umbral, un texto alternativo con el resumen y la tabla equivalente expandible. Sale de la evidencia ya guardada (sin red) y no se muestra en DEMO.
 
 **Simulador de decisión (1 dic):** después de la lista de tesis, con coste de actuar y pérdida evitable ficticios, el umbral p*, la probabilidad usada y su fuente, y el guardado del snapshot con su revisión al resolverse. Ver [07-exposure](../04-domain/07-exposure.md) y [08-decision-register](../04-domain/08-decision-register.md).
+
+**Guía para participar (1 dic, ADR-037):** la cabecera lleva la etiqueta de tema con color (`CategoryTag`) y, con la pregunta abierta, el botón «Participar: sellar mi tesis», que baja a `#tu-tesis`. El formulario abre con «1 Conecta · 2 Completa · 3 Firma» y un aviso para conectar la wallet; los títulos de sección dejan margen bajo la cabecera fija al saltar a un ancla. En escritorio el detalle se limita a un ancho de lectura (`max-w-3xl`).

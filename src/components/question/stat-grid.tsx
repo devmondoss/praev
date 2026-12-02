@@ -18,7 +18,7 @@ export function StatGrid({ cells }: { cells: { label: string; value: string; hin
 /** Título de sección con la regla `// TÍTULO ───── 01`. */
 export function SectionRule({ id, title, count }: { id: string; title: string; count?: string }) {
   return (
-    <h2 id={id} className="flex items-center gap-3 text-xs font-bold uppercase tracking-widest">
+    <h2 id={id} className="flex scroll-mt-20 items-center gap-3 text-xs font-bold uppercase tracking-widest">
       <span aria-hidden="true" className="text-link">
         {"//"}
       </span>

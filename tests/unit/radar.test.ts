@@ -10,6 +10,7 @@ import {
   parseRadarFilters,
   phaseOf,
   countByCategory,
+  guideTargets,
   radarHref,
   radarSummary,
   type RadarQuestion,
@@ -206,5 +207,50 @@ describe("loadRadar", () => {
     expect(await loadRadar(db)).toEqual([]);
     const [row] = await db.query<{ n: unknown }>(`select count(*) as n from deployments`);
     expect(Number(row!.n)).toBe(0);
+  });
+});
+
+describe("preguntas que enseña la guía", () => {
+  const demo = (id: string, closesAt: number) => item({ spec: { ...fx(), id, mode: "DEMO", closesAt } });
+  const live = (id: string, closesAt: number) => item({ spec: { ...fx(), id, mode: "LIVE", closesAt } });
+  const now = fx().closesAt - 1000;
+
+  it("practica con la DEMO abierta que cierra antes, aunque haya LIVE", () => {
+    const targets = guideTargets(
+      [live("00000000-0000-4000-8000-000000000001", now + 10), demo("00000000-0000-4000-8000-000000000003", now + 900), demo("00000000-0000-4000-8000-000000000002", now + 500)],
+      now,
+    );
+    expect(targets.practice).toEqual({ id: "00000000-0000-4000-8000-000000000002" });
+  });
+
+  it("sin DEMO abierta usa la LIVE que cierra antes", () => {
+    const targets = guideTargets(
+      [live("00000000-0000-4000-8000-000000000001", now + 900), live("00000000-0000-4000-8000-000000000002", now + 100)],
+      now,
+    );
+    expect(targets.practice).toEqual({ id: "00000000-0000-4000-8000-000000000002" });
+  });
+
+  it("no recomienda practicar en una pregunta ya cerrada", () => {
+    expect(guideTargets([demo("00000000-0000-4000-8000-000000000001", now - 5)], now).practice).toBeNull();
+  });
+
+  it("para verificar prefiere una resuelta real y, si no, la DEMO más reciente", () => {
+    const resolved = (id: string, mode: "LIVE" | "DEMO", closesAt: number) =>
+      item({ status: "RESOLVED", spec: { ...fx(), id, mode, closesAt } });
+    const both = guideTargets(
+      [resolved("00000000-0000-4000-8000-000000000001", "DEMO", now), resolved("00000000-0000-4000-8000-000000000002", "LIVE", now - 500)],
+      now,
+    );
+    expect(both.verify).toEqual({ id: "00000000-0000-4000-8000-000000000002" });
+    const onlyDemo = guideTargets(
+      [resolved("00000000-0000-4000-8000-000000000001", "DEMO", now - 900), resolved("00000000-0000-4000-8000-000000000003", "DEMO", now - 100)],
+      now,
+    );
+    expect(onlyDemo.verify).toEqual({ id: "00000000-0000-4000-8000-000000000003" });
+  });
+
+  it("sin datos devuelve null en ambas", () => {
+    expect(guideTargets([], now)).toEqual({ practice: null, verify: null });
   });
 });

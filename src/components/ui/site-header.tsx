@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Wallet } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { WalletButton } from "@/components/wallet/wallet-button";
 
 import { ThemeToggle } from "./theme-toggle";
 
@@ -22,13 +21,7 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
-          <Button variant="outline" size="icon" disabled aria-describedby="wallet-pending">
-            <Wallet aria-hidden="true" />
-            <span className="sr-only">Conectar wallet</span>
-          </Button>
-          <span id="wallet-pending" className="sr-only">
-            La firma con wallet se habilita en el Sprint 2.
-          </span>
+          <WalletButton />
         </div>
       </div>
     </header>

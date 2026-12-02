@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Clock, ExternalLink, Users } from "lucide-react";
+import { ChevronRight, Clock, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CategoryTag } from "@/components/ui/category-tag";
 import {
-  categoryLabel,
   countryName,
   distanceLabel,
   formatPetShort,
@@ -14,7 +12,6 @@ import {
   type RadarQuestion,
   signalBrief,
 } from "@/lib/radar";
-import { explorerTxUrl } from "@/lib/stellar/deployment";
 
 /** Cierre en una línea: «Cierra en 5 h» / «Cerró hace 2 d» según la fase. */
 function closingText(phase: Phase, closesAt: number, now: number): string {
@@ -24,67 +21,54 @@ function closingText(phase: Phase, closesAt: number, now: number): string {
 }
 
 /**
- * Tarjeta del Radar pensada para móvil: etiqueta, pregunta, cierre y señal.
- * La etiqueta DEMO va siempre visible y antes del título.
+ * Tarjeta del Radar: toda ella es el enlace a la pregunta (el título lo estira).
+ * Arriba, dos etiquetas con color (tema y modo); abajo, solo cierre y tesis.
+ * La etiqueta DEMO va siempre visible y antes del título. La prueba on-chain
+ * vive en el detalle, no aquí.
  */
 export function RadarCard({ question, phase, now }: { question: RadarQuestion; phase: Phase; now: number }) {
   const { spec } = question;
   const demo = spec.mode === "DEMO";
-  const titleId = `q-${question.id}`;
   const closesIso = new Date(spec.closesAt * 1000).toISOString();
 
   return (
-    <Card role="article" aria-labelledby={titleId} className="gap-3 rounded-sm p-4 shadow-none ring-0 border">
-      <div className="flex items-center gap-2">
+    <article className="relative flex flex-col gap-3 border bg-card p-4 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:border-foreground">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <CategoryTag category={spec.category} subcategory={spec.subcategory} />
         {demo ? (
           <Badge variant="outline" className="border-warning/40 bg-warning-soft font-semibold text-warning">
             DEMO
           </Badge>
         ) : (
-          <Badge variant="secondary" className="font-semibold">LIVE</Badge>
+          <Badge variant="secondary" className="font-semibold">
+            LIVE
+          </Badge>
         )}
         {phase !== "open" ? <Badge variant="outline">{PHASE_LABEL[phase]}</Badge> : null}
-        <span className="min-w-0 truncate text-xs text-muted-foreground">
-          {categoryLabel(spec.category)} · {countryName(spec.country)}
-        </span>
+        <span className="ml-auto text-[11px] text-muted-foreground">{countryName(spec.country)}</span>
       </div>
 
-      <h3 id={titleId} className="text-base font-bold leading-snug">
-        {spec.title}
+      <h3 className="text-base font-bold leading-snug">
+        <Link href={`/q/${question.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+          {spec.title}
+          <span className="sr-only">. Abrir la pregunta</span>
+        </Link>
       </h3>
 
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted-foreground">
-        <Clock aria-hidden="true" className="size-3.5" />
-        <span className="font-medium text-foreground">{closingText(phase, spec.closesAt, now)}</span>
-        <span aria-hidden="true">·</span>
-        <time dateTime={closesIso} className="font-mono text-xs">
-          {formatPetShort(spec.closesAt)}
-        </time>
-      </p>
-
-      <div className="flex items-center justify-between gap-3">
-        <p className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
-          <Users aria-hidden="true" className="size-4 shrink-0" />
-          <span className="truncate">{signalBrief(question, phase)}</span>
+      <div className="flex items-center justify-between gap-3 text-[13px] text-muted-foreground">
+        <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+          <Clock aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="font-medium text-foreground">{closingText(phase, spec.closesAt, now)}</span>
+          <time dateTime={closesIso} className="hidden font-mono text-xs sm:inline">
+            {formatPetShort(spec.closesAt)}
+          </time>
         </p>
-        <div className="flex shrink-0 items-center gap-1">
-          {question.createdTx ? (
-            <Button asChild variant="ghost" size="icon" className="text-muted-foreground">
-              <a href={explorerTxUrl(question.createdTx)} target="_blank" rel="noopener noreferrer">
-                <ExternalLink aria-hidden="true" />
-                <span className="sr-only">Ver la prueba on-chain de esta pregunta (se abre en el explorador de Stellar testnet)</span>
-              </a>
-            </Button>
-          ) : null}
-          <Button asChild size="sm" className="pr-2 font-bold uppercase tracking-wider">
-            <Link href={`/q/${question.id}`}>
-              Explorar
-              <ArrowRight aria-hidden="true" className="size-4" />
-              <span className="sr-only"> la pregunta: {spec.title}</span>
-            </Link>
-          </Button>
-        </div>
+        <p className="flex shrink-0 items-center gap-1.5">
+          <Users aria-hidden="true" className="size-4" />
+          {signalBrief(question, phase)}
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </p>
       </div>
-    </Card>
+    </article>
   );
 }

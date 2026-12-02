@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
 import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { CategoryTag } from "@/components/ui/category-tag";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BriefBlock } from "@/components/question/brief-block";
 import { DecisionSimulator } from "@/components/question/decision-simulator";
@@ -13,7 +14,7 @@ import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
 import { SectionRule, StatGrid } from "@/components/question/stat-grid";
 import { ThesisForm } from "@/components/question/thesis-form";
-import { categoryLabel, countryName, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
+import { countryName, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
 import { ANCHOR_METHOD_LABEL, describeRule, formatBpsPercent, formatScaled, shortAddress } from "@/lib/question-view";
 import { ApiError } from "@/server/api/http";
 import { requestNow } from "@/server/clock";
@@ -61,7 +62,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
   const demo = spec.mode === "DEMO";
 
   return (
-    <article aria-labelledby="titulo" className="flex flex-col gap-6">
+    <article aria-labelledby="titulo" className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <Link href="/" className="inline-flex w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="size-3.5" />
         Radar
@@ -79,9 +80,8 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
             </Badge>
           )}
           <Badge variant="outline">{statusLabel(detail.status, open)}</Badge>
-          <span className="text-xs text-muted-foreground">
-            {categoryLabel(spec.category)} · {countryName(spec.country)}
-          </span>
+          <CategoryTag category={spec.category} subcategory={spec.subcategory} />
+          <span className="text-xs text-muted-foreground">{countryName(spec.country)}</span>
         </div>
         <h1 id="titulo" className="text-xl font-bold leading-snug">
           {spec.title}
@@ -90,6 +90,15 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
           {now < spec.closesAt ? `Cierra en ${distanceLabel(now, spec.closesAt)} · ` : "Cerró · "}
           <time dateTime={new Date(spec.closesAt * 1000).toISOString()}>{formatPet(spec.closesAt)}</time>
         </p>
+        {open ? (
+          <a
+            href="#tu-tesis"
+            className="inline-flex h-11 w-fit items-center gap-2 border bg-primary px-4 text-xs font-bold uppercase tracking-wider text-primary-foreground"
+          >
+            Participar: sellar mi tesis
+            <ArrowDown aria-hidden="true" className="size-4" />
+          </a>
+        ) : null}
       </header>
 
       <StatGrid

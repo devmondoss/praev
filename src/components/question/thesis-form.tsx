@@ -8,7 +8,9 @@ import { generateSalt, type ThesisPayload } from "@/domain/forecasts/thesis";
 import { explorerTxUrl } from "@/lib/stellar/deployment";
 import { receiptFileName, shortAddress } from "@/lib/question-view";
 import { bpsToPercent, buildThesis, completeness, type FormValues, nextSeq, percentToBps } from "@/lib/thesis-form";
-import { connectWallet, disconnectWallet, signXdr, WalletError } from "@/lib/wallet";
+import { signXdr, WalletError } from "@/lib/wallet";
+import { RECEIPTS_KEY } from "@/lib/receipts";
+import { useWallet, walletSession } from "@/components/wallet/use-wallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,7 +60,6 @@ function downloadReceipt(thesis: ThesisPayload, txHash: string) {
   URL.revokeObjectURL(url);
 }
 
-const RECEIPTS_KEY = "praev.receipts.v1";
 /** Copia local del recibo (por si se cierra la pestaña antes de descargarlo). */
 function keepReceipt(thesis: ThesisPayload, txHash: string) {
   try {
@@ -87,7 +88,7 @@ export function ThesisForm({
 }) {
   const router = useRouter();
   const uid = useId();
-  const [address, setAddress] = useState<string | null>(null);
+  const { address, connecting } = useWallet();
   const [phase, setPhase] = useState<Phase>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -111,11 +112,8 @@ export function ThesisForm({
 
   async function connect() {
     setMessage(null);
-    try {
-      setAddress(await connectWallet());
-    } catch (error) {
-      setMessage(error instanceof WalletError ? error.message : "No se pudo conectar la wallet.");
-    }
+    const ok = await walletSession.connect();
+    if (!ok && mounted.current) setMessage(walletSession.getSnapshot().error ?? "No se pudo conectar la wallet.");
   }
 
   async function seal() {
@@ -219,6 +217,20 @@ export function ThesisForm({
     <section aria-labelledby="tu-tesis" className="flex flex-col gap-4">
       <SectionRule id="tu-tesis" title="Tu tesis" count={`${progress.done}/${progress.total}`} />
       {demo ? <p className="border border-warning/50 bg-warning-soft p-3 text-xs text-warning">DEMO: pregunta de prueba, no cuenta en rankings reales.</p> : null}
+
+      <HowTo state={!address ? 0 : progress.done < progress.total ? 1 : 2} />
+
+      {address ? null : (
+        <div className="flex flex-col gap-3 border bg-muted p-4">
+          <p className="text-sm font-semibold">Primero, conecta tu wallet</p>
+          <p className="text-xs leading-5 text-muted-foreground">
+            Necesitas una wallet de Stellar en modo <strong>Testnet</strong> con XLM de prueba (se piden gratis a Friendbot). Puedes ir llenando el formulario y conectar al final.
+          </p>
+          <Button type="button" disabled={connecting} onClick={() => void connect()} className="w-fit font-bold uppercase tracking-wider">
+            <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar wallet"}
+          </Button>
+        </div>
+      )}
 
       <form
         className="flex flex-col gap-5"
@@ -353,10 +365,7 @@ export function ThesisForm({
               </span>
               <button
                 type="button"
-                onClick={() => {
-                  void disconnectWallet();
-                  setAddress(null);
-                }}
+                onClick={() => void walletSession.disconnect()}
                 className="inline-flex items-center gap-1 underline underline-offset-4"
               >
                 <LogOut aria-hidden="true" className="size-3" /> Desconectar
@@ -368,11 +377,31 @@ export function ThesisForm({
             {progress.done < progress.total ? <p className="text-xs text-muted-foreground">Falta: {progress.missing.join(", ")}.</p> : null}
           </div>
         ) : (
-          <Button type="button" size="lg" onClick={() => void connect()} className="font-bold uppercase tracking-wider">
-            <Wallet aria-hidden="true" /> Conectar wallet
+          <Button type="button" size="lg" disabled={connecting} onClick={() => void connect()} className="font-bold uppercase tracking-wider">
+            <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar wallet para firmar"}
           </Button>
         )}
       </form>
     </section>
+  );
+}
+
+const HOW_TO = ["Conecta", "Completa", "Firma"] as const;
+
+/** Los tres pasos de participar, con el actual resaltado: `state` es el índice del paso en curso. */
+function HowTo({ state }: { state: 0 | 1 | 2 }) {
+  return (
+    <ol aria-label="Cómo participar" className="grid grid-cols-3 gap-px border bg-border text-center text-[11px] font-semibold uppercase tracking-wider">
+      {HOW_TO.map((label, i) => (
+        <li
+          key={label}
+          aria-current={i === state ? "step" : undefined}
+          className={cn("bg-background px-1 py-2", i < state && "text-muted-foreground", i === state && "bg-primary text-primary-foreground")}
+        >
+          {i + 1}. {label}
+          {i < state ? <span className="sr-only"> (hecho)</span> : null}
+        </li>
+      ))}
+    </ol>
   );
 }

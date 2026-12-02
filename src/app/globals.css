@@ -30,6 +30,10 @@
   --warning: #8a4b00;
   --warning-soft: #fdf0dc;
   --destructive: #b42318;
+  --tone-econ: #3d4f00;
+  --tone-econ-soft: #e9f2bd;
+  --tone-clima: #0b4f8a;
+  --tone-clima-soft: #dcecfb;
   --border: #c3c7b5;
   --input: #c3c7b5;
   --ring: #2a5bd7;
@@ -56,6 +60,10 @@
   --warning: #f5b858;
   --warning-soft: #36270f;
   --destructive: #ff8a7a;
+  --tone-econ: #e4fb52;
+  --tone-econ-soft: #2b3115;
+  --tone-clima: #8cc8ff;
+  --tone-clima-soft: #12293d;
   --border: #34362e;
   --input: #34362e;
   --ring: #e4fb52;
@@ -80,6 +88,10 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-destructive: var(--destructive);
+  --color-tone-econ: var(--tone-econ);
+  --color-tone-econ-soft: var(--tone-econ-soft);
+  --color-tone-clima: var(--tone-clima);
+  --color-tone-clima-soft: var(--tone-clima-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

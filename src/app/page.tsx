@@ -2,13 +2,14 @@ import { Suspense } from "react";
 
 import { SearchX } from "lucide-react";
 
-import { CategoryTiles } from "@/components/radar/category-tiles";
+import { GettingStarted } from "@/components/guide/getting-started";
 import { RadarCard } from "@/components/radar/radar-card";
 import { RadarFilters } from "@/components/radar/radar-filters";
-import { RadarHero } from "@/components/radar/radar-hero";
+import { RadarSummary } from "@/components/radar/radar-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   countByCategory,
+  guideTargets,
   parseRadarFilters,
   phaseOf,
   type RadarQuestion,
@@ -52,7 +53,7 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
     return (
       <>
         <h1 className="text-2xl font-bold">Radar</h1>
-        <RadarFilters filters={filters} />
+        <RadarFilters filters={filters} counts={new Map()} />
         <Notice title="Radar no disponible" body={result.message} />
       </>
     );
@@ -67,25 +68,27 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
 
   return (
     <>
-      <RadarHero open={summary.open} nextClosesAt={summary.nextClosesAt} now={now} />
-      <RadarFilters filters={filters} />
-      <CategoryTiles filters={filters} counts={categoryCounts} />
-      {selected.length === 0 ? (
-        <Notice
-          title={result.questions.length === 0 ? "No hay preguntas publicadas todavía" : "Ninguna pregunta coincide con estos filtros"}
-          body={
-            result.questions.length === 0
-              ? "Las primeras preguntas LIVE llegan pronto."
-              : "Prueba con otro estado o filtro."
-          }
-        />
-      ) : null}
+      <RadarSummary open={summary.open} nextClosesAt={summary.nextClosesAt} now={now} />
+      <GettingStarted {...guideTargets(result.questions, now)} />
+      <div id="preguntas" className="flex scroll-mt-20 flex-col gap-4">
+        <RadarFilters filters={filters} counts={categoryCounts} />
+        {selected.length === 0 ? (
+          <Notice
+            title={result.questions.length === 0 ? "No hay preguntas publicadas todavía" : "Ninguna pregunta coincide con estos filtros"}
+            body={
+              result.questions.length === 0
+                ? "Las primeras preguntas LIVE llegan pronto."
+                : "Prueba con otro estado o quita una etiqueta."
+            }
+          />
+        ) : null}
+      </div>
       {live.length > 0 ? <Section id="radar-live" title="LIVE" questions={live} now={now} /> : null}
       {demo.length > 0 ? (
         <Section
           id="radar-demo"
           title="DEMO"
-          note="Datos de prueba: no cuentan en rankings reales."
+          note="Preguntas de práctica con datos de prueba: sirven para ensayar el flujo y no cuentan en rankings reales."
           questions={demo}
           now={now}
         />
@@ -120,7 +123,7 @@ function Section({
         </h2>
         {note ? <p className="mt-1 text-xs text-muted-foreground">{note}</p> : null}
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         {questions.map((q) => (
           <RadarCard key={q.id} question={q} phase={phaseOf(q, now)} now={now} />
         ))}
@@ -133,13 +136,9 @@ function RadarSkeleton() {
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-6">
       <span className="sr-only">Cargando preguntas…</span>
-      <Skeleton className="h-16 w-40" />
-      <div className="grid grid-cols-4 gap-px border bg-border">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-20" />
-        ))}
-      </div>
-      <Skeleton className="h-44 w-full" />
+      <Skeleton className="h-14 w-48" />
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-36 w-full" />
     </div>
   );
 }

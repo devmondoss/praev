@@ -182,3 +182,27 @@ export function radarHref(filters: RadarFilters): string {
   const query = params.toString();
   return query ? `/?${query}` : "/";
 }
+
+/**
+ * Preguntas que la guía de «Primeros pasos» enseña: una abierta para practicar
+ * (la DEMO primero; si no queda ninguna, la LIVE que cierra antes) y una ya
+ * resuelta para abrir el verificador. `null` cuando no hay ninguna.
+ */
+export function guideTargets(
+  questions: RadarQuestion[],
+  now: number,
+): { practice: { id: string } | null; verify: { id: string } | null } {
+  const open = questions.filter((q) => phaseOf(q, now) === "open");
+  const sorted = (list: RadarQuestion[]) => [...list].sort((a, b) => a.spec.closesAt - b.spec.closesAt || a.id.localeCompare(b.id));
+  const practice = sorted(open.filter((q) => q.spec.mode === "DEMO"))[0] ?? sorted(open)[0] ?? null;
+  const resolved = questions.filter((q) => q.status === "RESOLVED");
+  // Una resuelta real vale más que una de práctica, y la más reciente primero.
+  const verify =
+    [...resolved].sort(
+      (a, b) =>
+        Number(a.spec.mode === "DEMO") - Number(b.spec.mode === "DEMO") ||
+        b.spec.closesAt - a.spec.closesAt ||
+        a.id.localeCompare(b.id),
+    )[0] ?? null;
+  return { practice: practice && { id: practice.id }, verify: verify && { id: verify.id } };
+}

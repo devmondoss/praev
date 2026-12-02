@@ -1,6 +1,6 @@
 # Introducción de la primera visita
 
-**Estado:** P0; implementada (1 dic, ADR-036) · **Versión:** 1.0 · **Fecha:** 2026-12-01
+**Estado:** P0; implementada (1 dic, ADR-036) · **Versión:** 1.1 · **Fecha:** 2026-12-01
 
 Al abrir praev por primera vez aparece un diálogo con un carrusel de cuatro pasos. Reemplaza al párrafo de aviso que vivía en el pie de todas las páginas: el aviso legal ahora es el último paso y el pie solo conserva enlaces.
 
@@ -27,3 +27,21 @@ Al abrir praev por primera vez aparece un diálogo con un carrusel de cuatro pas
 ## Pendiente de verificar a mano
 
 Lector de pantalla, zoom 200 % y comportamiento táctil real del deslizamiento; hasta entonces no se declaran cumplidos (08-copy-accessibility).
+
+## Primeros pasos: la tarea siguiente (1 dic, ADR-037)
+
+El carrusel explica *qué es* praev; la tarjeta **Primeros pasos** del Radar dice *qué hacer ahora*. Enseña una sola tarea con su botón y un enlace al lugar exacto donde se hace; «Ver los N pasos» despliega la lista completa.
+
+| Paso | Qué hace la persona | Se marca hecho cuando |
+|---|---|---|
+| 1 Conecta tu wallet | Botón «Conectar wallet» (abre el selector del kit; solo da la dirección) | hay una wallet conectada en esta pestaña |
+| 2 Consigue XLM de prueba | Enlace a Friendbot con su dirección, o «Ya tengo XLM» | pulsa uno de los dos, o ya selló una tesis |
+| 3 Sella tu primera tesis | Enlace a `/q/[id]#tu-tesis` de la DEMO abierta que cierra antes (si no hay, la LIVE; si no, a la lista) | hay un recibo de sellado guardado en este navegador |
+| 4 Comprueba una prueba | Enlace a `/verify/[id]` de una pregunta resuelta (real primero); si no hay ninguna, el paso no se muestra | abre el verificador |
+
+- **Datos:** solo en el navegador (`praev.guide.v1` y los recibos que ya guarda el formulario). Sin cuentas ni seguimiento. «Ocultar» la guarda como oculta; el pie tiene **Primeros pasos**, que la vuelve a mostrar. En el servidor no se pinta (aparece tras hidratar) para no parpadear a quien ya la ocultó. Sin almacenamiento, las marcas viven en memoria.
+- **Wallet compartida:** `src/lib/wallet-session.ts` (puro) + `src/components/wallet/use-wallet.ts`. La cabecera, la guía y los formularios de tesis y de propuesta leen la misma sesión. Solo vive en memoria: tras recargar hay que volver a conectar (conectar no autentica). El botón de la cabecera conecta directo (el selector del kit trae su propio modal, por eso no abrimos otro encima) y abre un diálogo con la dirección, copiar, XLM de prueba y desconectar, o con el motivo si falla.
+- **En el formulario de tesis:** barra «1 Conecta · 2 Completa · 3 Firma» y, arriba, un aviso con el botón de conectar mientras no haya wallet. En el detalle de una pregunta abierta, el botón «Participar: sellar mi tesis» baja al formulario.
+- **Textos:** no prometen dinero ni premios (un test lo comprueba).
+- **Código y pruebas:** `src/lib/guide.ts`, `src/components/guide/`, `tests/unit/guide.test.ts`, `tests/unit/wallet-session.test.ts`; la elección de preguntas en `guideTargets` (`src/lib/radar.ts`, `tests/unit/radar.test.ts`).
+- **Pendiente de verificar a mano:** el recorrido completo con una wallet real y lector de pantalla.
