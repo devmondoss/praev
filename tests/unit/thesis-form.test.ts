@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bpsToPercent, buildThesis, completeness, type FormValues, nextSeq, percentToBps } from "@/lib/thesis-form";
+import { bpsToPercent, buildThesis, completeness, FORM_STEPS, type FormValues, nextSeq, percentToBps, stepMissing, stepReachable } from "@/lib/thesis-form";
 
 const ctx = {
   questionId: "3a1f6c2e-7b4d-4e8a-9c10-2d3e4f5a6b7c",
@@ -74,5 +74,30 @@ describe("completeness y nextSeq", () => {
     expect(nextSeq(items, "A")).toBe(3);
     expect(nextSeq(items, "C")).toBe(1);
     expect(nextSeq([], "A")).toBe(1);
+  });
+});
+
+describe("fases del formulario", () => {
+  it("son tres y la última no pide nada propio", () => {
+    expect(FORM_STEPS).toHaveLength(3);
+    expect(stepMissing(2, values({ probability: "", factors: [] }))).toEqual([]);
+  });
+
+  it("la fase 1 pide una probabilidad válida y la 2, un factor y el cambio de opinión", () => {
+    expect(stepMissing(0, values())).toEqual([]);
+    expect(stepMissing(0, values({ probability: "abc" }))).toHaveLength(1);
+    expect(stepMissing(0, values({ probability: "101" }))).toHaveLength(1);
+    expect(stepMissing(1, values())).toEqual([]);
+    expect(stepMissing(1, values({ factors: [{ label: "  ", direction: "up" }], changeMyMind: "" }))).toEqual([
+      "un factor",
+      "qué te haría cambiar de opinión",
+    ]);
+  });
+
+  it("una fase solo es accesible si las anteriores están completas", () => {
+    expect(stepReachable(0, values({ probability: "" }))).toBe(true);
+    expect(stepReachable(1, values({ probability: "" }))).toBe(false);
+    expect(stepReachable(2, values({ changeMyMind: "" }))).toBe(false);
+    expect(stepReachable(2, values())).toBe(true);
   });
 });

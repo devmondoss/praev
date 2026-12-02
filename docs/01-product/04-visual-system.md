@@ -1,6 +1,6 @@
 # Sistema visual y responsive
 
-**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.4 · **Fecha:** 2026-12-01
+**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.5 · **Fecha:** 2026-12-01
 
 Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-034): JetBrains Mono para todo; números tabulares. Tokens con nombres shadcn en dos temas (ADR-033; valores en `src/app/globals.css`). Oscuro: background #0F100D, card #1A1B17, foreground #F2F4EA, primary #E4FB52 (lima) con texto #12130D. Claro: background #F3F4EE, card #FFFFFF, foreground #14150F, primary #171A10 (tinta) con texto lima #E4FB52. Extras: `link` (texto de acento: lima en oscuro, #455800 en claro), warning y warning-soft. Verificar contraste WCAG AA; no depender solo de color.
 
@@ -78,3 +78,8 @@ Ajusta el ancho de ADR-034; lo demás (pestañas inferiores, JetBrains Mono, cua
 - **Radar:** el estado como control segmentado y una sola fila de etiquetas de tema; sin fila de modo. Cuatro tarjetas por sección y «Ver N más».
 - **Guía:** tarjeta compacta (título de una línea, frase corta, botón y «Ver los N pasos»), con barra de progreso de cuatro tramos.
 - **Objetivo táctil:** botones y filas de 44 px; los enlaces secundarios de la pestaña Prueba, 36 px.
+
+## Tarjeta de pregunta y fases (2 dic, ADR-039)
+
+- **Pregunta:** borde lateral de 4 px del tono del tema (`TONE_ACCENT`), recuadro de icono tintado (`EventIcon`, 44–48 px) y título de 17–20 px; la franja inferior usa `bg-muted/60`.
+- **Fases del formulario:** indicador de tres celdas de borde compartido (actual invertida, hechas con marca, futuras atenuadas), 44 px de alto; botones «Atrás» y «Siguiente» de 44 px.

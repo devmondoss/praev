@@ -1,6 +1,6 @@
 # Pantalla Radar
 
-**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.7 · **Fecha:** 2026-12-01
+**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.8 · **Fecha:** 2026-12-01
 
 Objetivo: entender en menos de 20 segundos qué futuro merece atención. Encabezado: “Anticipa lo que importa” + subtítulo sobre consecuencias y pruebas; banner testnet. Filtros `LIVE / DEMO / todos`, estado (abierta/resuelta), dominio clima/abastecimiento. 1–3 tarjetas reales si están validadas, más fixture identificado; no rellenar catálogo con falsos datos.
 
@@ -42,3 +42,7 @@ Reglas de orden, filtros por URL y señal sin números inventados: sin cambios. 
 ## Menos scroll y DEMO discreta (2 dic, ADR-038)
 
 Cada sección muestra las cuatro primeras tarjetas y un «Ver N más» (un `<details>`, sin JavaScript). Se quitó la fila de modo: LIVE y DEMO se separan solas, y `?modo=` sigue siendo válido por URL. Con preguntas LIVE a la vista, las DEMO quedan en un bloque plegado «Ejemplos DEMO · N» al final; si no hay LIVE en ese estado (p. ej. «Resueltas» antes de que resuelva la primera real) o se pide `?modo=DEMO`, se muestran abiertas. La etiqueta DEMO de cada tarjeta no cambia. Los títulos se muestran sin los segundos «:00».
+
+## La pregunta como protagonista (2 dic, ADR-039)
+
+La tarjeta lleva un borde lateral del color del tema y un icono de evento en un recuadro tintado junto a las etiquetas; el título ocupa todo el ancho en grande y, debajo, una franja gris con el cierre y la señal («Sin tesis aún», «N selladas»). El país ya no se repite en la tarjeta (está en el detalle).

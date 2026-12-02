@@ -1,6 +1,6 @@
 # Pantalla Decision Forecast
 
-**Estado:** P0 · **Versión:** 1.5 · **Fecha:** 2026-12-01
+**Estado:** P0 · **Versión:** 1.6 · **Fecha:** 2026-12-01
 
 Detalle de arriba a abajo: título, categoría, país y estado; antes del cierre "N tesis selladas de M makers" y cuenta regresiva al revelado, después consenso + mediana humana + n + hora de corte; ancla histórica; gráfico de la serie oficial hasta el último dato publicado; brief de evidencia; quién la propuso (`requester`) y umbral de referencia; por qué importa (humano/económico), decisión potencial, regla de resolución expandible, tesis con autor, tipo, versión, hora y estado (selladas sin contenido antes del cierre; reveladas con probabilidad, factores, evidencia y señal de cambio después), formulario de tesis, simulador de decisión, resultado y pruebas. Mostrar fuente de resolución exacta e independiente de fuentes predictivas.
 
@@ -38,3 +38,17 @@ Sustituye el orden de una sola columna larga. Arriba, siempre: volver al Radar, 
 `PageTabs` (`src/components/ui/tabs.tsx`, Radix) mantiene todos los paneles montados y oculta los inactivos, así que lo escrito en el formulario se conserva al cambiar de pestaña; la lista de pestañas se pega bajo la cabecera. `#tu-tesis` sigue llevando al formulario porque Tesis es la pestaña inicial. El botón «Participar» ya no hace falta y se quitó.
 
 **Formulario:** visibles probabilidad (número y slider), factores y «qué te haría cambiar de opinión»; en «Más detalles · opcional» (plegado) van ancla, evidencia y nota. Sin wallet, una fila «Conecta tu wallet para firmar»; con wallet pero sin XLM, una fila «Pedir XLM» que lo hace sin salir de la página. Una sola línea legal («se sella hasta el cierre… no se mueve dinero»). En una DEMO, una línea «Pregunta DEMO · no cuenta en rankings reales».
+
+## La pregunta destaca y la tesis va por fases (2 dic, ADR-039)
+
+**Encabezado:** una tarjeta con borde lateral del color del tema, un icono de evento en un recuadro del mismo tono (`EventIcon`, `src/components/ui/event-icon.tsx`; el icono sale del tema —lluvia, tipo de cambio, inflación— y, si no hay, de la categoría), las etiquetas (tema, LIVE/DEMO, estado), el país, el título grande y el cierre. El icono es decorativo: la etiqueta de al lado ya nombra el tema.
+
+**Formulario por fases** (`FORM_STEPS` y `stepMissing` en `src/lib/thesis-form.ts`):
+
+| Fase | Pide | Avanza si |
+|---|---|---|
+| 1. Estimación | probabilidad (número, slider y valores rápidos 10/25/50/75/90) | la probabilidad es válida |
+| 2. Razones | hasta 3 factores y «qué te haría cambiar de opinión» | hay un factor y la señal de cambio |
+| 3. Revisa y firma | resumen con «Editar», «Más detalles · opcional» (ancla, evidencia, nota), wallet y fondos | se firma |
+
+Un indicador de tres fases deja volver a las anteriores y solo permite ir a una posterior si lo anterior está completo. Cada cambio de fase mueve el foco al título de la fase. Enter avanza (o firma en la última). Los valores viven en un solo estado: ir y volver no borra nada. **La wallet se pide en la última fase**: quien ya la tiene conectada no ve nada extra; quien no, la conecta ahí mismo. Lo que se sella y su validación no cambian.

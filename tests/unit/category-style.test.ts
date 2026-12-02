@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CATEGORIES, type CategoryId, isCategoryEnabled } from "@/domain/questions/categories";
-import { categoryStyle, subcategoryShort, TONE_CLASS } from "@/lib/category-style";
+import { categoryStyle, eventStyle, subcategoryShort, TONE_ACCENT, TONE_CLASS } from "@/lib/category-style";
 
 describe("estilo de categoría", () => {
   it("cada categoría habilitada tiene tono propio (no neutro) y nombre corto", () => {
@@ -30,5 +30,18 @@ describe("estilo de categoría", () => {
     expect(subcategoryShort("fx_daily")).toBe("Tipo de cambio");
     expect(subcategoryShort("precipitation")).toBe("Lluvia");
     expect(subcategoryShort("nada")).toBeNull();
+  });
+
+  it("el icono del evento sale del tema y cae al de la categoría", () => {
+    const rain = eventStyle("climate_environment", "precipitation");
+    const fx = eventStyle("economy_finance", "fx_daily");
+    expect(rain.icon).not.toBe(fx.icon);
+    expect(eventStyle("economy_finance", "desconocido").icon).toBe(categoryStyle("economy_finance", "").icon);
+    expect(eventStyle("climate_environment").tone).toBe("clima");
+  });
+
+  it("cada tono tiene un borde lateral propio", () => {
+    expect(TONE_ACCENT.econ).not.toBe(TONE_ACCENT.clima);
+    for (const accent of Object.values(TONE_ACCENT)) expect(accent).toMatch(/^border-l-/);
   });
 });

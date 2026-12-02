@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { CategoryTag } from "@/components/ui/category-tag";
+import { EventIcon } from "@/components/ui/event-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageTabs } from "@/components/ui/tabs";
 import { BriefBlock } from "@/components/question/brief-block";
@@ -15,8 +16,10 @@ import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
 import { SectionRule, StatGrid } from "@/components/question/stat-grid";
 import { ThesisForm } from "@/components/question/thesis-form";
-import { countryName, displayTitle, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
+import { categoryStyle, TONE_ACCENT } from "@/lib/category-style";
+import { categoryLabel, countryName, displayTitle, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
 import { ANCHOR_METHOD_LABEL, describeRule, formatBpsPercent, formatScaled, shortAddress } from "@/lib/question-view";
+import { cn } from "@/lib/utils";
 import { ApiError } from "@/server/api/http";
 import { requestNow } from "@/server/clock";
 import { getDb } from "@/server/db/client";
@@ -71,22 +74,27 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
         Radar
       </Link>
 
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <CategoryTag category={spec.category} subcategory={spec.subcategory} />
-          {demo ? (
-            <Badge variant="outline" className="border-warning/40 bg-warning-soft font-semibold text-warning">
-              DEMO
-            </Badge>
-          ) : (
-            <Badge variant="secondary" className="font-semibold">
-              LIVE
-            </Badge>
-          )}
-          <Badge variant="outline">{statusLabel(detail.status, open)}</Badge>
-          <span className="text-xs text-muted-foreground">{countryName(spec.country)}</span>
+      <header className={cn("flex flex-col gap-3 border border-l-4 bg-card p-4", TONE_ACCENT[categoryStyle(spec.category, categoryLabel(spec.category)).tone])}>
+        <div className="flex items-center gap-3">
+          <EventIcon category={spec.category} subcategory={spec.subcategory} className="size-12" />
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <CategoryTag category={spec.category} subcategory={spec.subcategory} />
+              {demo ? (
+                <Badge variant="outline" className="border-warning/40 bg-warning-soft font-semibold text-warning">
+                  DEMO
+                </Badge>
+              ) : (
+                <Badge variant="secondary" className="font-semibold">
+                  LIVE
+                </Badge>
+              )}
+              <Badge variant="outline">{statusLabel(detail.status, open)}</Badge>
+            </div>
+            <span className="text-xs text-muted-foreground">{countryName(spec.country)}</span>
+          </div>
         </div>
-        <h1 id="titulo" className="text-lg font-bold leading-snug">
+        <h1 id="titulo" className="text-xl font-bold leading-snug">
           {displayTitle(spec.title)}
         </h1>
         <p className="text-xs text-muted-foreground">

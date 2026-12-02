@@ -1,13 +1,13 @@
 "use client";
 
-import { Coins, Download, LogOut, Plus, Wallet, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Coins, Download, LogOut, Pencil, Plus, Wallet, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { generateSalt, type ThesisPayload } from "@/domain/forecasts/thesis";
 import { explorerTxUrl } from "@/lib/stellar/deployment";
 import { receiptFileName, shortAddress } from "@/lib/question-view";
-import { bpsToPercent, buildThesis, completeness, type FormValues, nextSeq, percentToBps } from "@/lib/thesis-form";
+import { bpsToPercent, buildThesis, completeness, FORM_STEPS, type FormValues, nextSeq, percentToBps, stepMissing, stepReachable } from "@/lib/thesis-form";
 import { signXdr, WalletError } from "@/lib/wallet";
 import { RECEIPTS_KEY } from "@/lib/receipts";
 import { useWallet, walletSession } from "@/components/wallet/use-wallet";
@@ -101,10 +101,28 @@ export function ThesisForm({
     changeMyMind: "",
     note: "",
   });
+  const [step, setStep] = useState(0);
   const busy = !["idle", "failed"].includes(phase) && phase !== "confirmed";
   const progress = completeness(values);
   const mounted = useRef(true);
   useEffect(() => () => void (mounted.current = false), []);
+
+  // Al cambiar de fase el foco pasa al título de la fase (lectores de pantalla y teclado); no en la primera carga.
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    stepHeading.current?.focus({ preventScroll: false });
+  }, [step]);
+
+  const last = FORM_STEPS.length - 1;
+  const missingHere = stepMissing(step, values);
+  const goTo = (target: number) => {
+    if (target >= 0 && target <= last && stepReachable(target, values)) setStep(target);
+  };
 
   const patch = useCallback((p: Partial<FormValues>) => setValues((v) => ({ ...v, ...p })), []);
   const probabilityBps = percentToBps(values.probability);
@@ -215,51 +233,51 @@ export function ThesisForm({
 
   return (
     <section aria-labelledby="tu-tesis" className="flex flex-col gap-4">
-      <SectionRule id="tu-tesis" title="Tu tesis" count={`${progress.done}/${progress.total}`} />
+      <SectionRule id="tu-tesis" title="Tu tesis" count={`${step + 1}/${FORM_STEPS.length}`} />
       {demo ? <p className="border border-warning/50 bg-warning-soft px-3 py-2 text-xs text-warning">Pregunta DEMO · no cuenta en rankings reales.</p> : null}
 
-      <HowTo state={!address ? 0 : progress.done < progress.total ? 1 : 2} />
-
-      {address ? (
-        funding.state === "unfunded" ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border border-warning/50 bg-warning-soft p-3">
-            <p className="text-sm font-semibold text-warning">Tu cuenta no tiene XLM de prueba</p>
-            <Button type="button" size="sm" disabled={fundingBusy} onClick={() => void walletSession.requestFunds()}>
-              <Coins aria-hidden="true" /> {fundingBusy ? "Pidiendo…" : "Pedir XLM"}
-            </Button>
-          </div>
-        ) : null
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3 border bg-muted p-3">
-          <p className="text-sm font-semibold">Conecta tu wallet para firmar</p>
-          <Button type="button" size="sm" disabled={connecting} onClick={() => void connect()} className="font-bold uppercase tracking-wider">
-            <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar"}
-          </Button>
-        </div>
-      )}
+      <Stepper step={step} values={values} onGo={goTo} />
 
       <form
         className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          void seal();
+          if (step < last) {
+            if (missingHere.length === 0) goTo(step + 1);
+          } else {
+            void seal();
+          }
         }}
         noValidate
       >
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-p`} className="text-xs font-semibold uppercase tracking-wider">
-            Probabilidad de SÍ (%)
-          </Label>
-          <div className="flex items-center gap-3">
-            <Input
-              id={`${uid}-p`}
-              inputMode="decimal"
-              value={values.probability}
-              onChange={(e) => patch({ probability: e.target.value })}
-              aria-invalid={probabilityBps === null}
-              aria-describedby={`${uid}-p-hint`}
-              className="h-11 w-24 text-lg font-bold"
-            />
+        <div className="flex flex-col gap-1">
+          <h3 ref={stepHeading} tabIndex={-1} className="text-lg font-bold leading-tight outline-none">
+            <span className="text-muted-foreground">{step + 1}. </span>
+            {FORM_STEPS[step].title}
+          </h3>
+          <p className="text-[13px] leading-5 text-muted-foreground">{FORM_STEPS[step].hint}</p>
+        </div>
+
+        {step === 0 ? (
+          <div className="flex flex-col gap-3">
+            <Label htmlFor={`${uid}-p`} className="sr-only">
+              Probabilidad de SÍ (%)
+            </Label>
+            <div className="flex items-end gap-3">
+              <Input
+                id={`${uid}-p`}
+                inputMode="decimal"
+                value={values.probability}
+                onChange={(e) => patch({ probability: e.target.value })}
+                aria-invalid={probabilityBps === null}
+                aria-describedby={`${uid}-p-hint`}
+                className="h-14 w-28 text-center text-3xl font-bold"
+              />
+              <span aria-hidden="true" className="pb-2 text-2xl font-bold text-muted-foreground">
+                %
+              </span>
+              <span className="pb-2.5 text-xs text-muted-foreground">de que sea SÍ</span>
+            </div>
             <Slider
               aria-label="Probabilidad de SÍ"
               min={0}
@@ -267,96 +285,153 @@ export function ThesisForm({
               step={5}
               value={[probabilityBps === null ? 500 : probabilityBps / 10]}
               onValueChange={([v]) => patch({ probability: bpsToPercent((v ?? 500) * 10) })}
-              className="flex-1"
             />
+            <div aria-hidden="true" className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+              <span>0 · seguro NO</span>
+              <span>100 · seguro SÍ</span>
+            </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Valores rápidos">
+              {[10, 25, 50, 75, 90].map((v) => (
+                <Button
+                  key={v}
+                  type="button"
+                  variant={percentToBps(values.probability) === v * 100 ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => patch({ probability: String(v) })}
+                  className="min-w-14 flex-1"
+                >
+                  {v} %
+                </Button>
+              ))}
+            </div>
+            <p id={`${uid}-p-hint`} className={cn("text-xs text-destructive", probabilityBps !== null && "sr-only")}>
+              {probabilityBps === null ? "Escribe un porcentaje de 0 a 100 (un decimal como máximo)." : "Probabilidad de que la respuesta sea SÍ."}
+            </p>
           </div>
-          <p id={`${uid}-p-hint`} className={cn("text-xs text-destructive", probabilityBps !== null && "sr-only")}>
-            {probabilityBps === null ? "Escribe un porcentaje de 0 a 100 (un decimal como máximo)." : "Probabilidad de que la respuesta sea SÍ."}
-          </p>
-        </div>
+        ) : null}
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-xs font-semibold uppercase tracking-wider">Factores (hasta 3)</legend>
-          {values.factors.map((factor, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => patch({ factors: values.factors.map((f, j) => (j === i ? { ...f, direction: f.direction === "up" ? "down" : "up" } : f)) })}
-                aria-label={`Dirección del factor ${i + 1}: ${factor.direction === "up" ? "sube la probabilidad" : "baja la probabilidad"}. Tocar para cambiar`}
-                className="flex size-11 shrink-0 items-center justify-center border text-lg font-bold"
-              >
-                {factor.direction === "up" ? "↑" : "↓"}
-              </button>
-              <Input
-                aria-label={`Factor ${i + 1}`}
-                maxLength={120}
-                value={factor.label}
-                onChange={(e) => patch({ factors: values.factors.map((f, j) => (j === i ? { ...f, label: e.target.value } : f)) })}
-                placeholder="Qué empuja tu estimación"
-                className="h-11"
-              />
-              {values.factors.length > 1 ? (
-                <Button type="button" variant="ghost" size="icon" onClick={() => patch({ factors: values.factors.filter((_, j) => j !== i) })}>
-                  <X aria-hidden="true" />
-                  <span className="sr-only">Quitar factor {i + 1}</span>
+        {step === 1 ? (
+          <div className="flex flex-col gap-5">
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-xs font-semibold uppercase tracking-wider">Factores (hasta 3)</legend>
+              {values.factors.map((factor, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => patch({ factors: values.factors.map((f, j) => (j === i ? { ...f, direction: f.direction === "up" ? "down" : "up" } : f)) })}
+                    aria-label={`Dirección del factor ${i + 1}: ${factor.direction === "up" ? "sube la probabilidad" : "baja la probabilidad"}. Tocar para cambiar`}
+                    className="flex size-11 shrink-0 items-center justify-center border text-lg font-bold"
+                  >
+                    {factor.direction === "up" ? "↑" : "↓"}
+                  </button>
+                  <Input
+                    aria-label={`Factor ${i + 1}`}
+                    maxLength={120}
+                    value={factor.label}
+                    onChange={(e) => patch({ factors: values.factors.map((f, j) => (j === i ? { ...f, label: e.target.value } : f)) })}
+                    placeholder="Qué empuja tu estimación"
+                    className="h-11"
+                  />
+                  {values.factors.length > 1 ? (
+                    <Button type="button" variant="ghost" size="icon" onClick={() => patch({ factors: values.factors.filter((_, j) => j !== i) })}>
+                      <X aria-hidden="true" />
+                      <span className="sr-only">Quitar factor {i + 1}</span>
+                    </Button>
+                  ) : null}
+                </div>
+              ))}
+              {values.factors.length < 3 ? (
+                <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => patch({ factors: [...values.factors, { label: "", direction: "up" }] })}>
+                  <Plus aria-hidden="true" /> Añadir factor
                 </Button>
               ) : null}
+            </fieldset>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor={`${uid}-c`} className="text-xs font-semibold uppercase tracking-wider">
+                ¿Qué te haría cambiar de opinión?
+              </Label>
+              <Textarea id={`${uid}-c`} maxLength={240} rows={2} value={values.changeMyMind} onChange={(e) => patch({ changeMyMind: e.target.value })} />
             </div>
-          ))}
-          {values.factors.length < 3 ? (
-            <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => patch({ factors: [...values.factors, { label: "", direction: "up" }] })}>
-              <Plus aria-hidden="true" /> Añadir factor
-            </Button>
-          ) : null}
-        </fieldset>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-c`} className="text-xs font-semibold uppercase tracking-wider">
-            ¿Qué te haría cambiar de opinión?
-          </Label>
-          <Textarea id={`${uid}-c`} maxLength={240} rows={2} value={values.changeMyMind} onChange={(e) => patch({ changeMyMind: e.target.value })} />
-        </div>
-
-        <details className="border">
-          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Más detalles · opcional
-          </summary>
-          <div className="flex flex-col gap-5 border-t p-3">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-a`} className="text-xs font-semibold uppercase tracking-wider">
-            Ancla (%) <span className="font-normal normal-case text-muted-foreground">· tu punto de partida</span>
-          </Label>
-          <Input id={`${uid}-a`} inputMode="decimal" value={values.anchor} onChange={(e) => patch({ anchor: e.target.value })} className="h-11 w-24" />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-e`} className="text-xs font-semibold uppercase tracking-wider">
-            Evidencia <span className="font-normal normal-case text-muted-foreground">· enlace HTTPS, opcional</span>
-          </Label>
-          <Input
-            id={`${uid}-e`}
-            type="url"
-            inputMode="url"
-            value={values.evidence[0] ?? ""}
-            onChange={(e) => patch({ evidence: e.target.value === "" ? [] : [e.target.value] })}
-            placeholder="https://…"
-            className="h-11"
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-n`} className="text-xs font-semibold uppercase tracking-wider">
-            Nota <span className="font-normal normal-case text-muted-foreground">· opcional</span>
-          </Label>
-          <Textarea id={`${uid}-n`} maxLength={500} rows={2} value={values.note} onChange={(e) => patch({ note: e.target.value })} />
-        </div>
-
           </div>
-        </details>
+        ) : null}
 
-        <p className="text-xs leading-5 text-muted-foreground">
-          Se sella hasta el cierre ({new Date(closesAt * 1000).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "medium", timeStyle: "short" })} PET); luego es pública con tu dirección. No se mueve dinero.
-        </p>
+        {step === last ? (
+          <div className="flex flex-col gap-4">
+            <dl className="flex flex-col divide-y border">
+              <SummaryRow label="Probabilidad de SÍ" onEdit={() => goTo(0)}>
+                <span className="text-2xl font-bold">{values.probability.trim()} %</span>
+              </SummaryRow>
+              <SummaryRow label="Factores" onEdit={() => goTo(1)}>
+                <ul className="flex flex-col gap-0.5 text-sm">
+                  {values.factors
+                    .filter((f) => f.label.trim() !== "")
+                    .map((f, i) => (
+                      <li key={i}>
+                        <span aria-hidden="true" className="font-bold">
+                          {f.direction === "up" ? "↑" : "↓"}{" "}
+                        </span>
+                        <span className="sr-only">{f.direction === "up" ? "Sube: " : "Baja: "}</span>
+                        {f.label.trim()}
+                      </li>
+                    ))}
+                </ul>
+              </SummaryRow>
+              <SummaryRow label="Cambiaría de opinión si" onEdit={() => goTo(1)}>
+                <p className="text-sm">{values.changeMyMind.trim()}</p>
+              </SummaryRow>
+            </dl>
+
+            <details className="border">
+              <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Más detalles · opcional
+              </summary>
+              <div className="flex flex-col gap-5 border-t p-3">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={`${uid}-a`} className="text-xs font-semibold uppercase tracking-wider">
+                    Ancla (%) <span className="font-normal normal-case text-muted-foreground">· tu punto de partida</span>
+                  </Label>
+                  <Input id={`${uid}-a`} inputMode="decimal" value={values.anchor} onChange={(e) => patch({ anchor: e.target.value })} className="h-11 w-24" />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={`${uid}-e`} className="text-xs font-semibold uppercase tracking-wider">
+                    Evidencia <span className="font-normal normal-case text-muted-foreground">· enlace HTTPS, opcional</span>
+                  </Label>
+                  <Input
+                    id={`${uid}-e`}
+                    type="url"
+                    inputMode="url"
+                    value={values.evidence[0] ?? ""}
+                    onChange={(e) => patch({ evidence: e.target.value === "" ? [] : [e.target.value] })}
+                    placeholder="https://…"
+                    className="h-11"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={`${uid}-n`} className="text-xs font-semibold uppercase tracking-wider">
+                    Nota <span className="font-normal normal-case text-muted-foreground">· opcional</span>
+                  </Label>
+                  <Textarea id={`${uid}-n`} maxLength={500} rows={2} value={values.note} onChange={(e) => patch({ note: e.target.value })} />
+                </div>
+              </div>
+            </details>
+
+            {address && funding.state === "unfunded" ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-warning/50 bg-warning-soft p-3">
+                <p className="text-sm font-semibold text-warning">Tu cuenta no tiene XLM de prueba</p>
+                <Button type="button" size="sm" disabled={fundingBusy} onClick={() => void walletSession.requestFunds()}>
+                  <Coins aria-hidden="true" /> {fundingBusy ? "Pidiendo…" : "Pedir XLM"}
+                </Button>
+              </div>
+            ) : null}
+
+            <p className="text-xs leading-5 text-muted-foreground">
+              Se sella hasta el cierre ({new Date(closesAt * 1000).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "medium", timeStyle: "short" })} PET); luego es pública con tu dirección. No se mueve dinero.
+            </p>
+          </div>
+        ) : null}
 
         <div aria-live="polite" className="flex flex-col gap-2 text-sm">
           {busy ? <p className="border bg-muted p-3 text-xs">{PHASE_TEXT[phase]}</p> : null}
@@ -368,54 +443,87 @@ export function ThesisForm({
               ))}
             </ul>
           ) : null}
-          {roleBlocked ? <p className="border border-destructive/50 p-3 text-xs text-destructive">Esta cuenta es del curador o del resolvedor y no puede pronosticar.</p> : null}
+          {step === last && roleBlocked ? <p className="border border-destructive/50 p-3 text-xs text-destructive">Esta cuenta es del curador o del resolvedor y no puede pronosticar.</p> : null}
         </div>
 
-        {address ? (
-          <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
+          {step === last && address ? (
             <p className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
                 Wallet <span className="font-semibold text-foreground">{shortAddress(address)}</span> · Testnet
               </span>
-              <button
-                type="button"
-                onClick={() => void walletSession.disconnect()}
-                className="inline-flex items-center gap-1 underline underline-offset-4"
-              >
+              <button type="button" onClick={() => void walletSession.disconnect()} className="inline-flex items-center gap-1 underline underline-offset-4">
                 <LogOut aria-hidden="true" className="size-3" /> Desconectar
               </button>
             </p>
-            <Button type="submit" size="lg" disabled={busy || roleBlocked || progress.done < progress.total} className="font-bold uppercase tracking-wider">
-              Firmar y sellar tesis
-            </Button>
-            {progress.done < progress.total ? <p className="text-xs text-muted-foreground">Falta: {progress.missing.join(", ")}.</p> : null}
+          ) : null}
+          <div className="flex gap-2">
+            {step > 0 ? (
+              <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => goTo(step - 1)} className="font-bold uppercase tracking-wider">
+                <ArrowLeft aria-hidden="true" /> Atrás
+              </Button>
+            ) : null}
+            {step < last ? (
+              <Button type="submit" size="lg" disabled={missingHere.length > 0} className="flex-1 font-bold uppercase tracking-wider">
+                Siguiente <ArrowRight aria-hidden="true" />
+              </Button>
+            ) : address ? (
+              <Button type="submit" size="lg" disabled={busy || roleBlocked || progress.done < progress.total} className="flex-1 font-bold uppercase tracking-wider">
+                Firmar y sellar
+              </Button>
+            ) : (
+              <Button type="button" size="lg" disabled={connecting} onClick={() => void connect()} className="flex-1 font-bold uppercase tracking-wider">
+                <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar wallet"}
+              </Button>
+            )}
           </div>
-        ) : (
-          <Button type="button" size="lg" disabled={connecting} onClick={() => void connect()} className="font-bold uppercase tracking-wider">
-            <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar wallet para firmar"}
-          </Button>
-        )}
+          {step < last && missingHere.length > 0 ? <p className="text-xs text-muted-foreground">Falta: {missingHere.join(" y ")}.</p> : null}
+          {step === last && !address ? <p className="text-xs text-muted-foreground">Conecta tu wallet de Stellar Testnet para firmar. No se mueve dinero.</p> : null}
+        </div>
       </form>
     </section>
   );
 }
 
-const HOW_TO = ["Conecta", "Completa", "Firma"] as const;
-
-/** Los tres pasos de participar, con el actual resaltado: `state` es el índice del paso en curso. */
-function HowTo({ state }: { state: 0 | 1 | 2 }) {
+/** Las tres fases como pestañas de progreso: las anteriores se pueden revisitar, las siguientes esperan a que la actual esté completa. */
+function Stepper({ step, values, onGo }: { step: number; values: FormValues; onGo: (target: number) => void }) {
   return (
-    <ol aria-label="Cómo participar" className="grid grid-cols-3 gap-px border bg-border text-center text-[11px] font-semibold uppercase tracking-wider">
-      {HOW_TO.map((label, i) => (
-        <li
-          key={label}
-          aria-current={i === state ? "step" : undefined}
-          className={cn("bg-background px-1 py-2", i < state && "text-muted-foreground", i === state && "bg-primary text-primary-foreground")}
-        >
-          {i + 1}. {label}
-          {i < state ? <span className="sr-only"> (hecho)</span> : null}
-        </li>
-      ))}
+    <ol aria-label="Fases de la tesis" className="grid grid-cols-3 gap-px border bg-border text-center text-[11px] font-semibold uppercase tracking-wider">
+      {FORM_STEPS.map((item, i) => {
+        const done = i < step && stepMissing(i, values).length === 0;
+        const reachable = stepReachable(i, values);
+        return (
+          <li key={item.id} aria-current={i === step ? "step" : undefined} className="bg-background">
+            <button
+              type="button"
+              disabled={!reachable || i === step}
+              onClick={() => onGo(i)}
+              className={cn(
+                "flex min-h-11 w-full items-center justify-center gap-1 px-1 py-2 disabled:cursor-default",
+                i === step ? "bg-primary text-primary-foreground" : done ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {done ? <Check aria-hidden="true" className="size-3.5 text-link" /> : <span aria-hidden="true">{i + 1}.</span>}
+              {item.short}
+              {done ? <span className="sr-only"> (hecha)</span> : null}
+            </button>
+          </li>
+        );
+      })}
     </ol>
+  );
+}
+
+function SummaryRow({ label, onEdit, children }: { label: string; onEdit: () => void; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-3 p-3">
+      <div className="flex min-w-0 flex-col gap-1">
+        <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</dt>
+        <dd>{children}</dd>
+      </div>
+      <Button type="button" variant="ghost" size="sm" onClick={onEdit} className="shrink-0 text-muted-foreground">
+        <Pencil aria-hidden="true" /> Editar<span className="sr-only"> {label}</span>
+      </Button>
+    </div>
   );
 }

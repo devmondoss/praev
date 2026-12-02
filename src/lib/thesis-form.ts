@@ -38,6 +38,31 @@ export function completeness(values: FormValues): Completeness {
   return { done: checks.filter(([, ok]) => ok).length, total: checks.length, missing: checks.filter(([, ok]) => !ok).map(([n]) => n) };
 }
 
+/** Las tres fases del formulario: estimar, razonar, revisar y firmar. */
+export const FORM_STEPS = [
+  { id: "estimacion", short: "Estimación", title: "Tu estimación", hint: "¿Qué tan probable es que la respuesta sea SÍ?" },
+  { id: "razones", short: "Razones", title: "Tus razones", hint: "Qué empuja tu número y qué te haría cambiarlo." },
+  { id: "firma", short: "Firma", title: "Revisa y firma", hint: "Se sella en Stellar hasta el cierre." },
+] as const;
+
+/** Lo que falta para poder pasar de una fase a la siguiente (vacío = se puede avanzar). La última fase no pide nada propio. */
+export function stepMissing(step: number, values: FormValues): string[] {
+  if (step === 0) return percentToBps(values.probability) === null ? ["una probabilidad de 0 a 100"] : [];
+  if (step === 1) {
+    const missing: string[] = [];
+    if (!values.factors.some((f) => f.label.trim() !== "")) missing.push("un factor");
+    if (values.changeMyMind.trim() === "") missing.push("qué te haría cambiar de opinión");
+    return missing;
+  }
+  return [];
+}
+
+/** La fase `step` es accesible si todas las anteriores están completas. */
+export function stepReachable(step: number, values: FormValues): boolean {
+  for (let i = 0; i < step; i++) if (stepMissing(i, values).length > 0) return false;
+  return true;
+}
+
 export type BuildContext = {
   questionId: string;
   forecaster: string;
