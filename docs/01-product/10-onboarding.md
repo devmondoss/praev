@@ -1,6 +1,6 @@
 # Introducción de la primera visita
 
-**Estado:** P0; implementada (1 dic, ADR-036) · **Versión:** 1.1 · **Fecha:** 2026-12-01
+**Estado:** P0; implementada (1 dic, ADR-036) · **Versión:** 1.2 · **Fecha:** 2026-12-01
 
 Al abrir praev por primera vez aparece un diálogo con un carrusel de cuatro pasos. Reemplaza al párrafo de aviso que vivía en el pie de todas las páginas: el aviso legal ahora es el último paso y el pie solo conserva enlaces.
 
@@ -45,3 +45,15 @@ El carrusel explica *qué es* praev; la tarjeta **Primeros pasos** del Radar dic
 - **Textos:** no prometen dinero ni premios (un test lo comprueba).
 - **Código y pruebas:** `src/lib/guide.ts`, `src/components/guide/`, `tests/unit/guide.test.ts`, `tests/unit/wallet-session.test.ts`; la elección de preguntas en `guideTargets` (`src/lib/radar.ts`, `tests/unit/radar.test.ts`).
 - **Pendiente de verificar a mano:** el recorrido completo con una wallet real y lector de pantalla.
+
+## Recuperación de la sesión y fondos automáticos (2 dic, ADR-038)
+
+Sustituye las filas de wallet y fondos de la tabla anterior; los pasos 3 y 4 siguen.
+
+- **Sesión que vuelve sola:** el kit de wallets ya guarda en el `localStorage` de la persona la dirección y la wallet usada. Al abrir cualquier página, `WalletBoot` (en `layout.tsx`) lee esa dirección con `rememberedAddress()` (sin cargar el kit) y la deja como sesión. No hay selector ni servidor de por medio; **Desconectar** la borra. Si la persona cambió de cuenta en la extensión, la firma lo avisa y basta reconectar. En una wallet bloqueada, la extensión pide la clave al firmar.
+- **Fondos:** `src/lib/funding.ts` lee la cuenta en Horizon testnet desde el navegador (200 → saldo, 404 → sin fondos, cualquier otro fallo → «desconocido», nunca «sin fondos») y pide XLM a Friendbot. Se relee al conectar, al restaurar, al volver a la pestaña mientras no haya fondos y tras pedirlos. Así el paso «Pide XLM de prueba» se marca solo si la cuenta ya tiene saldo, y el botón lo pide dentro de la página (sin pestañas nuevas). «Ya tengo XLM» solo aparece si Horizon no respondió.
+- **Resultado:** quien ya usó praev abre la página y la guía le muestra directamente «3. Sella tu primera tesis».
+- **Pregunta recomendada:** la LIVE abierta que cierra antes; solo si no hay ninguna, una DEMO. Los textos de la guía ya no hablan de «practicar».
+- **Diálogo de la cabecera:** dirección, saldo, copiar y pedir XLM si hace falta, desconectar.
+- **Qué guarda praev:** nada. Lo único que persiste es lo del kit y las marcas de la guía, en el navegador de la persona.
+- Pruebas: `tests/unit/wallet-session.test.ts`, `funding.test.ts`, `guide.test.ts`. **Pendiente de verificar a mano:** con una wallet real, que la sesión recuperada firme y que Horizon/Friendbot respondan desde el móvil.

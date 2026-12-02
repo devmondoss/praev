@@ -3,6 +3,7 @@
  * praev por primera vez. Contenido y almacén puros; el componente solo los pinta.
  * Todo se guarda en el navegador de la persona: no hay cuentas ni seguimiento.
  */
+import type { Funding } from "./funding";
 import { RECEIPTS_KEY } from "./receipts";
 
 export const GUIDE_KEY = "praev.guide.v1";
@@ -13,21 +14,22 @@ export type GuideStepId = "wallet" | "fund" | "seal" | "verify";
 export type GuideStep = {
   id: GuideStepId;
   title: string;
-  /** Qué hacer y por qué, en una o dos frases. */
+  /** Qué hacer, en una frase corta. */
   hint: string;
   cta: string;
-  /** Enlace del botón; `null` cuando la acción es conectar la wallet. */
+  /** Enlace del botón; `null` cuando la acción se hace en el sitio (conectar, pedir XLM). */
   href: string | null;
-  external: boolean;
   done: boolean;
 };
 
 export type GuideInput = {
   address: string | null;
+  /** Estado de la cuenta en la red, leído por la sesión de wallet. */
+  funding: Funding;
   flags: GuideFlags;
   /** Direcciones con al menos un recibo de sellado guardado en este navegador. */
   sealedAddresses: readonly string[];
-  /** Pregunta abierta recomendada para practicar (la DEMO primero). */
+  /** Pregunta abierta recomendada para sellar la primera tesis (una LIVE si hay). */
   practice: { id: string } | null;
   /** Una pregunta ya resuelta para abrir el verificador. */
   verify: { id: string } | null;
@@ -35,35 +37,32 @@ export type GuideInput = {
 
 export const friendbotUrl = (address: string) => `https://friendbot.stellar.org/?addr=${encodeURIComponent(address)}`;
 
-export function guideSteps({ address, flags, sealedAddresses, practice, verify }: GuideInput): GuideStep[] {
+export function guideSteps({ address, funding, flags, sealedAddresses, practice, verify }: GuideInput): GuideStep[] {
   const sealed = sealedAddresses.length > 0;
   return [
     {
       id: "wallet",
       title: "Conecta tu wallet",
-      hint: "Usa una wallet de Stellar en modo Testnet. Conectar solo muestra tu dirección: no pedimos tu frase semilla ni se mueve dinero.",
+      hint: "Solo muestra tu dirección: no pedimos tu frase semilla ni se mueve dinero.",
       cta: "Conectar wallet",
       href: null,
-      external: false,
       done: address !== null,
     },
     {
       id: "fund",
-      title: "Consigue XLM de prueba",
-      hint: "Una cuenta nueva está vacía. Friendbot regala XLM de testnet, sin valor real, para pagar la comisión de red. Si ya tienes, sigue al paso siguiente.",
+      title: "Pide XLM de prueba",
+      hint: "Tu cuenta nueva está vacía. Un toque y recibes XLM de testnet, sin valor, para la comisión de red.",
       cta: "Pedir XLM de prueba",
-      href: address ? friendbotUrl(address) : null,
-      external: true,
-      // Quien ya selló una tesis demostró que su cuenta tiene fondos.
-      done: flags.funded || sealed,
+      href: null,
+      // Lo detecta la red; quien ya selló una tesis demostró que su cuenta tiene fondos.
+      done: funding.state === "funded" || flags.funded || sealed,
     },
     {
       id: "seal",
       title: "Sella tu primera tesis",
-      hint: "Abre una pregunta, pon tu probabilidad de SÍ y tus fundamentos, y firma en la wallet. Practica con la DEMO: no cuenta en rankings reales.",
+      hint: "Elige una pregunta abierta, pon tu probabilidad de SÍ y firma. Queda sellada en Stellar hasta el cierre.",
       cta: practice ? "Ir a la pregunta" : "Elegir una pregunta",
       href: practice ? `/q/${practice.id}#tu-tesis` : "/#preguntas",
-      external: false,
       done: sealed,
     },
     // Sin ninguna pregunta resuelta no hay nada que verificar: el paso no se muestra.
@@ -72,10 +71,9 @@ export function guideSteps({ address, flags, sealedAddresses, practice, verify }
           {
             id: "verify" as const,
             title: "Comprueba una prueba",
-            hint: "Abre una pregunta resuelta y verifica en tu navegador que lo publicado coincide con lo anclado en Stellar. No hace falta confiar en praev.",
+            hint: "Verifica en tu navegador que lo publicado coincide con lo anclado en Stellar. No hace falta confiar en praev.",
             cta: "Abrir el verificador",
             href: `/verify/${verify.id}`,
-            external: false,
             done: flags.verified,
           },
         ]

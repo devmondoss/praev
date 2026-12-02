@@ -1,6 +1,6 @@
 # Pantalla Decision Forecast
 
-**Estado:** P0 · **Versión:** 1.4 · **Fecha:** 2026-12-01
+**Estado:** P0 · **Versión:** 1.5 · **Fecha:** 2026-12-01
 
 Detalle de arriba a abajo: título, categoría, país y estado; antes del cierre "N tesis selladas de M makers" y cuenta regresiva al revelado, después consenso + mediana humana + n + hora de corte; ancla histórica; gráfico de la serie oficial hasta el último dato publicado; brief de evidencia; quién la propuso (`requester`) y umbral de referencia; por qué importa (humano/económico), decisión potencial, regla de resolución expandible, tesis con autor, tipo, versión, hora y estado (selladas sin contenido antes del cierre; reveladas con probabilidad, factores, evidencia y señal de cambio después), formulario de tesis, simulador de decisión, resultado y pruebas. Mostrar fuente de resolución exacta e independiente de fuentes predictivas.
 
@@ -23,3 +23,18 @@ Ruta `/q/[id]` (`src/app/q/[id]/page.tsx`), con los mismos datos que la API púb
 **Simulador de decisión (1 dic):** después de la lista de tesis, con coste de actuar y pérdida evitable ficticios, el umbral p*, la probabilidad usada y su fuente, y el guardado del snapshot con su revisión al resolverse. Ver [07-exposure](../04-domain/07-exposure.md) y [08-decision-register](../04-domain/08-decision-register.md).
 
 **Guía para participar (1 dic, ADR-037):** la cabecera lleva la etiqueta de tema con color (`CategoryTag`) y, con la pregunta abierta, el botón «Participar: sellar mi tesis», que baja a `#tu-tesis`. El formulario abre con «1 Conecta · 2 Completa · 3 Firma» y un aviso para conectar la wallet; los títulos de sección dejan margen bajo la cabecera fija al saltar a un ancla. En escritorio el detalle se limita a un ancho de lectura (`max-w-3xl`).
+
+## Pestañas y menos texto (2 dic, ADR-038)
+
+Sustituye el orden de una sola columna larga. Arriba, siempre: volver al Radar, etiquetas (tema con color, LIVE/DEMO, estado, país), título (sin los segundos «:00» de las fechas, solo al mostrar: `displayTitle` en `src/lib/radar.ts`; lo sellado no cambia), cierre y tres celdas con pistas de pocas palabras (Ancla «Punto de partida», Selladas «Se revela al cierre», Umbral con su unidad). El resultado (`ResolutionBlock`) queda sobre las pestañas cuando existe.
+
+| Pestaña | Contenido |
+|---|---|
+| **Tesis** (con el conteo) | formulario si está abierta, más la lista de tesis selladas o reveladas |
+| **Datos** | serie oficial con el umbral, brief de la IA, fuente, método del ancla y la regla completa plegada |
+| **Decisión** | por qué importa y el simulador |
+| **Prueba** | contrato, tx de creación, verificador y `specHash` |
+
+`PageTabs` (`src/components/ui/tabs.tsx`, Radix) mantiene todos los paneles montados y oculta los inactivos, así que lo escrito en el formulario se conserva al cambiar de pestaña; la lista de pestañas se pega bajo la cabecera. `#tu-tesis` sigue llevando al formulario porque Tesis es la pestaña inicial. El botón «Participar» ya no hace falta y se quitó.
+
+**Formulario:** visibles probabilidad (número y slider), factores y «qué te haría cambiar de opinión»; en «Más detalles · opcional» (plegado) van ancla, evidencia y nota. Sin wallet, una fila «Conecta tu wallet para firmar»; con wallet pero sin XLM, una fila «Pedir XLM» que lo hace sin salir de la página. Una sola línea legal («se sella hasta el cierre… no se mueve dinero»). En una DEMO, una línea «Pregunta DEMO · no cuenta en rankings reales».

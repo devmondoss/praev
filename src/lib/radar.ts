@@ -184,25 +184,35 @@ export function radarHref(filters: RadarFilters): string {
 }
 
 /**
- * Preguntas que la guía de «Primeros pasos» enseña: una abierta para practicar
- * (la DEMO primero; si no queda ninguna, la LIVE que cierra antes) y una ya
- * resuelta para abrir el verificador. `null` cuando no hay ninguna.
+ * Preguntas que la guía de «Primeros pasos» enseña: una abierta para sellar la primera tesis
+ * (una LIVE que cierre pronto; solo si no queda ninguna, una DEMO) y una ya resuelta para abrir
+ * el verificador. `null` cuando no hay ninguna.
  */
 export function guideTargets(
   questions: RadarQuestion[],
   now: number,
 ): { practice: { id: string } | null; verify: { id: string } | null } {
+  const byClosing = (a: RadarQuestion, b: RadarQuestion) => a.spec.closesAt - b.spec.closesAt || a.id.localeCompare(b.id);
   const open = questions.filter((q) => phaseOf(q, now) === "open");
-  const sorted = (list: RadarQuestion[]) => [...list].sort((a, b) => a.spec.closesAt - b.spec.closesAt || a.id.localeCompare(b.id));
-  const practice = sorted(open.filter((q) => q.spec.mode === "DEMO"))[0] ?? sorted(open)[0] ?? null;
-  const resolved = questions.filter((q) => q.status === "RESOLVED");
+  const practice =
+    [...open.filter((q) => q.spec.mode === "LIVE")].sort(byClosing)[0] ?? [...open].sort(byClosing)[0] ?? null;
   // Una resuelta real vale más que una de práctica, y la más reciente primero.
   const verify =
-    [...resolved].sort(
-      (a, b) =>
-        Number(a.spec.mode === "DEMO") - Number(b.spec.mode === "DEMO") ||
-        b.spec.closesAt - a.spec.closesAt ||
-        a.id.localeCompare(b.id),
-    )[0] ?? null;
+    questions
+      .filter((q) => q.status === "RESOLVED")
+      .sort(
+        (a, b) =>
+          Number(a.spec.mode === "DEMO") - Number(b.spec.mode === "DEMO") ||
+          b.spec.closesAt - a.spec.closesAt ||
+          a.id.localeCompare(b.id),
+      )[0] ?? null;
   return { practice: practice && { id: practice.id }, verify: verify && { id: verify.id } };
+}
+
+/**
+ * Título para mostrar: quita los segundos cuando son «:00» («2 dic, 00:00:00 PET» → «2 dic, 00:00 PET»).
+ * Solo es presentación: el texto sellado en la cadena y en la especificación no cambia.
+ */
+export function displayTitle(title: string): string {
+  return title.replace(/(\d{1,2}:\d{2}):00(?= PET)/g, "$1");
 }

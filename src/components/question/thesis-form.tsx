@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, LogOut, Plus, Wallet, X } from "lucide-react";
+import { Coins, Download, LogOut, Plus, Wallet, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -88,7 +88,7 @@ export function ThesisForm({
 }) {
   const router = useRouter();
   const uid = useId();
-  const { address, connecting } = useWallet();
+  const { address, connecting, funding, fundingBusy } = useWallet();
   const [phase, setPhase] = useState<Phase>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -216,18 +216,24 @@ export function ThesisForm({
   return (
     <section aria-labelledby="tu-tesis" className="flex flex-col gap-4">
       <SectionRule id="tu-tesis" title="Tu tesis" count={`${progress.done}/${progress.total}`} />
-      {demo ? <p className="border border-warning/50 bg-warning-soft p-3 text-xs text-warning">DEMO: pregunta de prueba, no cuenta en rankings reales.</p> : null}
+      {demo ? <p className="border border-warning/50 bg-warning-soft px-3 py-2 text-xs text-warning">Pregunta DEMO · no cuenta en rankings reales.</p> : null}
 
       <HowTo state={!address ? 0 : progress.done < progress.total ? 1 : 2} />
 
-      {address ? null : (
-        <div className="flex flex-col gap-3 border bg-muted p-4">
-          <p className="text-sm font-semibold">Primero, conecta tu wallet</p>
-          <p className="text-xs leading-5 text-muted-foreground">
-            Necesitas una wallet de Stellar en modo <strong>Testnet</strong> con XLM de prueba (se piden gratis a Friendbot). Puedes ir llenando el formulario y conectar al final.
-          </p>
-          <Button type="button" disabled={connecting} onClick={() => void connect()} className="w-fit font-bold uppercase tracking-wider">
-            <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar wallet"}
+      {address ? (
+        funding.state === "unfunded" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-warning/50 bg-warning-soft p-3">
+            <p className="text-sm font-semibold text-warning">Tu cuenta no tiene XLM de prueba</p>
+            <Button type="button" size="sm" disabled={fundingBusy} onClick={() => void walletSession.requestFunds()}>
+              <Coins aria-hidden="true" /> {fundingBusy ? "Pidiendo…" : "Pedir XLM"}
+            </Button>
+          </div>
+        ) : null
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 border bg-muted p-3">
+          <p className="text-sm font-semibold">Conecta tu wallet para firmar</p>
+          <Button type="button" size="sm" disabled={connecting} onClick={() => void connect()} className="font-bold uppercase tracking-wider">
+            <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar"}
           </Button>
         </div>
       )}
@@ -264,16 +270,9 @@ export function ThesisForm({
               className="flex-1"
             />
           </div>
-          <p id={`${uid}-p-hint`} className={cn("text-xs", probabilityBps === null ? "text-destructive" : "text-muted-foreground")}>
-            {probabilityBps === null ? "Escribe un porcentaje de 0 a 100 (un decimal como máximo)." : "Cuánta probabilidad le das a que la respuesta sea SÍ."}
+          <p id={`${uid}-p-hint`} className={cn("text-xs text-destructive", probabilityBps !== null && "sr-only")}>
+            {probabilityBps === null ? "Escribe un porcentaje de 0 a 100 (un decimal como máximo)." : "Probabilidad de que la respuesta sea SÍ."}
           </p>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-a`} className="text-xs font-semibold uppercase tracking-wider">
-            Ancla (%) <span className="font-normal normal-case text-muted-foreground">· tu punto de partida</span>
-          </Label>
-          <Input id={`${uid}-a`} inputMode="decimal" value={values.anchor} onChange={(e) => patch({ anchor: e.target.value })} className="h-11 w-24" />
         </div>
 
         <fieldset className="flex flex-col gap-2">
@@ -312,6 +311,25 @@ export function ThesisForm({
         </fieldset>
 
         <div className="flex flex-col gap-2">
+          <Label htmlFor={`${uid}-c`} className="text-xs font-semibold uppercase tracking-wider">
+            ¿Qué te haría cambiar de opinión?
+          </Label>
+          <Textarea id={`${uid}-c`} maxLength={240} rows={2} value={values.changeMyMind} onChange={(e) => patch({ changeMyMind: e.target.value })} />
+        </div>
+
+        <details className="border">
+          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Más detalles · opcional
+          </summary>
+          <div className="flex flex-col gap-5 border-t p-3">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${uid}-a`} className="text-xs font-semibold uppercase tracking-wider">
+            Ancla (%) <span className="font-normal normal-case text-muted-foreground">· tu punto de partida</span>
+          </Label>
+          <Input id={`${uid}-a`} inputMode="decimal" value={values.anchor} onChange={(e) => patch({ anchor: e.target.value })} className="h-11 w-24" />
+        </div>
+
+        <div className="flex flex-col gap-2">
           <Label htmlFor={`${uid}-e`} className="text-xs font-semibold uppercase tracking-wider">
             Evidencia <span className="font-normal normal-case text-muted-foreground">· enlace HTTPS, opcional</span>
           </Label>
@@ -327,21 +345,17 @@ export function ThesisForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-c`} className="text-xs font-semibold uppercase tracking-wider">
-            ¿Qué te haría cambiar de opinión?
-          </Label>
-          <Textarea id={`${uid}-c`} maxLength={240} rows={2} value={values.changeMyMind} onChange={(e) => patch({ changeMyMind: e.target.value })} />
-        </div>
-
-        <div className="flex flex-col gap-2">
           <Label htmlFor={`${uid}-n`} className="text-xs font-semibold uppercase tracking-wider">
             Nota <span className="font-normal normal-case text-muted-foreground">· opcional</span>
           </Label>
           <Textarea id={`${uid}-n`} maxLength={500} rows={2} value={values.note} onChange={(e) => patch({ note: e.target.value })} />
         </div>
 
+          </div>
+        </details>
+
         <p className="text-xs leading-5 text-muted-foreground">
-          Tu tesis quedará sellada hasta el cierre ({new Date(closesAt * 1000).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "medium", timeStyle: "short" })} PET); luego será pública junto a tu dirección en Stellar. Esto no es una apuesta: no se mueve dinero.
+          Se sella hasta el cierre ({new Date(closesAt * 1000).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "medium", timeStyle: "short" })} PET); luego es pública con tu dirección. No se mueve dinero.
         </p>
 
         <div aria-live="polite" className="flex flex-col gap-2 text-sm">

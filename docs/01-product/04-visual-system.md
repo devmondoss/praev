@@ -1,6 +1,6 @@
 # Sistema visual y responsive
 
-**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.3 · **Fecha:** 2026-12-01
+**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.4 · **Fecha:** 2026-12-01
 
 Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-034): JetBrains Mono para todo; números tabulares. Tokens con nombres shadcn en dos temas (ADR-033; valores en `src/app/globals.css`). Oscuro: background #0F100D, card #1A1B17, foreground #F2F4EA, primary #E4FB52 (lima) con texto #12130D. Claro: background #F3F4EE, card #FFFFFF, foreground #14150F, primary #171A10 (tinta) con texto lima #E4FB52. Extras: `link` (texto de acento: lima en oscuro, #455800 en claro), warning y warning-soft. Verificar contraste WCAG AA; no depender solo de color.
 
@@ -71,3 +71,10 @@ Ajusta el ancho de ADR-034; lo demás (pestañas inferiores, JetBrains Mono, cua
 - **Radar:** se quitaron la cifra gigante, los mosaicos de estado/modo y los de categoría. Ahora: título + una línea («8 preguntas abiertas · la próxima cierra en 4 h»), tarjeta «Primeros pasos», control segmentado de estado, una fila de etiquetas (temas con su conteo, separador, LIVE y DEMO; tocar la activa la quita) y las tarjetas. Desde 768 px las tarjetas van en dos columnas.
 - **Tarjeta:** etiqueta de tema con color, LIVE/DEMO, fase si no está abierta y país; título; cierre relativo y señal breve. Toda la tarjeta es el enlace (el título lo estira con `after:absolute after:inset-0`); el icono de la prueba on-chain salió de la tarjeta y vive en el detalle. El foco se ve como contorno de la tarjeta entera.
 - **Pendiente de verificar a mano:** foco con teclado y lector de pantalla sobre la tarjeta-enlace y la lista de pasos, y el conteo de etiquetas con zoom 200 %.
+
+## Pestañas de página y filtros mínimos (2 dic, ADR-038)
+
+- **Pestañas** (`PageTabs`): cuadrícula de bordes compartidos, 44 px de alto, la activa invertida (`primary`), pegadas bajo la cabecera (`top: 3.5rem + área segura`); los paneles inactivos se ocultan con `hidden` sin desmontarse.
+- **Radar:** el estado como control segmentado y una sola fila de etiquetas de tema; sin fila de modo. Cuatro tarjetas por sección y «Ver N más».
+- **Guía:** tarjeta compacta (título de una línea, frase corta, botón y «Ver los N pasos»), con barra de progreso de cuatro tramos.
+- **Objetivo táctil:** botones y filas de 44 px; los enlaces secundarios de la pestaña Prueba, 36 px.

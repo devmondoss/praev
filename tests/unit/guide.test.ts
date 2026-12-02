@@ -18,6 +18,7 @@ const ADDRESS = "GBYUBGTESTADDRESSXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXFH4Y";
 
 const base = (over: Partial<GuideInput> = {}): GuideInput => ({
   address: null,
+  funding: { state: "unknown" },
   flags: EMPTY_FLAGS,
   sealedAddresses: [],
   practice: { id: "b19250ae-4ef0-462a-8f1f-80df85b31156" },
@@ -41,22 +42,27 @@ describe("pasos", () => {
     expect(steps[0].href).toBeNull();
   });
 
-  it("con la wallet conectada, lo siguiente es fondear y el enlace lleva a Friendbot con su dirección", () => {
-    const steps = guideSteps(base({ address: ADDRESS }));
+  it("con la wallet conectada y sin fondos, lo siguiente es pedir XLM (se hace en el sitio, sin enlace)", () => {
+    const steps = guideSteps(base({ address: ADDRESS, funding: { state: "unfunded" } }));
     expect(nextStep(steps)?.id).toBe("fund");
-    expect(steps[1].href).toBe(friendbotUrl(ADDRESS));
-    expect(steps[1].external).toBe(true);
+    expect(steps[1].href).toBeNull();
     expect(friendbotUrl(ADDRESS)).toBe(`https://friendbot.stellar.org/?addr=${ADDRESS}`);
   });
 
-  it("tras fondear, el paso de sellar enlaza al formulario de la pregunta de práctica", () => {
+  it("si la red dice que la cuenta tiene fondos, el paso de fondear se salta solo", () => {
+    const steps = guideSteps(base({ address: ADDRESS, funding: { state: "funded", xlm: "9999.9999" } }));
+    expect(steps.find((s) => s.id === "fund")?.done).toBe(true);
+    expect(nextStep(steps)?.id).toBe("seal");
+  });
+
+  it("tras fondear, el paso de sellar enlaza al formulario de la pregunta recomendada", () => {
     const steps = guideSteps(base({ address: ADDRESS, flags: { ...EMPTY_FLAGS, funded: true } }));
     const next = nextStep(steps);
     expect(next?.id).toBe("seal");
     expect(next?.href).toBe("/q/b19250ae-4ef0-462a-8f1f-80df85b31156#tu-tesis");
   });
 
-  it("sin pregunta de práctica, sellar envía de vuelta a la lista del Radar", () => {
+  it("sin pregunta recomendada, sellar envía de vuelta a la lista del Radar", () => {
     const seal = guideSteps(base({ practice: null })).find((s) => s.id === "seal")!;
     expect(seal.href).toBe("/#preguntas");
   });

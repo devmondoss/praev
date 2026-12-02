@@ -5,6 +5,7 @@
  * La red se verifica siempre: mainnet se rechaza.
  */
 import { TESTNET_PASSPHRASE } from "./env";
+import { isStellarAccountId } from "./schemas/stellar";
 
 type Kit = (typeof import("@creit.tech/stellar-wallets-kit/sdk"))["StellarWalletsKit"];
 
@@ -106,5 +107,19 @@ export async function signText(message: string, address: string): Promise<string
     return signedMessage;
   } catch (error) {
     throw classify(error);
+  }
+}
+
+/**
+ * Dirección con la que esta persona ya conectó en este navegador. El kit la guarda por su cuenta en
+ * `localStorage` y la restaura al cargarse; leerla aquí es gratis (no carga el kit) y permite volver
+ * a mostrar la sesión al abrir la página sin abrir ningún selector. Nada de esto llega a praev.
+ */
+export function rememberedAddress(): string | null {
+  try {
+    const address = localStorage.getItem("@StellarWalletsKit/activeAddress");
+    return address && isStellarAccountId(address) ? address : null;
+  } catch {
+    return null;
   }
 }

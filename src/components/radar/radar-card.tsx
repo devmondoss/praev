@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { CategoryTag } from "@/components/ui/category-tag";
 import {
   countryName,
+  displayTitle,
   distanceLabel,
   formatPetShort,
   PHASE_LABEL,
@@ -50,7 +51,7 @@ export function RadarCard({ question, phase, now }: { question: RadarQuestion; p
 
       <h3 className="text-base font-bold leading-snug">
         <Link href={`/q/${question.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
-          {spec.title}
+          {displayTitle(spec.title)}
           <span className="sr-only">. Abrir la pregunta</span>
         </Link>
       </h3>

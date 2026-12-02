@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { CATEGORIES, type CategoryId, isCategoryEnabled } from "@/domain/questions/categories";
 import { categoryStyle, TONE_CLASS } from "@/lib/category-style";
-import { radarHref, type RadarFilters as Filters, type RadarMode, type RadarState } from "@/lib/radar";
+import { radarHref, type RadarFilters as Filters, type RadarState } from "@/lib/radar";
 import { cn } from "@/lib/utils";
 
 const STATES: readonly { value: RadarState; label: string }[] = [
@@ -11,18 +11,15 @@ const STATES: readonly { value: RadarState; label: string }[] = [
   { value: "resolved", label: "Resueltas" },
 ];
 
-const MODES: readonly { value: Exclude<RadarMode, "all">; label: string; hint: string }[] = [
-  { value: "LIVE", label: "LIVE", hint: "Datos oficiales reales" },
-  { value: "DEMO", label: "DEMO", hint: "De práctica, sin valor en rankings" },
-];
 
 const CHIP =
   "inline-flex h-9 items-center gap-1.5 whitespace-nowrap border px-2.5 text-xs font-semibold transition-colors sm:px-3";
 
 /**
  * Filtros en dos filas livianas: el estado como control segmentado y, debajo,
- * etiquetas de tema y modo. Todo son enlaces: funcionan sin JavaScript y se
- * pueden compartir. Tocar una etiqueta activa la quita.
+ * una etiqueta por tema. Todo son enlaces: funcionan sin JavaScript y se pueden
+ * compartir. Tocar una etiqueta activa la quita. El modo LIVE/DEMO sigue válido por
+ * URL (`?modo=`) pero ya no ocupa una fila: las DEMO van recogidas al final.
  */
 export function RadarFilters({ filters, counts }: { filters: Filters; counts: Map<string, number> }) {
   const categories = (Object.keys(CATEGORIES) as CategoryId[]).filter(isCategoryEnabled);
@@ -50,7 +47,7 @@ export function RadarFilters({ filters, counts }: { filters: Filters; counts: Ma
         </ul>
       </nav>
 
-      <nav aria-label="Filtrar por tema y modo">
+      <nav aria-label="Filtrar por tema">
         <ul className="flex flex-wrap items-center gap-2">
           {categories.map((id) => {
             const current = filters.category === id;
@@ -65,26 +62,6 @@ export function RadarFilters({ filters, counts }: { filters: Filters; counts: Ma
                   <Icon aria-hidden="true" className="size-3.5" />
                   {short}
                   <span className="font-normal opacity-80">{counts.get(id) ?? 0}</span>
-                </Link>
-              </li>
-            );
-          })}
-          <li aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
-          {MODES.map(({ value, label, hint }) => {
-            const current = filters.mode === value;
-            return (
-              <li key={value}>
-                <Link
-                  href={radarHref({ ...filters, mode: current ? "all" : value })}
-                  aria-current={current ? "true" : undefined}
-                  title={hint}
-                  className={cn(
-                    CHIP,
-                    current ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {label}
-                  <span className="sr-only"> · {hint}</span>
                 </Link>
               </li>
             );

@@ -1,6 +1,6 @@
 # Pantalla Radar
 
-**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.6 · **Fecha:** 2026-12-01
+**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.7 · **Fecha:** 2026-12-01
 
 Objetivo: entender en menos de 20 segundos qué futuro merece atención. Encabezado: “Anticipa lo que importa” + subtítulo sobre consecuencias y pruebas; banner testnet. Filtros `LIVE / DEMO / todos`, estado (abierta/resuelta), dominio clima/abastecimiento. 1–3 tarjetas reales si están validadas, más fixture identificado; no rellenar catálogo con falsos datos.
 
@@ -38,3 +38,7 @@ La tarjeta ya lleva «Explorar» hacia `/q/[id]`; la prueba on-chain queda como 
 ## Radar simple y guía (1 dic, ADR-037)
 
 Reglas de orden, filtros por URL y señal sin números inventados: sin cambios. Cambia la presentación: encabezado «Radar» con una línea de contexto real (`RadarSummary`), la tarjeta **Primeros pasos** ([10-onboarding](10-onboarding.md)), estado como control segmentado y una fila de etiquetas con color por tema y el modo LIVE/DEMO (se retiraron la cifra gigante, la hoja de Modo y los mosaicos de categoría). La sección DEMO explica que son preguntas de práctica. La tarjeta es un único enlace al detalle. El anclaje `#preguntas` lleva a los filtros desde la guía. Detalle visual en [04-visual-system](04-visual-system.md).
+
+## Menos scroll y DEMO discreta (2 dic, ADR-038)
+
+Cada sección muestra las cuatro primeras tarjetas y un «Ver N más» (un `<details>`, sin JavaScript). Se quitó la fila de modo: LIVE y DEMO se separan solas, y `?modo=` sigue siendo válido por URL. Con preguntas LIVE a la vista, las DEMO quedan en un bloque plegado «Ejemplos DEMO · N» al final; si no hay LIVE en ese estado (p. ej. «Resueltas» antes de que resuelva la primera real) o se pide `?modo=DEMO`, se muestran abiertas. La etiqueta DEMO de cada tarjeta no cambia. Los títulos se muestran sin los segundos «:00».

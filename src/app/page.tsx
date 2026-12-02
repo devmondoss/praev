@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { SearchX } from "lucide-react";
+import { ChevronDown, SearchX } from "lucide-react";
 
 import { GettingStarted } from "@/components/guide/getting-started";
 import { RadarCard } from "@/components/radar/radar-card";
@@ -85,15 +85,42 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
       </div>
       {live.length > 0 ? <Section id="radar-live" title="LIVE" questions={live} now={now} /> : null}
       {demo.length > 0 ? (
-        <Section
-          id="radar-demo"
-          title="DEMO"
-          note="Preguntas de práctica con datos de prueba: sirven para ensayar el flujo y no cuentan en rankings reales."
-          questions={demo}
-          now={now}
-        />
+        live.length === 0 || filters.mode === "DEMO" ? (
+          <Section id="radar-demo" title="DEMO" note={DEMO_NOTE} questions={demo} now={now} />
+        ) : (
+          // Con preguntas LIVE a la vista, los ejemplos DEMO quedan recogidos: siguen a un toque y con su etiqueta.
+          <details className="group border bg-background">
+            <summary className="flex min-h-11 cursor-pointer items-center justify-between px-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground">
+              <span>
+                <span aria-hidden="true" className="text-link">
+                  {"// "}
+                </span>
+                Ejemplos DEMO · {demo.length}
+              </span>
+              <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="flex flex-col gap-3 border-t p-3">
+              <p className="text-xs text-muted-foreground">{DEMO_NOTE}</p>
+              <CardGrid questions={demo} now={now} />
+            </div>
+          </details>
+        )
       ) : null}
     </>
+  );
+}
+
+const DEMO_NOTE = "Datos de prueba: sirven para ver el ciclo completo y no cuentan en rankings reales.";
+/** Tarjetas a la vista antes de «Ver N más»: la lista corta evita el scroll largo. */
+const VISIBLE = 4;
+
+function CardGrid({ questions, now }: { questions: RadarQuestion[]; now: number }) {
+  return (
+    <div className="grid gap-3 md:grid-cols-2">
+      {questions.map((q) => (
+        <RadarCard key={q.id} question={q} phase={phaseOf(q, now)} now={now} />
+      ))}
+    </div>
   );
 }
 
@@ -110,6 +137,8 @@ function Section({
   questions: RadarQuestion[];
   now: number;
 }) {
+  const shown = questions.slice(0, VISIBLE);
+  const rest = questions.slice(VISIBLE);
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div>
@@ -123,11 +152,16 @@ function Section({
         </h2>
         {note ? <p className="mt-1 text-xs text-muted-foreground">{note}</p> : null}
       </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        {questions.map((q) => (
-          <RadarCard key={q.id} question={q} phase={phaseOf(q, now)} now={now} />
-        ))}
-      </div>
+      <CardGrid questions={shown} now={now} />
+      {rest.length > 0 ? (
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 border text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:bg-muted hover:text-foreground group-open:hidden">
+            Ver {rest.length} más
+            <ChevronDown aria-hidden="true" className="size-4" />
+          </summary>
+          <CardGrid questions={rest} now={now} />
+        </details>
+      ) : null}
     </section>
   );
 }

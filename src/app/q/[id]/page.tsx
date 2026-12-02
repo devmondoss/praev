@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDown, ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
 import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { CategoryTag } from "@/components/ui/category-tag";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageTabs } from "@/components/ui/tabs";
 import { BriefBlock } from "@/components/question/brief-block";
 import { DecisionSimulator } from "@/components/question/decision-simulator";
 import { SeriesChart } from "@/components/question/series-chart";
@@ -14,7 +15,7 @@ import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
 import { SectionRule, StatGrid } from "@/components/question/stat-grid";
 import { ThesisForm } from "@/components/question/thesis-form";
-import { countryName, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
+import { countryName, displayTitle, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
 import { ANCHOR_METHOD_LABEL, describeRule, formatBpsPercent, formatScaled, shortAddress } from "@/lib/question-view";
 import { ApiError } from "@/server/api/http";
 import { requestNow } from "@/server/clock";
@@ -61,15 +62,18 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
   const open = detail.status === "OPEN" && now < spec.closesAt;
   const demo = spec.mode === "DEMO";
 
+  const sealedBadge = String(detail.sealedCount ?? forecasts.items.length);
+
   return (
-    <article aria-labelledby="titulo" className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <Link href="/" className="inline-flex w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
+    <article aria-labelledby="titulo" className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+      <Link href="/" className="inline-flex min-h-9 w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="size-3.5" />
         Radar
       </Link>
 
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <CategoryTag category={spec.category} subcategory={spec.subcategory} />
           {demo ? (
             <Badge variant="outline" className="border-warning/40 bg-warning-soft font-semibold text-warning">
               DEMO
@@ -80,25 +84,16 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
             </Badge>
           )}
           <Badge variant="outline">{statusLabel(detail.status, open)}</Badge>
-          <CategoryTag category={spec.category} subcategory={spec.subcategory} />
           <span className="text-xs text-muted-foreground">{countryName(spec.country)}</span>
         </div>
-        <h1 id="titulo" className="text-xl font-bold leading-snug">
-          {spec.title}
+        <h1 id="titulo" className="text-lg font-bold leading-snug">
+          {displayTitle(spec.title)}
         </h1>
         <p className="text-xs text-muted-foreground">
-          {now < spec.closesAt ? `Cierra en ${distanceLabel(now, spec.closesAt)} · ` : "Cerró · "}
+          <span className="font-semibold text-foreground">{now < spec.closesAt ? `Cierra en ${distanceLabel(now, spec.closesAt)}` : "Cerró"}</span>
+          {" · "}
           <time dateTime={new Date(spec.closesAt * 1000).toISOString()}>{formatPet(spec.closesAt)}</time>
         </p>
-        {open ? (
-          <a
-            href="#tu-tesis"
-            className="inline-flex h-11 w-fit items-center gap-2 border bg-primary px-4 text-xs font-bold uppercase tracking-wider text-primary-foreground"
-          >
-            Participar: sellar mi tesis
-            <ArrowDown aria-hidden="true" className="size-4" />
-          </a>
-        ) : null}
       </header>
 
       <StatGrid
@@ -106,9 +101,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
           {
             label: "Ancla",
             value: detail.anchor ? formatBpsPercent(detail.anchor.probabilityBps) : "—",
-            hint: detail.anchor
-              ? `${ANCHOR_METHOD_LABEL[detail.anchor.method] ?? detail.anchor.method}${detail.anchor.sampleSize > 0 ? `, ${detail.anchor.sampleSize} casos` : ""}. No es un pronóstico.`
-              : "Sin ancla fijada",
+            hint: detail.anchor ? "Punto de partida" : "Sin ancla",
           },
           {
             label: detail.revealed ? "Consenso" : "Selladas",
@@ -121,9 +114,9 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
                 : String(detail.sealedCount),
             hint: detail.revealed
               ? detail.consensus
-                ? `Mediana de ${detail.consensus.n} tesis${detail.humanConsensus ? ` · humanos ${formatBpsPercent(detail.humanConsensus.medianBps)}` : ""}`
+                ? `Mediana de ${detail.consensus.n}${detail.humanConsensus ? ` · humanos ${formatBpsPercent(detail.humanConsensus.medianBps)}` : ""}`
                 : "Sin tesis reveladas"
-              : "El consenso se revela al cierre",
+              : "Se revela al cierre",
             strong: true,
           },
           { label: "Umbral", value: `${formatScaled(spec.thresholdScaled, spec.scale)}`, hint: spec.unit },
@@ -132,89 +125,124 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
 
       {detail.resolution ? <ResolutionBlock resolution={detail.resolution} proofHref={`/api/v1/proof/${spec.id}`} /> : null}
 
-      <section aria-labelledby="importa" className="flex flex-col gap-3">
-        <SectionRule id="importa" title="Por qué importa" />
-        <div className="flex flex-col gap-2 text-sm leading-6">
-          {spec.economicImpact ? <p>{spec.economicImpact}</p> : null}
-          {spec.humanImpact ? <p>{spec.humanImpact}</p> : null}
-          <p className="text-muted-foreground">
-            <span className="font-semibold text-foreground">Decisión:</span> {spec.decisionContext}
-          </p>
-          {spec.requester ? <p className="text-xs text-muted-foreground">Propuesta por {shortAddress(spec.requester)}</p> : null}
-        </div>
-      </section>
-
-      {series ? <SeriesChart series={series} /> : null}
-
-      {detail.brief ? <BriefBlock brief={detail.brief} /> : null}
-
-      <section aria-labelledby="regla" className="flex flex-col gap-3">
-        <SectionRule id="regla" title="Cómo se resuelve" />
-        <p className="text-sm leading-6">
-          Fuente: <span className="font-semibold">{spec.source.name}</span> · {spec.source.stationOrSeries}
-          {spec.mode === "LIVE" ? (
-            <a href={spec.source.url} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-1 text-link underline underline-offset-4">
-              ver fuente <ExternalLink aria-hidden="true" className="size-3" />
-            </a>
-          ) : null}
-        </p>
-        <details className="border bg-background p-3 text-sm">
-          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider">Regla completa</summary>
-          <ul className="mt-3 flex flex-col gap-2 leading-6 text-muted-foreground">
-            {describeRule(spec).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-            <li>
-              Observación: {formatPetShort(spec.observationStart)} → {formatPetShort(spec.observationEnd)} · se resuelve desde {formatPetShort(spec.resolveAfter)}.
-            </li>
-          </ul>
-        </details>
-      </section>
-
-      <SealedList forecasts={forecasts} />
-
-      <DecisionSimulator
-        questionId={spec.id}
-        closesAt={spec.closesAt}
-        probabilityBps={detail.consensus?.medianBps ?? detail.anchor?.probabilityBps ?? null}
-        probabilitySource={detail.consensus ? "consensus" : detail.anchor ? "anchor" : null}
-        outcome={detail.resolution?.outcome ?? null}
+      <PageTabs
+        label="Secciones de la pregunta"
+        tabs={[
+          {
+            id: "tesis",
+            label: "Tesis",
+            badge: sealedBadge,
+            content: (
+              <>
+                {open ? (
+                  <ThesisForm
+                    questionId={spec.id}
+                    closesAt={spec.closesAt}
+                    anchorBps={detail.anchor?.probabilityBps ?? null}
+                    curator={spec.curator}
+                    resolver={spec.resolver}
+                    demo={demo}
+                  />
+                ) : null}
+                <SealedList forecasts={forecasts} />
+              </>
+            ),
+          },
+          {
+            id: "datos",
+            label: "Datos",
+            content: (
+              <>
+                {series ? <SeriesChart series={series} /> : null}
+                {detail.brief ? <BriefBlock brief={detail.brief} /> : null}
+                <section aria-labelledby="regla" className="flex flex-col gap-3">
+                  <SectionRule id="regla" title="Cómo se resuelve" />
+                  <p className="text-sm leading-6">
+                    Fuente: <span className="font-semibold">{spec.source.name}</span> · {spec.source.stationOrSeries}
+                    {spec.mode === "LIVE" ? (
+                      <a href={spec.source.url} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-1 text-link underline underline-offset-4">
+                        ver fuente <ExternalLink aria-hidden="true" className="size-3" />
+                      </a>
+                    ) : null}
+                  </p>
+                  {detail.anchor ? (
+                    <p className="text-xs leading-5 text-muted-foreground">
+                      Ancla: {ANCHOR_METHOD_LABEL[detail.anchor.method] ?? detail.anchor.method}
+                      {detail.anchor.sampleSize > 0 ? `, ${detail.anchor.sampleSize} casos` : ""}. No es un pronóstico.
+                    </p>
+                  ) : null}
+                  <details className="border bg-background">
+                    <summary className="flex min-h-11 cursor-pointer items-center px-3 text-xs font-semibold uppercase tracking-wider">Regla completa</summary>
+                    <ul className="flex flex-col gap-2 border-t p-3 text-sm leading-6 text-muted-foreground">
+                      {describeRule(spec).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                      <li>
+                        Observación: {formatPetShort(spec.observationStart)} → {formatPetShort(spec.observationEnd)} · se resuelve desde {formatPetShort(spec.resolveAfter)}.
+                      </li>
+                    </ul>
+                  </details>
+                </section>
+              </>
+            ),
+          },
+          {
+            id: "decision",
+            label: "Decisión",
+            content: (
+              <>
+                <section aria-labelledby="importa" className="flex flex-col gap-3">
+                  <SectionRule id="importa" title="Por qué importa" />
+                  <div className="flex flex-col gap-2 text-sm leading-6">
+                    {spec.economicImpact ? <p>{spec.economicImpact}</p> : null}
+                    {spec.humanImpact ? <p>{spec.humanImpact}</p> : null}
+                    <p className="text-muted-foreground">
+                      <span className="font-semibold text-foreground">Decisión:</span> {spec.decisionContext}
+                    </p>
+                    {spec.requester ? <p className="text-xs text-muted-foreground">Propuesta por {shortAddress(spec.requester)}</p> : null}
+                  </div>
+                </section>
+                <DecisionSimulator
+                  questionId={spec.id}
+                  closesAt={spec.closesAt}
+                  probabilityBps={detail.consensus?.medianBps ?? detail.anchor?.probabilityBps ?? null}
+                  probabilitySource={detail.consensus ? "consensus" : detail.anchor ? "anchor" : null}
+                  outcome={detail.resolution?.outcome ?? null}
+                />
+              </>
+            ),
+          },
+          {
+            id: "prueba",
+            label: "Prueba",
+            content: (
+              <section aria-labelledby="prueba" className="flex flex-col gap-3">
+                <SectionRule id="prueba" title="Prueba" />
+                <ul className="flex flex-col gap-3 text-sm">
+                  <li>
+                    <a href={detail.proof.explorer.contract} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link underline underline-offset-4">
+                      Contrato en Stellar testnet <ExternalLink aria-hidden="true" className="size-3" />
+                    </a>
+                  </li>
+                  {detail.proof.explorer.createdTx ? (
+                    <li>
+                      <a href={detail.proof.explorer.createdTx} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link underline underline-offset-4">
+                        Transacción de creación <ExternalLink aria-hidden="true" className="size-3" />
+                      </a>
+                    </li>
+                  ) : null}
+                  <li>
+                    <Link href={`/verify/${spec.id}`} className="inline-flex min-h-9 items-center gap-1 text-link underline underline-offset-4">
+                      <ShieldCheck aria-hidden="true" className="size-3.5" /> Verificar en tu navegador
+                    </Link>
+                  </li>
+                  <li className="break-all font-mono text-[11px] text-muted-foreground">specHash {detail.proof.specHash}</li>
+                </ul>
+              </section>
+            ),
+          },
+        ]}
       />
-
-      {open ? (
-        <ThesisForm
-          questionId={spec.id}
-          closesAt={spec.closesAt}
-          anchorBps={detail.anchor?.probabilityBps ?? null}
-          curator={spec.curator}
-          resolver={spec.resolver}
-          demo={demo}
-        />
-      ) : null}
-
-      <section aria-labelledby="prueba" className="flex flex-col gap-3">
-        <SectionRule id="prueba" title="Prueba" />
-        <ul className="flex flex-col gap-2 text-sm">
-          <li>
-            <a href={detail.proof.explorer.contract} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-4">
-              Contrato en Stellar testnet <ExternalLink aria-hidden="true" className="size-3" />
-            </a>
-          </li>
-          {detail.proof.explorer.createdTx ? (
-            <li>
-              <a href={detail.proof.explorer.createdTx} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-4">
-                Transacción de creación <ExternalLink aria-hidden="true" className="size-3" />
-              </a>
-            </li>
-          ) : null}
-          <li>
-            <Link href={`/verify/${spec.id}`} className="inline-flex items-center gap-1 text-link underline underline-offset-4">
-              <ShieldCheck aria-hidden="true" className="size-3.5" /> Verificar en tu navegador
-            </Link>
-          </li>
-          <li className="break-all font-mono text-[11px] text-muted-foreground">specHash {detail.proof.specHash}</li>
-        </ul>
-      </section>
     </article>
   );
 }

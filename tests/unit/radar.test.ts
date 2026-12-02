@@ -10,6 +10,7 @@ import {
   parseRadarFilters,
   phaseOf,
   countByCategory,
+  displayTitle,
   guideTargets,
   radarHref,
   radarSummary,
@@ -215,15 +216,15 @@ describe("preguntas que enseña la guía", () => {
   const live = (id: string, closesAt: number) => item({ spec: { ...fx(), id, mode: "LIVE", closesAt } });
   const now = fx().closesAt - 1000;
 
-  it("practica con la DEMO abierta que cierra antes, aunque haya LIVE", () => {
+  it("recomienda la LIVE abierta que cierra antes, aunque haya DEMO que cierre antes", () => {
     const targets = guideTargets(
-      [live("00000000-0000-4000-8000-000000000001", now + 10), demo("00000000-0000-4000-8000-000000000003", now + 900), demo("00000000-0000-4000-8000-000000000002", now + 500)],
+      [live("00000000-0000-4000-8000-000000000001", now + 900), demo("00000000-0000-4000-8000-000000000003", now + 10), live("00000000-0000-4000-8000-000000000002", now + 500)],
       now,
     );
     expect(targets.practice).toEqual({ id: "00000000-0000-4000-8000-000000000002" });
   });
 
-  it("sin DEMO abierta usa la LIVE que cierra antes", () => {
+  it("con solo LIVE abiertas elige la que cierra antes", () => {
     const targets = guideTargets(
       [live("00000000-0000-4000-8000-000000000001", now + 900), live("00000000-0000-4000-8000-000000000002", now + 100)],
       now,
@@ -231,7 +232,15 @@ describe("preguntas que enseña la guía", () => {
     expect(targets.practice).toEqual({ id: "00000000-0000-4000-8000-000000000002" });
   });
 
-  it("no recomienda practicar en una pregunta ya cerrada", () => {
+  it("sin ninguna LIVE abierta cae a la DEMO que cierra antes", () => {
+    const targets = guideTargets(
+      [demo("00000000-0000-4000-8000-000000000003", now + 900), demo("00000000-0000-4000-8000-000000000002", now + 500)],
+      now,
+    );
+    expect(targets.practice).toEqual({ id: "00000000-0000-4000-8000-000000000002" });
+  });
+
+  it("no recomienda sellar en una pregunta ya cerrada", () => {
     expect(guideTargets([demo("00000000-0000-4000-8000-000000000001", now - 5)], now).practice).toBeNull();
   });
 
@@ -252,5 +261,15 @@ describe("preguntas que enseña la guía", () => {
 
   it("sin datos devuelve null en ambas", () => {
     expect(guideTargets([], now)).toEqual({ practice: null, verify: null });
+  });
+});
+
+describe("título para mostrar", () => {
+  it("quita los segundos solo cuando son :00 y deja el resto intacto", () => {
+    expect(displayTitle("¿Superará 1 mm entre 2 dic, 00:00:00 PET y 3 dic, 00:00:00 PET?")).toBe(
+      "¿Superará 1 mm entre 2 dic, 00:00 PET y 3 dic, 00:00 PET?",
+    );
+    expect(displayTitle("entre 2 dic, 16:31:48 PET y 2 dic, 16:33:48 PET")).toBe("entre 2 dic, 16:31:48 PET y 2 dic, 16:33:48 PET");
+    expect(displayTitle("¿El tipo de cambio será mayor que 3,470?")).toBe("¿El tipo de cambio será mayor que 3,470?");
   });
 });
