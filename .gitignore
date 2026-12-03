@@ -39,3 +39,5 @@ npm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+/.praev-local

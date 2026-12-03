@@ -28,10 +28,15 @@ No confundir un documento completo con software funcional. Completar `release-ev
 
 **Decidido dejar fuera del MVP:** CSP completa y límite por IP ([01-security](../08-quality/01-security.md)); adaptadores de Brasil y Argentina (sin fuente validada, no se inventa un endpoint); filtro por horizonte y P&L de decisión en el perfil del servidor.
 
-## Operación diaria sin supervisión (3 dic)
+## Operación diaria desde la app local (3 dic)
 
-`npm run ops:schedule -- on [HH:MM]` instala una tarea de launchd (09:30 por defecto, hora local) que ejecuta `npm run ops:daily -- --yes`: reconcilia, resuelve lo vencido con la cuenta `resolver` y publica las preguntas LIVE de los próximos días con la cuenta `curator`. Se apaga con `off`, se consulta con `status` y `logs`, y `run` la lanza a mano. Limitaciones, para no suponer más de lo que hay:
-- Solo corre con el Mac encendido y las llaves en el keystore local; no hay nada en Vercel ni llaves fuera de esta máquina.
-- macOS impide a un trabajo en segundo plano leer `~/Documents`: la tarea usa una copia de trabajo en `~/.praev-ops` (con `.env.local` en modo 600) que hace `git pull --ff-only` antes de cada ejecución. Si cambias `.env.local`, vuelve a ejecutar `on`.
+El panel **`/operacion`** (solo en el servidor local, ADR-041) activa o desactiva la ejecución automática de `npm run ops:daily -- --yes` (reconcilia, resuelve lo vencido con la cuenta `resolver` y publica LIVE por delante con `curator`), la repite cada 1, 3, 6, 12 o 24 horas, permite **simular** (`--dry-run`, no firma nada) o **ejecutar ahora** con confirmación, y muestra la última ejecución, la última simulación y su salida (sin secretos).
+
+Cómo se activa: `PRAEV_LOCAL_OPS=1` en `.env.local` y `npm run dev` (escucha solo en `127.0.0.1`). Al arrancar el servidor, a los 30 s y luego cada minuto, el planificador revisa si ya toca. Reglas, para no suponer más de lo que hay:
+- **Es un proceso de la app, no de la Mac:** si el servidor está apagado no corre nada; al prenderlo, si ya tocaba, corre a los 30 s. No hay launchd ni cron.
+- Solo existe con `PRAEV_LOCAL_OPS=1` y nunca en Vercel (`VERCEL` definido lo deshabilita). En producción `/operacion` y `/api/internal/ops` dan 404.
+- Usa las llaves del keystore local; no hay llaves ni planificador en Vercel.
+- El estado (activada, intervalo, última corrida) se guarda en `.praev-local/ops-state.json` (ignorado por git). Un archivo ausente o inválido deja la opción **desactivada**.
+- Una sola ejecución a la vez; un fallo cuenta como intento y no se repite hasta el siguiente intervalo. Una simulación no adelanta ni retrasa la corrida del día.
 - Una pregunta cuyo dato oficial aún no se publicó queda en espera hasta una corrida posterior; un dato ausente nunca se convierte en NO.
 - La API del BCRP alterna a veces una página HTML de barrera con el JSON: `fetchAllowlisted` reintenta (hasta 5 veces con espera creciente) y, si nunca llega JSON, falla sin interpretar nada. Las preguntas DEMO sin fixture (tipo de cambio) se omiten con aviso.

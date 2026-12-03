@@ -263,7 +263,7 @@ Comandos del operador (las llaves `curator`, `resolver` y `agent` viven solo en 
 
 ```bash
 npm run ops:daily                                  # reconcilia, resuelve lo vencido y publica por delante
-npm run ops:schedule -- on [HH:MM]                 # tarea diaria local (macOS, launchd); off | status | run | logs
+# con PRAEV_LOCAL_OPS=1 en .env.local, el panel http://localhost:3000/operacion activa/desactiva la ejecución automática mientras la app local esté encendida
 npm run question:fx   -- --date 2026-12-07 --threshold 3.470   # spec de tipo de cambio  → questions/live/
 npm run question:rain -- --date 2026-12-07 --threshold 1       # spec de lluvia (Chulucanas)
 npm run question:create  -- questions/live/<archivo>.json      # publica con su ancla

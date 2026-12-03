@@ -55,3 +55,14 @@ Implementados: `POST /forecasts/prepare`, `POST /transactions/submit`, `GET /tra
 `POST /proposals` con `{ proposal, signature }` (`src/server/proposals/`, `src/domain/questions/proposal.ts`): la propuesta `praev.proposal.v1` se valida (categoría y subcategoría con fuente habilitada, país ISO, sin correos, números largos ni montos; el umbral de referencia va como porcentaje), la **firma de mensaje SEP-53** (`SHA-256("Stellar Signed Message:\n" + texto canónico)`, base64 o hex) debe ser de la cuenta `requester`, la hora de la propuesta debe estar a ±10 min del servidor (anti-repetición) y cada cuenta puede tener 3 propuestas sin revisar (`RATE_LIMITED`). 201 con `{ id, status: "submitted" }`; reenviar lo mismo es idempotente (200). No da permisos: el curador revisa por CLI (`npm run proposal:review`) y publica con las plantillas. Pendiente de verificar con una wallet real: el formato exacto de la firma que devuelve cada wallet.
 
 **Evidencia (1 dic, HU-21):** `GET /questions/{id}/evidence?purpose=forecast|resolution` lista los metadatos (fuente, hora de descarga, MIME, SHA-256, tamaño y `contentUrl`); `GET /evidence/{id}/content` devuelve los **bytes exactos** como descarga (`application/octet-stream`, `attachment`, `nosniff`) con el hash en `x-content-sha256`, solo de preguntas públicas.
+
+## API interna de operación local (3 dic, ADR-041)
+
+No forma parte de `/api/v1` ni es pública. `/api/internal/ops` solo responde en el servidor local con `PRAEV_LOCAL_OPS=1` (si no, 404 sin cuerpo; ver [seguridad](../08-quality/01-security.md)).
+
+| Método | Cuerpo | Respuesta |
+|---|---|---|
+| GET | — | `{enabled,intervalHours,running,lastRun,lastDryRun,nextRunAt,now,intervals}` |
+| POST | `{"action":"enable"\|"disable"\|"run"\|"dry-run"}` o `{"action":"set-interval","intervalHours":1\|3\|6\|12\|24}` | el mismo estado; `run` y `dry-run` devuelven 202 y la ejecución sigue en segundo plano; 409 `BUSY` si ya hay una; 400 `INVALID_INPUT` si la acción no es válida |
+
+Las acciones exigen el encabezado `x-praev-ops: 1` y `Origin` igual al host.
