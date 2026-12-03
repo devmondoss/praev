@@ -13,6 +13,8 @@ Este documento lista **solo lo que yo (el agente) no puedo hacer**: tareas que n
 | Producción | En línea | https://praev.vercel.app (salud: `/api/v1/health` responde `ok`) |
 | Repo | Público, `main` al día (commit `72f0ed7`) | https://github.com/devmondoss/praev |
 | Contrato | Vigencia renovada hoy (~31 días) | `CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X` en [stellar.expert](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X) |
+| Rival de IA | Brief publicado y tesis sellada con `claude-sonnet-5-5` (ADR-040) | `/q/49184a6c-6331-46f7-8167-ba4f367fe6ad` |
+| Operación diaria | Tarea automática activa 09:30 (`npm run ops:schedule -- status`) | `off` la apaga, `run` la lanza a mano |
 | Primera resolución LIVE con datos reales | Hecha hoy: lluvia en Chulucanas (2 dic), SENAMHI → **SÍ**, total 109 | https://praev.vercel.app/verify/f5e1622e-54fa-4594-be03-528f5d5987b1 (todos los chequeos en «Correcto») |
 | Tests | 380 de Vitest + 26 de Rust en verde | `docs/08-quality/03-tests.md` |
 | Commit diario de hoy | Ya hecho (1 punto de constancia) | `git log --oneline -3` |
@@ -29,14 +31,13 @@ Este documento lista **solo lo que yo (el agente) no puedo hacer**: tareas que n
 |---|---|---|
 | Ahora – 10:30 | Wallet lista y fondeada | §2 |
 | 10:30 – 11:15 | Firmar una tesis real + probar `/proponer` | §3 y §4 |
-| 11:15 – 11:45 | Clave de OpenRouter en `.env.local` y avisarme | §5 |
-| 11:45 – 12:15 | Completar README (equipo), pedir hito en el Hub | §6 y §7 |
+| 11:15 – 12:15 | Revisar README (equipo) y pedir el hito en el Hub | §6 y §7 |
 | 12:15 – 13:30 | Invitar makers, prueba en teléfono, pulido | §8 y §9 |
 | 14:00 – 16:00 | Avisarme para la verificación final; ensayar y grabar el video | §10, §11 y §12 |
 | 16:00 – 19:00 | Subir el video, probar el enlace en ventana privada | §12 |
 | Antes de las 21:00 | Entrega en APEX y captura de la recepción | §13 |
 
-Si algo se atrasa, el orden de prioridad es: **§3 (firma real) → §13 (entrega) → §12 (video) → §6 (equipo) → todo lo demás**.
+Si algo se atrasa, el orden de prioridad es: **§3 (firma real) → §13 (entrega) → §12 (video) → todo lo demás**.
 
 ---
 
@@ -101,37 +102,19 @@ Guarda **captura de pantalla + texto exacto del error + el paso donde ocurrió**
 
 ---
 
-## 5. Clave de OpenRouter (≈10 min)
+## 5. Rival de IA: ya está hecho (no necesitas clave)
 
-Sin esto, el rival de IA **no corre de verdad** y el README lo declara así. Con la clave, puedo generar el resumen de evidencia (brief) y el pronóstico de la IA y mostrarlos en el video.
+El 3 dic, sin clave de OpenRouter (ADR-040), el agente produjo con `claude-sonnet-5-5` desde la sesión de Claude Code:
+- un **brief de evidencia** publicado y
+- una **tesis del rival de IA sellada** en testnet ([tx](https://stellar.expert/explorer/testnet/tx/6aff7a60f4afad9aa38831477744cd75455b65a91d313639de01a79085a2c4bf)),
 
-1. Crea o abre tu cuenta en https://openrouter.ai y genera una clave en *Keys* (algo como `sk-or-…`). Pon un límite de gasto bajo.
-2. Abre el archivo `.env.local` de la raíz del repo, en tu editor.
-3. Rellena **solo estas dos líneas** (ya existen vacías):
-   ```
-   OPENROUTER_API_KEY=sk-or-…tu clave…
-   OPENROUTER_MODEL=el-id-del-modelo-tal-como-aparece-en-openrouter.ai/models
-   ```
-4. Guarda. **No pegues la clave en el chat, ni en un commit, ni en un video.** `.env.local` está ignorado por git.
-5. Escríbeme solo «clave puesta». Yo corro `npm run agent:brief -- <id>` y `npm run agent:forecast -- <id>` sobre la pregunta que elijas y reviso el resultado antes de sellar nada.
-
-**Si hoy no la consigues:** no pasa nada. Entrega igual; el README ya dice que el rival de IA real quedó pendiente y no se vende como hecho.
+ambos en la pregunta `49184a6c-6331-46f7-8167-ba4f367fe6ad` (lluvia en Chulucanas, 5 dic). Pasaron las mismas validaciones y su procedencia dice «Claude Code (sesión del operador)», no OpenRouter. Así lo declara el README. Si algún día quieres la vía automática, pon `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` en `.env.local`; no es necesario para entregar.
 
 ---
 
-## 6. Completar el README: equipo (≈5 min)
+## 6. README: equipo (hecho, revísalo)
 
-El README, línea 242, tiene la tabla del equipo con «Por completar» en el nombre y el rol:
-
-```
-| Por completar | [@devmondoss](https://github.com/devmondoss) | Por completar |
-```
-
-La entrega pide el equipo. Dime **dos datos** y lo edito y lo subo yo:
-- Tu **nombre** tal como quieres que aparezca.
-- Tu **rol** (por ejemplo: «Producto, backend y Stellar»).
-
-(Si prefieres editarlo tú: cambia esas dos celdas, `git add README.md`, commit con tu identidad, sin trailers de herramientas, y `git push origin main`.)
+La tabla del equipo ya está completa con tu usuario `devmondoss` y el rol «Desarrollo completo: producto, contrato Soroban, backend, interfaz y operación (en pair programming con Claude Code)». Como tu GitHub no tiene nombre público, no inventé uno. **Si quieres otro nombre o rol, dímelo y lo cambio** (README, sección «Equipo»).
 
 **Verifica además que tu correo de git está vinculado a tu GitHub** (`git config user.email`): el Hub solo cuenta commits de `main` cuyo autor coincida con el GitHub inscrito.
 
