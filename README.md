@@ -239,7 +239,7 @@ La investigación de base está en [research/](research/README.md). Las versione
 
 | Integrante | GitHub | Rol |
 |---|---|---|
-| Por completar | [@devmondoss](https://github.com/devmondoss) | Por completar |
+| devmondoss | [@devmondoss](https://github.com/devmondoss) | Desarrollo completo: producto, contrato Soroban, backend, interfaz y operación (en pair programming con Claude Code) |
 
 ## Uso de IA
 
