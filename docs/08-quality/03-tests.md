@@ -86,4 +86,4 @@ Comandos corridos en este equipo, sobre el commit `528292f` salvo donde se indic
 | T23, T24 | NOT RUN | rechazo de firma con borrador intacto y recarga de snapshots: están construidos (el formulario conserva el estado) pero no hay prueba de navegador ni se ejecutó con una wallet |
 | T25 | **NOT RUN** | ciclo real con wallet y dos direcciones: pendiente de una persona con una extensión instalada |
 
-**Límites que no se ocultan:** no hay tests de navegador automatizados (Playwright); la firma con una wallet real no se ha ejecutado; todas las tesis selladas hasta hoy son de cuentas técnicas; el rival de IA real espera la clave de OpenRouter. T25 es el único caso que decide si el ciclo humano funciona de punta a punta.
+**Límites que no se ocultan:** no hay tests de navegador automatizados (Playwright); la firma con una wallet real no se ha ejecutado; todas las tesis selladas hasta hoy son de cuentas técnicas; la vía automática del rival de IA (OpenRouter) no se ha ejecutado por falta de clave; sí hay una corrida real entregada por el operador (ADR-040) con su validación probada. T25 es el único caso que decide si el ciclo humano funciona de punta a punta.

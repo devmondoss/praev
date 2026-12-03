@@ -17,7 +17,8 @@ import { insertResolutionEvidence } from "@/server/db/resolution";
 import type { Db } from "@/server/db/sql";
 import { fixtureLlm } from "@/server/ai/fixture";
 import { jsonSchemaOf, type LlmClient, LlmError, openRouterClient } from "@/server/ai/llm";
-import { runAgent } from "@/server/ai/runner";
+import { providedLlm } from "@/server/ai/provided";
+import { prepareAgentRequest, runAgent } from "@/server/ai/runner";
 import { sealAgentRun } from "@/server/ai/seal";
 import type { ForecastChain } from "@/server/forecasts/seal";
 import { thesisOutputSchema } from "@/domain/ai/schema";
@@ -237,6 +238,24 @@ describe("runner y sellado", () => {
     await expect(publishAiRun(db, run.id)).rejects.toThrow(/ya está publicada/);
     const bad = await runAgent({ db, llm: llmReturning(JSON.stringify({ items: [{ evidenceId, summary: "Probabilidad de 70 %", bearing: "toward_yes" }], dataNotes: [], limitations: [] })), now }, ID, "brief").catch((e: unknown) => e);
     expect(bad).toBeInstanceOf(AiValidationError);
+  });
+
+  it("la petición preparada trae el mismo prompt, esquema e ids admitidos que verá una corrida, sin guardar nada", async () => {
+    const req = await prepareAgentRequest({ db, llm: llmReturning(""), now }, ID, "forecast");
+    expect(req.schemaName).toBe("praev_thesis_output");
+    expect(req.user).toContain(evidenceId);
+    expect(req.bundle.map((b) => b.evidenceId)).toEqual([evidenceId]);
+    expect(req.baselineBps).toBe(3158);
+    expect(await db.query(`select id from ai_runs`)).toHaveLength(0);
+    await expect(prepareAgentRequest({ db, llm: llmReturning(""), now: () => spec().closesAt }, ID, "forecast")).rejects.toThrow(/cerró/);
+  });
+
+  it("una salida entregada por el operador se valida igual y se guarda con el modelo declarado, nunca como OpenRouter", async () => {
+    const llm = providedLlm({ text: forecastFor(), model: "claude-sonnet-5-5", provider: "Claude Code (sesión del operador)" });
+    const run = await runAgent({ db, llm, now }, ID, "forecast");
+    expect(run).toMatchObject({ status: "forecast", model: "claude-sonnet-5-5", provider: "Claude Code (sesión del operador)", inputTokens: null });
+    const bad = providedLlm({ text: forecastFor({ supportingEvidenceIds: ["99999999-9999-4999-8999-999999999999"] }), model: "m", provider: "p" });
+    await expect(runAgent({ db, llm: bad, now }, ID, "forecast")).rejects.toBeInstanceOf(AiValidationError);
   });
 
   it("el modo fixture produce una salida válida etiquetada como fixture", async () => {

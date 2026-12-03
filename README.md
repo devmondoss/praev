@@ -198,7 +198,7 @@ Son casos de prueba, no un límite: la [taxonomía](docs/04-domain/12-categories
 | Contrato Soroban `PraevRegistry` en testnet con tesis selladas | Pago del taker repartido entre makers por reputación previa (USDC) |
 | Preguntas LIVE de tipo de cambio y lluvia, y un escenario DEMO etiquetado | Más categorías de la taxonomía |
 | Tesis estructurada con wallet, recibo de sellado y revelado al cierre | Varios agentes makers |
-| Rival de IA y brief de evidencia vía LLM (pipeline y validación construidos; la corrida con el modelo real depende de la clave de OpenRouter) | Consenso ponderado por reputación |
+| Rival de IA y brief de evidencia vía LLM (pipeline y validación construidos; hay una corrida real con `claude-sonnet-5-5` entregada por el operador, ADR-040; la vía automática con OpenRouter sigue sin probarse porque falta la clave) | Consenso ponderado por reputación |
 | Perfil del maker con métricas y verificador público | Credencial portable |
 | Propuesta de pregunta del taker y Decision Register local | Decisiones en servidor con autenticación |
 
@@ -243,7 +243,7 @@ La investigación de base está en [research/](research/README.md). Las versione
 
 ## Uso de IA
 
-La investigación (informes Deep Research) y la documentación se elaboraron y organizaron con asistencia de herramientas de IA, entre ellas Claude Code. El equipo revisa y es responsable del contenido. El código se escribe en pair programming con Claude Code y lo revisa y commitea el equipo. Dentro del producto, el agente de IA (brief de evidencia y rival de referencia) usa modelos a través de OpenRouter.
+La investigación (informes Deep Research) y la documentación se elaboraron y organizaron con asistencia de herramientas de IA, entre ellas Claude Code. El equipo revisa y es responsable del contenido. El código se escribe en pair programming con Claude Code y lo revisa y commitea el equipo. Dentro del producto, el agente de IA (brief de evidencia y rival de referencia) usa modelos a través de OpenRouter o, sin clave, la salida de un modelo real entregada por el operador y validada igual (ADR-040): el rival sellado el 3 dic en la pregunta `49184a6c-6331-46f7-8167-ba4f367fe6ad` lo produjo `claude-sonnet-5-5` desde Claude Code y así consta en su procedencia.
 
 ## Ejecutar en local
 

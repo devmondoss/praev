@@ -88,7 +88,7 @@ Lo que **no** haré sin pedírselo: entregar en APEX, pedir hitos en el Hub, inv
 - **Preguntas LIVE perdidas:** las del 30 nov y 1 dic cerraron sin publicarse. El primer resultado LIVE llegará el 3 dic.
 - **Sin personas reales:** hoy todas las tesis son de cuentas técnicas. Es el mayor riesgo de demostración.
 - **Firma real sin probar:** si la wallet falla, afecta a cinco historias (wallet, firma, estados, formulario y propuestas).
-- **LLM real sin probar:** la validación está probada con un LLM falso; el formato exacto de la respuesta de OpenRouter se ajustará con la primera corrida real.
+- **OpenRouter sin probar:** hay una corrida real del agente (`claude-sonnet-5-5`, entregada por el operador, ADR-040, 3 dic) con brief publicado y rival sellado en la pregunta `49184a6c…`; el formato exacto de la respuesta de OpenRouter se ajustará con la primera corrida con clave.
 - **Fuente del BCRP inestable:** a veces añade un aviso HTML tras el JSON (el adaptador lo tolera) y publica el dato con un día de retraso.
 - **Resolución manual por diseño:** depende de que el operador corra el comando; no hay cron porque las llaves viven solo en el keystore local.
 - **Trabajo en paralelo:** otra sesión de agente edita el mismo repositorio; se commitea con rutas explícitas y se despliega desde una copia limpia.

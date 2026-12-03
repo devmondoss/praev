@@ -2,10 +2,14 @@
  * Agente de IA (HU-33, HU-34, HU-49), solo desde la CLI del operador:
  *   npm run agent:brief    -- <questionId> [--fixture]    resumen de evidencia (sin probabilidad)
  *   npm run agent:forecast -- <questionId> [--fixture] [--yes]   rival de referencia
+ * Sin clave de OpenRouter (ADR-040): `--print-request` muestra el prompt y el esquema exactos; quien
+ * opera (p. ej. la sesión de Claude Code) escribe la salida en un archivo y la entrega con
+ * `--from-file <ruta> --model <id> --provider <nombre>`. Pasa por las mismas validaciones.
  * Valida la salida, la guarda en `ai_runs`, la muestra y pide confirmación. El brief se publica
  * para todos los makers; el forecast se sella con la cuenta `agent`. `--fixture` solo se admite
  * en preguntas DEMO. Nunca hay una herramienta de firma al alcance del modelo.
  */
+import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 
 import { getQuestion } from "@/server/db/questions";
@@ -14,7 +18,8 @@ import { explorerTxUrl } from "@/lib/stellar/deployment";
 import { buildBundle } from "@/server/ai/bundle";
 import { fixtureLlm } from "@/server/ai/fixture";
 import { openRouterClient } from "@/server/ai/llm";
-import { runAgent } from "@/server/ai/runner";
+import { providedLlm } from "@/server/ai/provided";
+import { prepareAgentRequest, runAgent } from "@/server/ai/runner";
 import { sealAgentRun } from "@/server/ai/seal";
 import { keystoreForecastChain } from "@/server/stellar/forecast-chain";
 
@@ -37,18 +42,33 @@ run(async () => {
   if ((kind !== "brief" && kind !== "forecast") || !questionId) throw new Error("uso: agent -- brief|forecast <questionId> [--fixture] [--yes]");
   const fixture = args.includes("--fixture");
   const yes = args.includes("--yes");
+  const flag = (name: string) => {
+    const i = args.indexOf(name);
+    return i === -1 ? undefined : args[i + 1];
+  };
+  const fromFile = flag("--from-file");
 
   const ctx = await openContext();
   try {
     const question = await getQuestion(ctx.db, questionId);
     if (!question) throw new Error("la pregunta no existe");
     if (fixture && question.spec.mode !== "DEMO") throw new Error("--fixture solo se admite en preguntas DEMO");
+    if (args.includes("--print-request")) {
+      const req = await prepareAgentRequest({ db: ctx.db, llm: fixtureLlm([]), now: ctx.now }, questionId, kind);
+      console.log(JSON.stringify({ questionId, kind, cutoff: req.cutoff, system: req.system, user: req.user, schemaName: req.schemaName, schema: req.schema, evidenceIds: req.bundle.map((b) => b.evidenceId) }, null, 2));
+      return;
+    }
+    const model = fromFile ? flag("--model") : ctx.env.OPENROUTER_MODEL;
+    const provider = flag("--provider");
+    if (fromFile && (!model || !provider)) throw new Error("--from-file exige --model y --provider: la corrida se guarda con el modelo real que la produjo");
+    if (fromFile && fixture) throw new Error("--from-file y --fixture no se combinan");
     const apiKey = ctx.env.OPENROUTER_API_KEY;
-    const model = ctx.env.OPENROUTER_MODEL;
-    if (!fixture && (!apiKey || !model)) throw new Error("faltan OPENROUTER_API_KEY y OPENROUTER_MODEL en .env.local (o usa --fixture en una pregunta DEMO)");
-    const llm = fixture
-      ? fixtureLlm((await buildBundle(ctx.db, question.spec, ctx.now())).map((b) => b.evidenceId))
-      : openRouterClient({ apiKey: apiKey!, model: model! });
+    if (!fixture && !fromFile && (!apiKey || !model)) throw new Error("faltan OPENROUTER_API_KEY y OPENROUTER_MODEL en .env.local (o usa --fixture en una pregunta DEMO)");
+    const llm = fromFile
+      ? providedLlm({ text: readFileSync(fromFile, "utf8"), model: model!, provider: provider! })
+      : fixture
+        ? fixtureLlm((await buildBundle(ctx.db, question.spec, ctx.now())).map((b) => b.evidenceId))
+        : openRouterClient({ apiKey: apiKey!, model: model! });
 
     const result = await runAgent({ db: ctx.db, llm, now: ctx.now }, questionId, kind);
     console.log(`corrida ${result.id} · ${result.status} · modelo ${result.model} (${result.provider ?? "—"}) · tokens ${result.inputTokens ?? "—"}/${result.outputTokens ?? "—"}`);
