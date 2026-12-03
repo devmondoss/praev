@@ -22,6 +22,7 @@
     "wallet:sim": "tsx --conditions=react-server scripts/wallet-sim.ts",
     "question:rain": "tsx scripts/question-rain.ts",
     "ops:daily": "tsx --conditions=react-server scripts/ops-daily.ts",
+    "ops:schedule": "bash scripts/ops-schedule.sh",
     "proposal:review": "tsx --conditions=react-server scripts/proposal-review.ts",
     "agent:brief": "tsx --conditions=react-server scripts/agent.ts brief",
     "agent:forecast": "tsx --conditions=react-server scripts/agent.ts forecast",
