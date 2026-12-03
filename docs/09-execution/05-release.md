@@ -27,3 +27,11 @@ No confundir un documento completo con software funcional. Completar `release-ev
 **Falta y no depende del código:** firma real con una wallet (T25); un rival de IA real (espera la clave de OpenRouter); makers reales y su número declarado; las primeras resoluciones LIVE (desde el 3 dic); video público y entrega en APEX con recepción confirmada; hito «Stellar testnet» del Hub; repetir `npm run contract:extend` justo antes de entregar.
 
 **Decidido dejar fuera del MVP:** CSP completa y límite por IP ([01-security](../08-quality/01-security.md)); adaptadores de Brasil y Argentina (sin fuente validada, no se inventa un endpoint); filtro por horizonte y P&L de decisión en el perfil del servidor.
+
+## Operación diaria sin supervisión (3 dic)
+
+`npm run ops:schedule -- on [HH:MM]` instala una tarea de launchd (09:30 por defecto, hora local) que ejecuta `npm run ops:daily -- --yes`: reconcilia, resuelve lo vencido con la cuenta `resolver` y publica las preguntas LIVE de los próximos días con la cuenta `curator`. Se apaga con `off`, se consulta con `status` y `logs`, y `run` la lanza a mano. Limitaciones, para no suponer más de lo que hay:
+- Solo corre con el Mac encendido y las llaves en el keystore local; no hay nada en Vercel ni llaves fuera de esta máquina.
+- macOS impide a un trabajo en segundo plano leer `~/Documents`: la tarea usa una copia de trabajo en `~/.praev-ops` (con `.env.local` en modo 600) que hace `git pull --ff-only` antes de cada ejecución. Si cambias `.env.local`, vuelve a ejecutar `on`.
+- Una pregunta cuyo dato oficial aún no se publicó queda en espera hasta una corrida posterior; un dato ausente nunca se convierte en NO.
+- La API del BCRP alterna a veces una página HTML de barrera con el JSON: `fetchAllowlisted` reintenta (hasta 5 veces con espera creciente) y, si nunca llega JSON, falla sin interpretar nada. Las preguntas DEMO sin fixture (tipo de cambio) se omiten con aviso.

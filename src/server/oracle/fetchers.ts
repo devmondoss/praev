@@ -24,14 +24,32 @@ export type FetchContext = {
 export const ALLOWED_HOSTS = new Set(["estadisticas.bcrp.gob.pe", "wis.senamhi.gob.pe"]);
 const MAX_BYTES = 2 * 1024 * 1024;
 
-export async function fetchAllowlisted(url: string): Promise<{ bytes: Uint8Array; mime: string }> {
+/** La API del BCRP a veces responde con una página HTML de barrera (≈289 B) en vez del JSON; es transitorio. */
+const looksLikeHtml = (bytes: Uint8Array) => /^\s*<(!doctype|html)\b/i.test(new TextDecoder().decode(bytes.subarray(0, 64)));
+
+export async function fetchAllowlisted(
+  url: string,
+  opts: { attempts?: number; delayMs?: number; fetchImpl?: typeof fetch } = {},
+): Promise<{ bytes: Uint8Array; mime: string }> {
   const u = new URL(url);
   if (u.protocol !== "https:" || !ALLOWED_HOSTS.has(u.hostname)) throw new Error(`fuente no permitida: ${u.origin}`);
-  const response = await fetch(url, { signal: AbortSignal.timeout(15_000), redirect: "error", cache: "no-store" });
-  if (!response.ok) throw new Error(`la fuente respondió ${response.status}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength > MAX_BYTES) throw new Error("la respuesta de la fuente excede 2 MiB");
-  return { bytes, mime: response.headers.get("content-type")?.split(";")[0] ?? "application/octet-stream" };
+  const attempts = opts.attempts ?? 5;
+  const doFetch = opts.fetchImpl ?? fetch;
+  for (let attempt = 1; ; attempt++) {
+    const response = await doFetch(url, { signal: AbortSignal.timeout(15_000), redirect: "error", cache: "no-store" });
+    if (!response.ok) throw new Error(`la fuente respondió ${response.status}`);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > MAX_BYTES) throw new Error("la respuesta de la fuente excede 2 MiB");
+    const mime = response.headers.get("content-type")?.split(";")[0] ?? "application/octet-stream";
+    // Solo se reintenta la barrera HTML de una fuente que debería dar JSON; nada se interpreta ni se completa.
+    const expectsJson = u.pathname.endsWith("/json") || u.pathname.includes("/json/");
+    if (expectsJson && looksLikeHtml(bytes)) {
+      if (attempt >= attempts) throw new Error(`la fuente devolvió una página HTML en vez de datos tras ${attempts} intentos`);
+      await new Promise((resolve) => setTimeout(resolve, (opts.delayMs ?? 1500) * attempt));
+      continue;
+    }
+    return { bytes, mime };
+  }
 }
 
 /** Fecha local `YYYY-MM-DD` del inicio de la observación en la zona de la pregunta. */

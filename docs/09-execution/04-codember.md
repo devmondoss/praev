@@ -26,7 +26,7 @@ Entrega: repo público y commits, descripción problema/solución, stack, arquit
 | Peso | Evidencia disponible |
 |---|---|
 | Stellar 25 | Contrato `CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X` ([explorador](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X)); crear, sellar y resolver con las transacciones del [README](../../README.md#evidencia-verificable-stellar-testnet); firma humana con el flujo preparar/firmar/enviar; `/verify/<id>` recalcula contra el contrato |
-| Técnica 25 | 374 tests de Vitest + 26 de Rust, clon limpio verde, CI en GitHub, ciclo real reproducible (`demo:seed`, `question:resolve`), errores estándar, TTL renovado |
+| Técnica 25 | 380 tests de Vitest + 26 de Rust, clon limpio verde, CI en GitHub, ciclo real reproducible (`demo:seed`, `question:resolve`), errores estándar, TTL renovado |
 | Impacto 20 | Tipo de cambio para quien paga o cobra en dólares y lluvia en Chulucanas para quien cosecha o protege cultivos, con su decisión y fuente oficial |
 | Innovación 15 | Tesis sellada → revelado → resolución con manifest anclado → perfil recalculable → decisión; el verificador sin confianza |
 | UX 15 | Lectura pública sin wallet, firma solo al actuar, móvil primero con tema claro/oscuro, estados claros y sin desbordamiento a 360 px |

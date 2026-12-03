@@ -15,6 +15,7 @@ import { hashQuestionSpec } from "@/domain/questions/spec";
 import { fxDailySpec } from "@/domain/questions/templates/fx-daily";
 import { precipitationSpec } from "@/domain/questions/templates/precipitation";
 import { DEPLOYMENT, explorerTxUrl } from "@/lib/stellar/deployment";
+import { getQuestion } from "@/server/db/questions";
 import { listResolvable } from "@/server/db/resolution";
 import { localDate } from "@/server/oracle/fetchers";
 import { executeResolution, prepareResolution } from "@/server/oracle/resolve";
@@ -61,6 +62,11 @@ run(async () => {
       const ports = { db: ctx.db, chain, fetch: { now: ctx.now } };
       for (const id of ids) {
         try {
+          const q = await getQuestion(ctx.db, id);
+          if (q?.spec.mode === "DEMO" && q.spec.subcategory !== "precipitation") {
+            console.log(`   omitida ${id.slice(0, 8)}: pregunta DEMO de ${q.spec.subcategory} sin fixture (no se inventa uno)`);
+            continue;
+          }
           const p = await prepareResolution(ports, id);
           console.log(`   ${p.question.spec.title.slice(0, 80)}\n     → ${p.readiness}${p.result ? ` · ${p.result.outcome} (${p.result.reason})` : ` — ${p.note}`}`);
           if (p.readiness !== "ready" || dry) continue;

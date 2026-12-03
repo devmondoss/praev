@@ -14,7 +14,7 @@ Este documento lista **solo lo que yo (el agente) no puedo hacer**: tareas que n
 | Repo | Público, `main` al día (commit `72f0ed7`) | https://github.com/devmondoss/praev |
 | Contrato | Vigencia renovada hoy (~31 días) | `CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X` en [stellar.expert](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X) |
 | Primera resolución LIVE con datos reales | Hecha hoy: lluvia en Chulucanas (2 dic), SENAMHI → **SÍ**, total 109 | https://praev.vercel.app/verify/f5e1622e-54fa-4594-be03-528f5d5987b1 (todos los chequeos en «Correcto») |
-| Tests | 374 de Vitest + 26 de Rust en verde | `docs/08-quality/03-tests.md` |
+| Tests | 380 de Vitest + 26 de Rust en verde | `docs/08-quality/03-tests.md` |
 | Commit diario de hoy | Ya hecho (1 punto de constancia) | `git log --oneline -3` |
 
 **Lo que NO está probado y por eso es tu prioridad:** firmar con una wallet real (extensión del navegador). Yo solo lo probé con una wallet simulada. Todo el valor del flujo depende de esto.
