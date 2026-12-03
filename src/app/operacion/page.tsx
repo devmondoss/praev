@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { OpsPanel } from "@/components/ops/ops-panel";
 import { PageIntro } from "@/components/ui/page-intro";
 import { localOpsEnabled } from "@/server/ops/guard";
-
-export const metadata: Metadata = { title: "Operación local", robots: { index: false, follow: false } };
 
 /**
  * Sin `PRAEV_LOCAL_OPS=1` (o con `VERCEL` definido) la ruta es un 404 real, decidido antes de
