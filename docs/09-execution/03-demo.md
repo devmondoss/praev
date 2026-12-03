@@ -27,7 +27,7 @@ Rutas reales para grabar (todas en https://praev.vercel.app, con el onboarding y
 | 2:00–2:40 | Resultado, evidencia y `evidence_hash`; el perfil con Brier 0,090 y 0,160 y «Provisional»; **Verificar**: todos los chequeos en verde, incluidos los bytes de la fuente | `/makers?modo=DEMO`, `/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae` |
 | 2:40–2:55 | Cierre con el repo y el contrato `CD6NNKKS…KY5X` en el explorador | README y explorador |
 
-Antes de grabar: correr `npm run ops:daily` para tener preguntas LIVE al día; si ya hay una resolución LIVE (desde el 3 dic), sustituirla por la DEMO en 2:00–2:40 y decir cuál es cuál. Si la red tarda en la firma, grabar la espera real; no editar para fingir SUCCESS. Declarar siempre que las cuentas de los DEMO son técnicas y que no hay dinero en juego.
+Antes de grabar: correr `npm run ops:daily` para tener preguntas LIVE al día; la resolución LIVE ya existe (lluvia en Chulucanas del 2 dic, `/verify/f5e1622e-54fa-4594-be03-528f5d5987b1`, todo «Correcto»): úsala en 2:00–2:40 para mostrar la verificación con datos reales, y di que no tenía tesis selladas (por eso el puntaje se muestra con la DEMO). Dilo así, sin presentarla como un pronóstico acertado. Si la red tarda en la firma, grabar la espera real; no editar para fingir SUCCESS. Declarar siempre que las cuentas de los DEMO son técnicas y que no hay dinero en juego.
 
 ## Mensaje de venta y cómo decir lo del oráculo (2 dic)
 

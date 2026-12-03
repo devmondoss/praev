@@ -30,9 +30,9 @@ El detalle de cada historia está en la columna *Estado* del [product backlog](0
 | Firma con wallet (Stellar Wallets Kit 2.8) | Construida, **sin probar con una extensión real** | Modal abre; servidor probado con una wallet simulada en testnet |
 | Verificador en el navegador contra el contrato | Hecho | Recalcula hashes, regla y **bytes de la fuente**; probado con manipulaciones |
 | Solo testnet; sin custodia, sin tokens propios, sin apuestas | Cumplido | mainnet bloqueado en UI, API y scripts |
-| TTL del contrato (ADR-020) | Renovado el 1 dic hasta ~31 días | `npm run contract:extend`; repetir el 4 dic |
+| TTL del contrato (ADR-020) | Renovado el 3 dic hasta ~31 días | `npm run contract:extend`; opcional repetir antes de la entrega |
 
-En la cadena hay 12 preguntas: 2 DEMO resueltas, 2 DEMO abiertas y **8 LIVE abiertas** (4 de tipo de cambio de Perú y 4 de lluvia en Chulucanas, con ancla histórica); y 3 tesis selladas.
+El 3 dic se resolvió la **primera pregunta LIVE con datos reales** (lluvia en Chulucanas del 2 dic, fuente SENAMHI → YES, total 109, 25 observaciones): el verificador del navegador la comprueba completa contra el contrato (spec, `evidence_hash`, regla y bytes de la fuente). No tenía tesis selladas, así que aún no puntúa a nadie. La del tipo de cambio del 2 dic quedó en espera porque el BCRP no había publicado el dato. Hay además preguntas LIVE abiertas hasta el 17 dic (tipo de cambio de Perú y lluvia en Chulucanas) y 3 tesis selladas en total.
 
 ### Backend — verde
 
