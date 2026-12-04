@@ -52,7 +52,7 @@ async function Verify({ params }: { params: PageProps<"/verify/[id]">["params"] 
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/q/${proof.questionId}`} className="inline-flex w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
+      <Link href={`/q/${proof.questionId}`} className="inline-flex min-h-11 w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="size-3.5" />
         Pregunta
       </Link>
@@ -80,14 +80,14 @@ async function Verify({ params }: { params: PageProps<"/verify/[id]">["params"] 
 
       <section aria-labelledby="fuentes" className="flex flex-col gap-3">
         <SectionRule id="fuentes" title="Compruébalo tú mismo" />
-        <ul className="flex flex-col gap-2 text-sm">
+        <ul className="flex flex-col text-sm">
           <li>
-            <a href={explorerContractUrl()} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-4">
+            <a href={explorerContractUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-link underline underline-offset-4">
               Contrato en el explorador de Stellar
             </a>
           </li>
           <li>
-            <a href={`/api/v1/proof/${proof.questionId}`} className="text-link underline underline-offset-4">
+            <a href={`/api/v1/proof/${proof.questionId}`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4">
               Prueba completa (JSON) con la spec y el manifest
             </a>
           </li>

@@ -19,7 +19,7 @@ export function NavList({ active }: { active: NavHref | null }) {
               href={href}
               aria-current={current ? "page" : undefined}
               className={cn(
-                "flex h-14 flex-col items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wider transition-colors",
+                "flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider transition-colors",
                 current ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >

@@ -18,7 +18,7 @@ export function Hint({ term, className }: { term: GlossaryKey; className?: strin
         type="button"
         aria-label={`Qué significa: ${entry.term}`}
         className={cn(
-          "inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+          "tap-44 inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
           className,
         )}
       >

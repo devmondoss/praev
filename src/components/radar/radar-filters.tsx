@@ -13,7 +13,7 @@ const STATES: readonly { value: RadarState; label: string }[] = [
 
 
 const CHIP =
-  "inline-flex h-9 items-center gap-1.5 whitespace-nowrap border px-2.5 text-xs font-semibold transition-colors sm:px-3";
+  "inline-flex h-11 items-center gap-1.5 whitespace-nowrap border px-2.5 text-xs font-semibold transition-colors sm:px-3";
 
 /**
  * Filtros en dos filas livianas: el estado como control segmentado y, debajo,
@@ -35,7 +35,7 @@ export function RadarFilters({ filters, counts }: { filters: Filters; counts: Ma
                   href={radarHref({ ...filters, state: value })}
                   aria-current={current ? "true" : undefined}
                   className={cn(
-                    "flex h-10 items-center justify-center px-1 text-xs font-semibold uppercase tracking-wider transition-colors",
+                    "flex h-11 items-center justify-center px-1 text-xs font-semibold uppercase tracking-wider transition-colors",
                     current ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >

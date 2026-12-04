@@ -89,13 +89,13 @@ export default function MethodologyPage() {
         <ul className="flex flex-col gap-px border bg-border text-sm">
           <li className="bg-background p-3">
             <span className="font-bold">BCRP</span> · tipo de cambio interbancario venta (serie PD04638PD). Publica con un día de retraso y con hasta 14 decimales.{" "}
-            <a href="https://estadisticas.bcrp.gob.pe/estadisticas/series/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-4">
+            <a href="https://estadisticas.bcrp.gob.pe/estadisticas/series/" target="_blank" rel="noopener noreferrer" className="tap-44 inline-flex items-center gap-1 text-link underline underline-offset-4">
               BCRPData <ExternalLink aria-hidden="true" className="size-3" />
             </a>
           </li>
           <li className="bg-background p-3">
             <span className="font-bold">SENAMHI</span> · lluvia horaria de la estación Chulucanas (Piura), catálogo WIS2. Publica con menos de una hora de latencia y a veces con horas faltantes.{" "}
-            <a href="https://wis.senamhi.gob.pe/oapi" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-4">
+            <a href="https://wis.senamhi.gob.pe/oapi" target="_blank" rel="noopener noreferrer" className="tap-44 inline-flex items-center gap-1 text-link underline underline-offset-4">
               API OGC <ExternalLink aria-hidden="true" className="size-3" />
             </a>
           </li>
@@ -108,11 +108,11 @@ export default function MethodologyPage() {
           Cada pregunta tiene una página de verificación: tu navegador recalcula los hashes y los compara con el contrato, sin confiar en praev. Contrato oficial:
         </p>
         <p className="break-all font-mono text-[11px] text-muted-foreground">{DEPLOYMENT.contractId}</p>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <a href={explorerContractUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-4">
+        <p className="flex flex-wrap gap-x-4 text-sm">
+          <a href={explorerContractUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-link underline underline-offset-4">
             Ver el contrato en el explorador <ExternalLink aria-hidden="true" className="size-3" />
           </a>
-          <Link href="/" className="text-link underline underline-offset-4">
+          <Link href="/" className="inline-flex min-h-11 items-center text-link underline underline-offset-4">
             Ir al Radar
           </Link>
         </p>

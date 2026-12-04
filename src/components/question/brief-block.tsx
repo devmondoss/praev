@@ -30,7 +30,7 @@ export function BriefBlock({
       <ul className="flex flex-col gap-px border bg-border">
         {brief.items.map((item) => (
           <li key={item.evidenceId} className="flex flex-col gap-1 bg-background p-3 text-sm">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{BEARING[item.bearing]}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{BEARING[item.bearing]}</span>
             {item.summary}
           </li>
         ))}

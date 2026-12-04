@@ -136,6 +136,25 @@
   }
 }
 
+/*
+ * Zona táctil mínima de 44 px sin cambiar el diseño: el elemento mide lo que mide, pero su
+ * pseudo-elemento amplía el área de toque hasta 44 × 44 centrada en él. Para elementos
+ * sueltos o en línea (el «?» del glosario, enlaces dentro de un párrafo); en filas y listas
+ * se prefiere dar alto real (`min-h-11`).
+ */
+.tap-44 {
+  position: relative;
+}
+.tap-44::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
 /* Cursor de bloque de la marca. Respeta «reducir movimiento». */
 @keyframes praev-blink {
   50% {

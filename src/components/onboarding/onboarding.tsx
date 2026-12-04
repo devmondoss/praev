@@ -46,7 +46,7 @@ function Slides({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-col" role="group" aria-roledescription="carrusel" aria-label="Introducción a praev">
       <div className="flex items-center justify-between border-b pl-5 pr-2">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
           <span aria-hidden="true" className="text-link">
             {"// "}
           </span>
@@ -60,7 +60,7 @@ function Slides({ onDone }: { onDone: () => void }) {
                 onClick={() => goTo(i)}
                 aria-label={`Ir al paso ${i + 1}`}
                 aria-current={i === index ? "step" : undefined}
-                className="flex size-9 items-center justify-center"
+                className="flex size-11 items-center justify-center"
               >
                 <span className={cn("block h-1.5 transition-all", i === index ? "w-5 bg-link" : "w-1.5 bg-border")} />
               </button>

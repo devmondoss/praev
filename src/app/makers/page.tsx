@@ -95,7 +95,7 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
 function Stat({ label, value, help }: { label: string; value: string; help?: GlossaryKey }) {
   return (
     <div className="flex flex-col">
-      <dt className="flex items-center gap-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+      <dt className="flex items-center gap-0.5 text-[11px] uppercase tracking-wider text-muted-foreground">
         {label}
         {help ? <Hint term={help} className="-my-1" /> : null}
       </dt>

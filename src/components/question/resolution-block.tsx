@@ -15,7 +15,7 @@ export function ResolutionBlock({
   const invalid = resolution.outcome === "INVALID";
   return (
     <section aria-label="Resultado" className={cn("flex flex-col gap-2 border p-4", invalid ? "border-warning/50 bg-warning-soft" : "bg-primary text-primary-foreground")}>
-      <p className="text-[10px] font-semibold uppercase tracking-widest opacity-80">Resultado</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest opacity-80">Resultado</p>
       <p className="font-heading text-3xl font-bold">{LABEL[resolution.outcome]}</p>
       {invalid ? <p className="text-xs">La pregunta se invalidó: no cuenta para ninguna puntuación.</p> : null}
       <p className="break-all font-mono text-[11px] opacity-80">evidence_hash {resolution.evidenceHash}</p>

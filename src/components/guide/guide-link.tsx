@@ -10,7 +10,7 @@ export function GuideLink() {
     <Link
       href="/#primeros-pasos"
       onClick={() => guideStore.update({ dismissed: false })}
-      className="underline underline-offset-4 hover:text-foreground"
+      className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground"
     >
       Primeros pasos
     </Link>
