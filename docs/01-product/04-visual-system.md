@@ -1,6 +1,6 @@
 # Sistema visual y responsive
 
-**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.5 · **Fecha:** 2026-12-01
+**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.6 · **Fecha:** 2026-12-04
 
 Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-034): JetBrains Mono para todo; números tabulares. Tokens con nombres shadcn en dos temas (ADR-033; valores en `src/app/globals.css`). Oscuro: background #0F100D, card #1A1B17, foreground #F2F4EA, primary #E4FB52 (lima) con texto #12130D. Claro: background #F3F4EE, card #FFFFFF, foreground #14150F, primary #171A10 (tinta) con texto lima #E4FB52. Extras: `link` (texto de acento: lima en oscuro, #455800 en claro), warning y warning-soft. Verificar contraste WCAG AA; no depender solo de color.
 
@@ -83,3 +83,14 @@ Ajusta el ancho de ADR-034; lo demás (pestañas inferiores, JetBrains Mono, cua
 
 - **Pregunta:** borde lateral de 4 px del tono del tema (`TONE_ACCENT`), recuadro de icono tintado (`EventIcon`, 44–48 px) y título de 17–20 px; la franja inferior usa `bg-muted/60`.
 - **Fases del formulario:** indicador de tres celdas de borde compartido (actual invertida, hechas con marca, futuras atenuadas), 44 px de alto; botones «Atrás» y «Siguiente» de 44 px.
+
+## Auditoría móvil (4 dic, ADR-042)
+
+Auditada en producción a 360 y 390 px con un navegador sin interfaz (Playwright): sin desbordes horizontales en las seis rutas públicas. Se corrigió lo que sí fallaba, sin tocar el diseño:
+
+- **La acción, primero:** «Primeros pasos» es una fila de 44 px (paso actual y flecha); la tarea y la lista completa se abren al tocarla. En una pregunta abierta se oculta la línea de guía y el título «Tu tesis» pasa a ser solo para lectores de pantalla (las fases ya dicen «1. Estimación · 2. Razones · 3. Firma»). Cabecera de pregunta con padding de 12 px, icono de 40 px y título de 18 px; celdas de cifras más compactas. Medido con un componente de prueba a 390 px: el campo de probabilidad queda a ~470 px del borde superior (antes ~725 px).
+- **Objetivo táctil de 44 px** (sustituye los 36 px de ADR-038): botones `sm` (44 px en móvil, 36 px desde 768 px), etiquetas de tema, control de estado, puntos del onboarding, enlaces del pie y de Metodología/Verificar con `min-h-11`; el «?» del glosario, el logo, «Volver» y «Desconectar» ganan zona de toque con `.tap-44` (`globals.css`: un pseudo-elemento de al menos 44 × 44 px centrado, sin cambiar el aspecto); el deslizador mide 44 px de alto.
+- **Texto mínimo de 11 px** en toda la app (etiquetas de la barra inferior, Testnet, cifras, contadores). Excepciones: el boleto de pick (objeto impreso) y el panel local de operación.
+- **Teclado:** `TypingWatch` marca `<html data-typing="true">` mientras un campo de texto tiene el foco y la barra inferior se oculta (`[html[data-typing=true]_&]:hidden`); casillas, botones y el deslizador no cuentan. Al pasar de fase, el título recibe `scroll-mt-28` para no quedar bajo la cabecera y las pestañas pegajosas.
+- **Guardas:** `tests/unit/mobile-ux.test.ts` impide textos menores de 11 px, botones menores de 44 px y la pérdida de `.tap-44` o de la barra oculta.
+- **Pendiente de verificar a mano:** teclado real en iOS y Android (el comportamiento de la barra fija con el teclado varía por navegador), firma con wallet en un teléfono, zoom 200 % y lector de pantalla. La verificación en navegador cubrió los componentes cambiados con un lienzo de prueba, no el flujo completo con datos ni con wallet.

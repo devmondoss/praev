@@ -70,3 +70,7 @@ Problema detectado al revisar la plataforma: la portada abría con «Radar» y u
 - Las pistas de «Primeros pasos» se acortaron.
 
 Pruebas: `tests/unit/welcome.test.ts` fija los límites de longitud para que el texto no vuelva a crecer. Pendiente de verificar a mano: lector de pantalla y el «?» en un teléfono real. Conocido: en desarrollo, la primera visita muestra un aviso de hidratación porque el diálogo marca el resto como `aria-hidden` al abrirse; no afecta a producción ni al uso.
+
+## Primeros pasos, cerrada por defecto (4 dic, ADR-042)
+
+La tarjeta ocupa una fila de 44 px con el paso actual («Paso 1/4 · Conecta tu wallet») para que la primera pantalla del Radar sea de las preguntas. Al tocarla (o al llegar con `#primeros-pasos`, como hace el enlace del pie) muestra la tarea, su botón y la lista de pasos; ya no hay un segundo «Ver los N pasos». En una pregunta abierta no se muestra la línea de guía de una frase: el formulario de tesis ya lo explica y avisa si es DEMO. El botón de wallet de la cabecera sigue siempre visible.
