@@ -5,47 +5,47 @@
 export const GLOSSARY = {
   ancla: {
     term: "Ancla",
-    text: "Punto de partida: con qué frecuencia pasó algo parecido en el pasado, calculado por praev. No es un pronóstico: es la referencia para saber si tu estimación aporta algo.",
+    text: "Punto de partida: cuántas veces pasó algo parecido antes. No es un pronóstico.",
   },
   tesis: {
     term: "Tesis",
-    text: "Tu respuesta completa: la probabilidad que le das al SÍ, tus razones y qué te haría cambiar de opinión.",
+    text: "Tu probabilidad de SÍ y tus razones.",
   },
   selladas: {
     term: "Selladas",
-    text: "Cuántas tesis ya se guardaron en Stellar. Su contenido está oculto hasta el cierre para que nadie copie a nadie.",
+    text: "Tesis ya guardadas en Stellar. Su contenido se oculta hasta el cierre.",
   },
   consenso: {
     term: "Consenso",
-    text: "La mediana de las probabilidades reveladas al cierre: el «punto medio» de lo que creyó el grupo.",
+    text: "El punto medio de las probabilidades reveladas al cierre.",
   },
   umbral: {
     term: "Umbral",
-    text: "El valor que decide la pregunta: si el dato oficial lo supera (o no, según la regla), gana el SÍ.",
+    text: "El valor que decide la pregunta, según su regla.",
   },
   sellar: {
     term: "Sellar",
-    text: "Guardar una huella (hash) de tu tesis en Stellar antes del cierre. Prueba qué pensabas y cuándo, sin mostrar tu respuesta todavía.",
+    text: "Guardar una huella de tu tesis en Stellar antes del cierre, sin mostrarla.",
   },
   brier: {
     term: "Brier",
-    text: "Mide el error de tus probabilidades: 0 es perfecto y 0,25 es lo mismo que decir siempre 50 %. Menor es mejor.",
+    text: "Error de tus probabilidades: menor es mejor, 0 es perfecto.",
   },
   skill: {
     term: "Skill",
-    text: "Cuánto mejoras frente al ancla histórica. Positivo: aportas información. Cero o negativo: no superas la referencia.",
+    text: "Cuánto mejoras frente al ancla. Positivo es bueno.",
   },
   provisional: {
     term: "Provisional",
-    text: "Todavía hay muy pocas preguntas resueltas para juzgar con justicia. El puntaje se muestra, pero no entra en ranking.",
+    text: "Aún hay pocas preguntas resueltas para juzgar con justicia.",
   },
   testnet: {
     term: "Testnet",
-    text: "La red de pruebas de Stellar: el XLM no tiene valor y nada de lo que hagas aquí mueve dinero real.",
+    text: "Red de pruebas: el XLM no vale nada y no se mueve dinero real.",
   },
   evidencia: {
     term: "Hash de evidencia",
-    text: "Huella de los datos oficiales usados para resolver. Cualquiera puede bajarlos de nuevo y comprobar que coinciden.",
+    text: "Huella de los datos oficiales usados; cualquiera puede recalcularla.",
   },
 } as const;
 

@@ -60,11 +60,13 @@ Sustituye las filas de wallet y fondos de la tabla anterior; los pasos 3 y 4 sig
 
 ## Claridad de propósito y de uso (4 dic)
 
-Problema detectado al revisar la plataforma: la portada abría con «Radar» y un contador, sin decir qué es praev ni qué hacer; la jerga (ancla, sellar, Brier, skill) no se explicaba y la pregunta no indicaba el siguiente paso. Cambios, sin tocar contrato, API ni datos:
+Problema detectado al revisar la plataforma: la portada abría con «Radar» y un contador, sin decir qué es praev ni qué hacer, y la jerga (ancla, sellar, Brier, skill) no se explicaba. Primera versión: panel largo; se descartó por exceso de texto. Versión vigente, **minimalista**, sin tocar contrato, API ni datos:
 
-- **Portada «¿Qué es praev?»** ([welcome.tsx](../../src/components/guide/welcome.tsx)): una frase de propósito, un ejemplo concreto («¿subirá el dólar mañana?», «¿lloverá en Piura?»), el recorrido en tres pasos ([welcome.ts](../../src/lib/welcome.ts)), un solo botón principal («Ver preguntas abiertas») y la aclaración «sin apuestas ni dinero». Vive fuera del Suspense y no depende de la base: se ve aunque el Radar falle. Se puede plegar. Ahora es el `h1` de la portada; el Radar pasa a `h2`.
-- **Caja «Qué hacer aquí»** en cada pregunta ([question-guide.tsx](../../src/components/question/question-guide.tsx)): según el estado (abierta, cerrada, resuelta, invalidada) dice qué se puede hacer ahora; en una DEMO avisa que no cuenta en rankings reales.
-- **Tooltips «?»** ([hint.tsx](../../src/components/ui/hint.tsx), Popover de Radix: toque, clic y teclado; Escape cierra) con definiciones en lenguaje llano de una sola fuente ([glossary.ts](../../src/lib/glossary.ts)): Ancla, Selladas/Consenso y Umbral en la pregunta; Brier y Skill en Makers y en el perfil.
-- **Makers** explica qué es un maker en su primera línea.
+- **Portada** ([welcome.tsx](../../src/components/guide/welcome.tsx)): una frase («Pronostica lo que va a pasar.»), una línea de apoyo y dos botones: «Ver preguntas» y «Cómo funciona». No depende de la base: se ve aunque el Radar falle. Es el `h1`; el Radar pasa a `h2`.
+- **Introducción** ([onboarding.ts](../../src/lib/onboarding.ts)): cuatro pasos con título de ≤ 32 y texto de ≤ 70 caracteres (el último conserva el aviso legal completo). La clave de almacenamiento pasa a `praev-onboarding-v2`, así que **reaparece una vez para todos**, también para quien ya la había cerrado.
+- **Botón «?» siempre visible en la cabecera** ([HelpButton](../../src/components/onboarding/onboarding-link.tsx)), más «Cómo funciona» en la portada y en el pie: la introducción se puede volver a ver cuando se necesite.
+- **Una línea «Cómo participar»** en cada pregunta ([question-guide.tsx](../../src/components/question/question-guide.tsx)), según el estado; en una DEMO avisa que no cuenta en rankings reales.
+- **Tooltips «?»** ([hint.tsx](../../src/components/ui/hint.tsx), Popover de Radix: toque, clic y teclado; Escape cierra) con definiciones de una frase de una sola fuente ([glossary.ts](../../src/lib/glossary.ts)): Ancla, Selladas/Consenso y Umbral en la pregunta; Brier y Skill en Makers y en el perfil.
+- Las pistas de «Primeros pasos» se acortaron.
 
-Pruebas: `tests/unit/welcome.test.ts` (pasos, estados, aviso DEMO, glosario). Pendiente de verificar a mano: lector de pantalla y el «?» en un teléfono real.
+Pruebas: `tests/unit/welcome.test.ts` fija los límites de longitud para que el texto no vuelva a crecer. Pendiente de verificar a mano: lector de pantalla y el «?» en un teléfono real. Conocido: en desarrollo, la primera visita muestra un aviso de hidratación porque el diálogo marca el resto como `aria-hidden` al abrirse; no afecta a producción ni al uso.

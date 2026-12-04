@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { HelpButton } from "@/components/onboarding/onboarding-link";
 import { WalletButton } from "@/components/wallet/wallet-button";
 
 import { ThemeToggle } from "./theme-toggle";
@@ -20,6 +21,7 @@ export function SiteHeader() {
         </Badge>
 
         <div className="ml-auto flex items-center gap-2">
+          <HelpButton />
           <ThemeToggle />
           <WalletButton />
         </div>

@@ -2,25 +2,25 @@
  * Introducción de la primera visita (01-product/10-onboarding, ADR-036).
  * Contenido y almacén puros: el componente solo los pinta.
  */
-export const ONBOARDING_KEY = "praev-onboarding-v1";
+export const ONBOARDING_KEY = "praev-onboarding-v2";
 
 export type OnboardingSlide = { id: "radar" | "seal" | "resolve" | "ready"; title: string; body: string };
 
 export const ONBOARDING_SLIDES: readonly OnboardingSlide[] = [
   {
     id: "radar",
-    title: "Anticipa lo que importa",
-    body: "El Radar reúne preguntas con fecha de cierre y una fuente oficial. Cada una nace de una decisión que alguien tiene que tomar.",
+    title: "Elige una pregunta",
+    body: "Cada una tiene fecha de cierre y una fuente oficial.",
   },
   {
     id: "seal",
-    title: "Sella tu tesis",
-    body: "Pronosticas con tus fundamentos. Tu tesis se sella en Stellar antes del cierre: nadie puede copiarla ni cambiarla después.",
+    title: "Da tu probabilidad y fírmala",
+    body: "Queda sellada en Stellar: nadie la copia ni la cambia.",
   },
   {
     id: "resolve",
-    title: "Se resuelve con la fuente",
-    body: "Al cierre las tesis se revelan y la pregunta se resuelve con la fuente pactada de antemano. Así se construye un historial verificable.",
+    title: "Se resuelve y se verifica",
+    body: "Al cierre decide la fuente oficial. Cualquiera comprueba quién acertó.",
   },
   {
     id: "ready",
