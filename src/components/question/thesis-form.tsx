@@ -219,7 +219,7 @@ export function ThesisForm({
           <p className="text-xs leading-5 opacity-90">
             Contrato y red: Stellar testnet. Nadie puede verla ni cambiarla hasta el cierre; luego se revela junto a tu dirección ({shortAddress(receipt.thesis.forecaster)}).
           </p>
-          <a href={explorerTxUrl(receipt.txHash)} target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-4">
+          <a href={explorerTxUrl(receipt.txHash)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-xs underline underline-offset-4">
             Ver la transacción en el explorador
           </a>
           <Button variant="secondary" onClick={() => downloadReceipt(receipt.thesis, receipt.txHash)} className="w-fit font-bold uppercase tracking-wider">
@@ -233,7 +233,10 @@ export function ThesisForm({
 
   return (
     <section aria-labelledby="tu-tesis" className="flex flex-col gap-4">
-      <SectionRule id="tu-tesis" title="Tu tesis" count={`${step + 1}/${FORM_STEPS.length}`} />
+      {/* La pestaña ya dice «Tesis» y las fases dicen «n/3»: el título queda solo para lectores de pantalla. */}
+      <h2 id="tu-tesis" className="sr-only">
+        Tu tesis, fase {step + 1} de {FORM_STEPS.length}
+      </h2>
       {demo ? <p className="border border-warning/50 bg-warning-soft px-3 py-2 text-xs text-warning">Pregunta DEMO · no cuenta en rankings reales.</p> : null}
 
       <Stepper step={step} values={values} onGo={goTo} />
@@ -251,7 +254,7 @@ export function ThesisForm({
         noValidate
       >
         <div className="flex flex-col gap-1">
-          <h3 ref={stepHeading} tabIndex={-1} className="text-lg font-bold leading-tight outline-none">
+          <h3 ref={stepHeading} tabIndex={-1} className="scroll-mt-28 text-lg font-bold leading-tight outline-none">
             <span className="text-muted-foreground">{step + 1}. </span>
             {FORM_STEPS[step].title}
           </h3>
@@ -452,7 +455,7 @@ export function ThesisForm({
               <span>
                 Wallet <span className="font-semibold text-foreground">{shortAddress(address)}</span> · Testnet
               </span>
-              <button type="button" onClick={() => void walletSession.disconnect()} className="inline-flex items-center gap-1 underline underline-offset-4">
+              <button type="button" onClick={() => void walletSession.disconnect()} className="tap-44 inline-flex items-center gap-1 underline underline-offset-4">
                 <LogOut aria-hidden="true" className="size-3" /> Desconectar
               </button>
             </p>

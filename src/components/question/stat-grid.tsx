@@ -7,8 +7,8 @@ export function StatGrid({ cells }: { cells: { label: string; value: string; hin
   return (
     <dl className={cn("grid gap-px border bg-border", cells.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
       {cells.map((cell) => (
-        <div key={cell.label} className="flex flex-col gap-1 bg-background p-3">
-          <dt className="flex items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <div key={cell.label} className="flex flex-col gap-0.5 bg-background p-2.5">
+          <dt className="flex items-center gap-0.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {cell.label}
             {cell.help ? <Hint term={cell.help} className="-my-1" /> : null}
           </dt>

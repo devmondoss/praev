@@ -71,14 +71,14 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
 
   return (
     <article aria-labelledby="titulo" className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <Link href="/" className="inline-flex min-h-9 w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
+      <Link href="/" className="tap-44 inline-flex min-h-9 w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="size-3.5" />
         Radar
       </Link>
 
-      <header className={cn("flex flex-col gap-3 border border-l-4 bg-card p-4", TONE_ACCENT[categoryStyle(spec.category, categoryLabel(spec.category)).tone])}>
+      <header className={cn("flex flex-col gap-2.5 border border-l-4 bg-card p-3", TONE_ACCENT[categoryStyle(spec.category, categoryLabel(spec.category)).tone])}>
         <div className="flex items-center gap-3">
-          <EventIcon category={spec.category} subcategory={spec.subcategory} className="size-12" />
+          <EventIcon category={spec.category} subcategory={spec.subcategory} className="size-10" />
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <CategoryTag category={spec.category} subcategory={spec.subcategory} />
@@ -96,7 +96,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
             <span className="text-xs text-muted-foreground">{countryName(spec.country)}</span>
           </div>
         </div>
-        <h1 id="titulo" className="text-xl font-bold leading-snug">
+        <h1 id="titulo" className="text-lg font-bold leading-snug">
           {displayTitle(spec.title)}
         </h1>
         <p className="text-xs text-muted-foreground">
@@ -106,7 +106,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
         </p>
       </header>
 
-      <QuestionGuide kind={questionGuideKind(detail.status, open)} demo={demo} />
+      {open ? null : <QuestionGuide kind={questionGuideKind(detail.status, open)} demo={demo} />}
 
       <StatGrid
         cells={[
@@ -234,19 +234,19 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
                 <SectionRule id="prueba" title="Prueba" />
                 <ul className="flex flex-col gap-3 text-sm">
                   <li>
-                    <a href={detail.proof.explorer.contract} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link underline underline-offset-4">
+                    <a href={detail.proof.explorer.contract} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-link underline underline-offset-4">
                       Contrato en Stellar testnet <ExternalLink aria-hidden="true" className="size-3" />
                     </a>
                   </li>
                   {detail.proof.explorer.createdTx ? (
                     <li>
-                      <a href={detail.proof.explorer.createdTx} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link underline underline-offset-4">
+                      <a href={detail.proof.explorer.createdTx} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-link underline underline-offset-4">
                         Transacción de creación <ExternalLink aria-hidden="true" className="size-3" />
                       </a>
                     </li>
                   ) : null}
                   <li>
-                    <Link href={`/verify/${spec.id}`} className="inline-flex min-h-9 items-center gap-1 text-link underline underline-offset-4">
+                    <Link href={`/verify/${spec.id}`} className="inline-flex min-h-11 items-center gap-1 text-link underline underline-offset-4">
                       <ShieldCheck aria-hidden="true" className="size-3.5" /> Verificar en tu navegador
                     </Link>
                   </li>
