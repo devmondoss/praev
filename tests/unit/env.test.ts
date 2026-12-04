@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TESTNET_RPC_URL, parseServerEnv } from "@/lib/env";
+import { HORIZON_TESTNET } from "@/lib/funding";
 
 describe("parseServerEnv", () => {
   it("defaults to testnet and the public testnet RPC", () => {
@@ -11,6 +12,14 @@ describe("parseServerEnv", () => {
 
   it("treats empty strings as unset", () => {
     expect(parseServerEnv({ DATABASE_URL: "", STELLAR_RPC_URL: "" }).DATABASE_URL).toBeUndefined();
+  });
+
+  it("defaults Horizon to official testnet and rejects mainnet", () => {
+    expect(parseServerEnv({}).STELLAR_HORIZON_URL).toBe(HORIZON_TESTNET);
+    expect(parseServerEnv({ STELLAR_HORIZON_URL: "" }).STELLAR_HORIZON_URL).toBe(HORIZON_TESTNET);
+    expect(() => parseServerEnv({ STELLAR_HORIZON_URL: "https://horizon.stellar.org" })).toThrow(/testnet/);
+    expect(() => parseServerEnv({ STELLAR_HORIZON_URL: "https://user:pass@horizon-testnet.stellar.org" })).toThrow(/testnet/);
+    expect(() => parseServerEnv({ PRAEV_TREASURY_ADDRESS: "no-es-una-cuenta" })).toThrow(/inválida/);
   });
 
   it("fails closed on any network other than testnet", () => {

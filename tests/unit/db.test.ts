@@ -65,6 +65,7 @@ describe("migración 001_initial", () => {
         "deployments",
         "evidence",
         "forecasts",
+        "payments",
         "question_proposals",
         "questions",
         "resolution_payloads",

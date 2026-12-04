@@ -11,5 +11,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/unit/**/*.test.ts", "src/**/*.test.ts"],
+    // PGlite tarda en migrar si la máquina va cargada; 10 s daba falsos fallos.
+    hookTimeout: 120_000,
+    testTimeout: 120_000,
   },
 });

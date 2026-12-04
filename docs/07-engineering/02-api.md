@@ -19,6 +19,9 @@ Base `/api/v1`, JSON UTF-8; timestamps Unix segundos; bps integer; IDs UUID; has
 | POST `/proposals` | propuesta canónica + firma `signMessage` de la wallet | 201 `{id,status}`; sin montos ni PII |
 | POST `/transactions/submit` | intentId, signedXdr | 202 `{txHash,state}` o receipt idempotente |
 | GET `/transactions/{hash}` | hash exacto | `{state,txHash,ledger,reason}` |
+| POST `/payments/prepare` | `purpose` sponsor o tip, `asset` XLM o USDC, `payer`; sponsor lleva `reference`, tip lleva `maker` | `intentId`, `unsignedXdr`, `txHash`, precio fijo, memo |
+| POST `/payments/submit` | intentId, signedXdr | 200 confirmada o fallida; 202 si aún no hay ledger. El mismo sobre no acredita dos veces |
+| GET `/payments/{hash}` | hash exacto | recibo; si sigue enviada, relee Horizon |
 | GET `/health` | ninguno | `{app:'ok',db:'ok|error',rpc:'ok|error'}`; no secretos |
 
 Ejemplo prepare:
@@ -66,3 +69,11 @@ No forma parte de `/api/v1` ni es pública. `/api/internal/ops` solo responde en
 | POST | `{"action":"enable"\|"disable"\|"run"\|"dry-run"}` o `{"action":"set-interval","intervalHours":1\|3\|6\|12\|24}` | el mismo estado; `run` y `dry-run` devuelven 202 y la ejecución sigue en segundo plano; 409 `BUSY` si ya hay una; 400 `INVALID_INPUT` si la acción no es válida |
 
 Las acciones exigen el encabezado `x-praev-ops: 1` y `Origin` igual al host.
+
+## Pagos no custodiales (4 dic, ADR-043)
+
+`POST /payments/prepare`, `POST /payments/submit` y `GET /payments/{hash}` (`src/server/payments/`, `src/app/api/v1/payments/`). El detalle del precio, del memo y de los activos está en [07-payments](../06-stellar/07-payments.md).
+
+- **prepare** no acepta monto ni destino. El patrocinio va a `PRAEV_TREASURY_ADDRESS`; la propina, al maker con tesis sellada. USDC exige la trustline de Circle en testnet en las dos cuentas (`TRUSTLINE_REQUIRED` si falta). Como en las tesis, simula el sobre en testnet (aquí Horizon, no el RPC del contrato), guarda el intent con el hash y devuelve la tx sin firmar. Repetir la misma petición antes de que venza devuelve la misma tx.
+- **submit** exige el hash del sobre sin firmas, al menos una firma y ninguna fee-bump. Solo marca `confirmed` si Horizon devuelve ese pago (monto, activo, destino, origen y memo). `202` no es éxito.
+- **GET** no reenvía. Una tx desconocida es `404 PAYMENT_NOT_FOUND`. Un patrocinio ya cobrado a la misma cuenta y referencia es `409 ALREADY_PAID`.
