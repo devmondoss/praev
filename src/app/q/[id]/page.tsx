@@ -14,12 +14,14 @@ import { DecisionSimulator } from "@/components/question/decision-simulator";
 import { SeriesChart } from "@/components/question/series-chart";
 import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
+import { QuestionGuide } from "@/components/question/question-guide";
 import { SectionRule, StatGrid } from "@/components/question/stat-grid";
 import { ThesisForm } from "@/components/question/thesis-form";
 import { categoryStyle, TONE_ACCENT } from "@/lib/category-style";
 import { categoryLabel, countryName, displayTitle, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
 import { ANCHOR_METHOD_LABEL, describeRule, formatBpsPercent, formatScaled, shortAddress } from "@/lib/question-view";
 import { cn } from "@/lib/utils";
+import { questionGuideKind } from "@/lib/welcome";
 import { ApiError } from "@/server/api/http";
 import { requestNow } from "@/server/clock";
 import { getDb } from "@/server/db/client";
@@ -104,15 +106,19 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
         </p>
       </header>
 
+      <QuestionGuide kind={questionGuideKind(detail.status, open)} demo={demo} />
+
       <StatGrid
         cells={[
           {
             label: "Ancla",
+            help: "ancla",
             value: detail.anchor ? formatBpsPercent(detail.anchor.probabilityBps) : "—",
             hint: detail.anchor ? "Punto de partida" : "Sin ancla",
           },
           {
             label: detail.revealed ? "Consenso" : "Selladas",
+            help: detail.revealed ? "consenso" : "selladas",
             value: detail.revealed
               ? detail.consensus
                 ? formatBpsPercent(detail.consensus.medianBps)
@@ -127,7 +133,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
               : "Se revela al cierre",
             strong: true,
           },
-          { label: "Umbral", value: `${formatScaled(spec.thresholdScaled, spec.scale)}`, hint: spec.unit },
+          { label: "Umbral", help: "umbral", value: `${formatScaled(spec.thresholdScaled, spec.scale)}`, hint: spec.unit },
         ]}
       />
 

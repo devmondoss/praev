@@ -105,8 +105,8 @@ async function Maker({
             <StatGrid
               cells={[
                 { label: "Preguntas (n)", value: String(s.n), hint: s.provisional ? `Provisional: menos de ${profile.minSample}` : undefined, strong: true },
-                { label: "Brier", value: s.brier === null ? "—" : s.brier.toFixed(3).replace(".", ","), hint: "Menor es mejor" },
-                { label: "Skill vs ancla", value: s.skill === null ? "N/D" : `${(s.skill * 100).toFixed(0)} %`, hint: "Sobre el mismo subconjunto" },
+                { label: "Brier", help: "brier", value: s.brier === null ? "—" : s.brier.toFixed(3).replace(".", ","), hint: "Menor es mejor" },
+                { label: "Skill vs ancla", help: "skill", value: s.skill === null ? "N/D" : `${(s.skill * 100).toFixed(0)} %`, hint: "Sobre el mismo subconjunto" },
               ]}
             />
             <StatGrid

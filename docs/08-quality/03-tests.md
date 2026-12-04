@@ -56,7 +56,7 @@ Comandos corridos en este equipo, sobre el commit `528292f` salvo donde se indic
 | Comando | Resultado |
 |---|---|
 | `cargo test --manifest-path contracts/Cargo.toml` | 26 passed, 0 failed |
-| `npx vitest run` | 39 archivos, **394 passed** |
+| `npx vitest run` | 40 archivos, **399 passed** |
 | `npm run lint` y `npm run typecheck` | sin errores |
 | **T28, clon limpio** (`git clone` del commit `1eac869` → `npm ci` → lint → typecheck → vitest → `npm run build`) | todo con código de salida 0; 369 tests |
 | `npm run ops:daily -- --yes --days 10` contra testnet y la base real | 1 resolución DEMO confirmada y 14 preguntas LIVE publicadas con ancla; reconciliación con 0 conflictos |

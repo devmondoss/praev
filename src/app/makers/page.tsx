@@ -15,6 +15,9 @@ import { postgresDb } from "@/server/db/sql";
 import { getServerEnv } from "@/server/env";
 import { DEPLOYMENT } from "@/lib/stellar/deployment";
 
+import { Hint } from "@/components/ui/hint";
+import type { GlossaryKey } from "@/lib/glossary";
+
 export const metadata: Metadata = { title: "Makers" };
 
 export default function MakersPage({ searchParams }: PageProps<"/makers">) {
@@ -41,7 +44,7 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
   return (
     <>
       <p className="text-sm leading-6 text-muted-foreground">
-        Historial auditado de personas y agentes de IA, recalculado desde la cadena. LIVE y DEMO nunca se mezclan.
+        Los makers son las personas (y los agentes de IA) que pronostican en praev. Aquí ves cómo les fue: su historial se recalcula desde la cadena, así que no hay que confiar en praev. LIVE y DEMO nunca se mezclan.
       </p>
       <nav aria-label="Modo" className="grid grid-cols-2 gap-px border bg-border">
         {(["LIVE", "DEMO"] as const).map((m) => (
@@ -73,8 +76,8 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
                 </div>
                 <dl className="grid grid-cols-4 gap-2 text-xs">
                   <Stat label="n" value={String(m.n)} />
-                  <Stat label="Brier" value={m.brier === null ? "—" : m.brier.toFixed(3).replace(".", ",")} />
-                  <Stat label="Skill" value={m.skill === null ? "—" : `${(m.skill * 100).toFixed(0)} %`} />
+                  <Stat label="Brier" help="brier" value={m.brier === null ? "—" : m.brier.toFixed(3).replace(".", ",")} />
+                  <Stat label="Skill" help="skill" value={m.skill === null ? "—" : `${(m.skill * 100).toFixed(0)} %`} />
                   <Stat label="Acierto" value={m.hitRate === null ? "—" : formatBpsPercent(Math.round(m.hitRate * 10_000))} />
                 </dl>
               </Link>
@@ -89,10 +92,13 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, help }: { label: string; value: string; help?: GlossaryKey }) {
   return (
     <div className="flex flex-col">
-      <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dt className="flex items-center gap-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+        {label}
+        {help ? <Hint term={help} className="-my-1" /> : null}
+      </dt>
       <dd className="font-heading text-base font-bold">{value}</dd>
     </div>
   );

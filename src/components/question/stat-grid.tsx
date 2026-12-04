@@ -1,12 +1,17 @@
+import { Hint } from "@/components/ui/hint";
+import type { GlossaryKey } from "@/lib/glossary";
 import { cn } from "@/lib/utils";
 
-/** Celdas de datos con bordes compartidos (contenedor `gap-px` sobre `bg-border`). */
-export function StatGrid({ cells }: { cells: { label: string; value: string; hint?: string; strong?: boolean }[] }) {
+/** Celdas de datos con bordes compartidos (contenedor `gap-px` sobre `bg-border`). `help` añade el «?» del glosario. */
+export function StatGrid({ cells }: { cells: { label: string; value: string; hint?: string; strong?: boolean; help?: GlossaryKey }[] }) {
   return (
     <dl className={cn("grid gap-px border bg-border", cells.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
       {cells.map((cell) => (
         <div key={cell.label} className="flex flex-col gap-1 bg-background p-3">
-          <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{cell.label}</dt>
+          <dt className="flex items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {cell.label}
+            {cell.help ? <Hint term={cell.help} className="-my-1" /> : null}
+          </dt>
           <dd className={cn("font-heading leading-tight", cell.strong ? "text-xl font-bold" : "text-base font-semibold")}>{cell.value}</dd>
           {cell.hint ? <dd className="text-[11px] leading-4 text-muted-foreground">{cell.hint}</dd> : null}
         </div>

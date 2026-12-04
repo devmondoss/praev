@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ChevronDown, SearchX } from "lucide-react";
 
 import { GettingStarted } from "@/components/guide/getting-started";
+import { Welcome } from "@/components/guide/welcome";
 import { RadarCard } from "@/components/radar/radar-card";
 import { RadarFilters } from "@/components/radar/radar-filters";
 import { RadarSummary } from "@/components/radar/radar-summary";
@@ -23,9 +24,13 @@ import { loadRadar } from "@/server/radar";
 
 export default function RadarPage({ searchParams }: PageProps<"/">) {
   return (
-    <Suspense fallback={<RadarSkeleton />}>
-      <RadarResults searchParams={searchParams} />
-    </Suspense>
+    <>
+      {/* Fuera del Suspense y sin datos: la explicación se ve al instante, aunque el Radar tarde o falle. */}
+      <Welcome />
+      <Suspense fallback={<RadarSkeleton />}>
+        <RadarResults searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 
@@ -52,7 +57,7 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
   if (!result.ok) {
     return (
       <>
-        <h1 className="text-2xl font-bold">Radar</h1>
+        <h2 className="text-lg font-bold">Radar de preguntas</h2>
         <RadarFilters filters={filters} counts={new Map()} />
         <Notice title="Radar no disponible" body={result.message} />
       </>

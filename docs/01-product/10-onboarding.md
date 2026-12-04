@@ -1,6 +1,6 @@
 # Introducción de la primera visita
 
-**Estado:** P0; implementada (1 dic, ADR-036) · **Versión:** 1.2 · **Fecha:** 2026-12-01
+**Estado:** P0; implementada (1 dic, ADR-036) · **Versión:** 1.3 · **Fecha:** 2026-12-04
 
 Al abrir praev por primera vez aparece un diálogo con un carrusel de cuatro pasos. Reemplaza al párrafo de aviso que vivía en el pie de todas las páginas: el aviso legal ahora es el último paso y el pie solo conserva enlaces.
 
@@ -57,3 +57,14 @@ Sustituye las filas de wallet y fondos de la tabla anterior; los pasos 3 y 4 sig
 - **Diálogo de la cabecera:** dirección, saldo, copiar y pedir XLM si hace falta, desconectar.
 - **Qué guarda praev:** nada. Lo único que persiste es lo del kit y las marcas de la guía, en el navegador de la persona.
 - Pruebas: `tests/unit/wallet-session.test.ts`, `funding.test.ts`, `guide.test.ts`. **Pendiente de verificar a mano:** con una wallet real, que la sesión recuperada firme y que Horizon/Friendbot respondan desde el móvil.
+
+## Claridad de propósito y de uso (4 dic)
+
+Problema detectado al revisar la plataforma: la portada abría con «Radar» y un contador, sin decir qué es praev ni qué hacer; la jerga (ancla, sellar, Brier, skill) no se explicaba y la pregunta no indicaba el siguiente paso. Cambios, sin tocar contrato, API ni datos:
+
+- **Portada «¿Qué es praev?»** ([welcome.tsx](../../src/components/guide/welcome.tsx)): una frase de propósito, un ejemplo concreto («¿subirá el dólar mañana?», «¿lloverá en Piura?»), el recorrido en tres pasos ([welcome.ts](../../src/lib/welcome.ts)), un solo botón principal («Ver preguntas abiertas») y la aclaración «sin apuestas ni dinero». Vive fuera del Suspense y no depende de la base: se ve aunque el Radar falle. Se puede plegar. Ahora es el `h1` de la portada; el Radar pasa a `h2`.
+- **Caja «Qué hacer aquí»** en cada pregunta ([question-guide.tsx](../../src/components/question/question-guide.tsx)): según el estado (abierta, cerrada, resuelta, invalidada) dice qué se puede hacer ahora; en una DEMO avisa que no cuenta en rankings reales.
+- **Tooltips «?»** ([hint.tsx](../../src/components/ui/hint.tsx), Popover de Radix: toque, clic y teclado; Escape cierra) con definiciones en lenguaje llano de una sola fuente ([glossary.ts](../../src/lib/glossary.ts)): Ancla, Selladas/Consenso y Umbral en la pregunta; Brier y Skill en Makers y en el perfil.
+- **Makers** explica qué es un maker en su primera línea.
+
+Pruebas: `tests/unit/welcome.test.ts` (pasos, estados, aviso DEMO, glosario). Pendiente de verificar a mano: lector de pantalla y el «?» en un teléfono real.
