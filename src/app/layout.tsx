@@ -5,6 +5,7 @@ import { Onboarding } from "@/components/onboarding/onboarding";
 import { BottomNav } from "@/components/ui/bottom-nav";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { TypingWatch } from "@/components/ui/typing-watch";
 import { WalletBoot } from "@/components/wallet/wallet-boot";
 import { FRAME } from "@/lib/frame";
 import { THEME_KEY } from "@/lib/theme";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         <BottomNav />
         <Onboarding />
+        <TypingWatch />
         <WalletBoot />
       </body>
     </html>
