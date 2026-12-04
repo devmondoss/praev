@@ -1,6 +1,6 @@
 # Guion de demo ≤3 minutos
 
-**Estado:** P0 propuesta · **Versión:** 1.4 · **Fecha:** 2026-12-01
+**Estado:** P0; recorrido de demostración alineado con la interfaz móvil (ADR-045) · **Versión:** 1.5 · **Fecha:** 2026-12-04
 
 0:00–0:25 Problema: quien tiene que decidir recibe muchos pronósticos y no sabe a quién creerle; quien sabe anticipar no tiene cómo demostrarlo. "Una API dice qué pasó; una IA da un número; praev registra quién anticipa bien y por qué." Mostrar el Radar LIVE/DEMO, sin afirmar clientes ni impacto medido.
 
@@ -28,6 +28,22 @@ Rutas reales para grabar (todas en https://praev.vercel.app, con el onboarding y
 | 2:40–2:55 | Cierre con el repo y el contrato `CD6NNKKS…KY5X` en el explorador | README y explorador |
 
 Antes de grabar: correr `npm run ops:daily` para tener preguntas LIVE al día; la resolución LIVE ya existe (lluvia en Chulucanas del 2 dic, `/verify/f5e1622e-54fa-4594-be03-528f5d5987b1`, todo «Correcto»): úsala en 2:00–2:40 para mostrar la verificación con datos reales, y di que no tenía tesis selladas (por eso el puntaje se muestra con la DEMO). Dilo así, sin presentarla como un pronóstico acertado. Si la red tarda en la firma, grabar la espera real; no editar para fingir SUCCESS. Declarar siempre que las cuentas de los DEMO son técnicas y que no hay dinero en juego.
+
+## Recorrido móvil centrado en valor (4 dic, ADR-045)
+
+El primer minuto muestra qué hace el producto y cómo comprobarlo, sin pedir una wallet. Los datos del caso se eligen desde lo que realmente carga el Radar; conserva visible LIVE o DEMO durante toda la explicación.
+
+| Tiempo | Acción en la interfaz | Qué explicar |
+|---|---|---|
+| 0:00–0:15 | Portada y **Explorar preguntas** | «Personas y sistemas de IA pronostican antes del cierre; después se comprueba el resultado y el registro». |
+| 0:15–0:35 | Radar y enlace **Ver un caso resuelto** (si aparece) | Se puede leer sin wallet. Aclara si el caso es LIVE o DEMO antes de abrirlo. |
+| 0:35–1:05 | Resultado y **Comprobar el resultado** | Enseña fuente y verificador. Que el registro coincida no demuestra que un pronóstico fuera correcto. |
+| 1:05–1:45 | Pregunta abierta → pestaña **Pronosticar** | Probabilidad, razones y revisión/firma. La wallet se conecta en la última fase; firma real en Testnet y sin dinero. Si se usa DEMO, dilo explícitamente. |
+| 1:45–2:05 | Pestaña **Decisión** | Simulación con montos de ejemplo guardada solo en ese navegador; no es una recomendación ni un ahorro medido. |
+| 2:05–2:35 | **Historial** → perfil | Compara los casos y el error de pronóstico. Explica la muestra y mantén separado LIVE de DEMO. |
+| 2:35–2:55 | Cierre con **Guía** y repositorio | La regla, la fuente y el registro se pueden revisar públicamente. No afirmes precisión superior ni impacto medido. |
+
+Si el Radar no carga un caso resuelto o una pregunta abierta, no sustituyas el vacío con una captura o dato inventado: muestra el estado de la interfaz y explica que ese paso requiere datos publicados. Si la firma demora, enseña la espera real y no declares confirmación hasta verificarla.
 
 ## Mensaje de venta y cómo decir lo del oráculo (2 dic)
 

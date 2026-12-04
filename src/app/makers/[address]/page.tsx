@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ChevronDown, ExternalLink } from "lucide-react";
 import { Suspense } from "react";
 
 import { CATEGORIES, type CategoryId, isCategoryEnabled } from "@/domain/questions/categories";
@@ -63,13 +63,17 @@ async function Maker({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/makers" className="inline-flex w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
+      <Link href="/makers" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="size-3.5" />
-        Makers
+        Volver al historial
       </Link>
       <header className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">Historial del pronosticador</p>
         <h1 className="break-all text-xl font-bold">{shortAddress(address)}</h1>
-        <p className="break-all font-mono text-[11px] text-muted-foreground">{address}</p>
+        <details className="group w-fit">
+          <summary className="min-h-11 cursor-pointer text-xs text-link underline underline-offset-4">Ver dirección completa</summary>
+          <p className="break-all rounded-lg border bg-muted p-3 font-mono text-xs leading-5 text-muted-foreground">{address}</p>
+        </details>
       </header>
 
       <nav aria-label="Filtrar por tema" className="flex flex-wrap items-center gap-2">
@@ -80,8 +84,8 @@ async function Maker({
             <Link
               key={id}
               href={current ? `/makers/${address}` : `/makers/${address}?categoria=${id}`}
-              aria-current={current ? "true" : undefined}
-              className={cn("inline-flex h-9 items-center gap-1.5 whitespace-nowrap border px-2.5 text-xs font-semibold", current ? "border-foreground" : "border-transparent", TONE_CLASS[tone])}
+              aria-current={current ? "page" : undefined}
+              className={cn("inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold", current ? "border-foreground bg-card" : "border-transparent", TONE_CLASS[tone])}
             >
               <Icon aria-hidden="true" className="size-3.5" />
               {short}
@@ -91,10 +95,10 @@ async function Maker({
       </nav>
 
       {profile.stats.length === 0 ? (
-        <p className="border border-dashed p-6 text-center text-sm text-muted-foreground">Sin historial puntuado todavía.</p>
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Aún no hay resultados para mostrar en este perfil.</p>
       ) : (
         profile.stats.map((s) => (
-          <section key={s.mode} aria-label={`Métricas ${s.mode}`} className="flex flex-col gap-3">
+          <section key={s.mode} aria-label={`Métricas ${s.mode}`} className="flex flex-col gap-3 rounded-xl border bg-card p-3">
             <div className="flex items-center gap-2">
               <Badge variant={s.mode === "LIVE" ? "secondary" : "outline"} className={s.mode === "DEMO" ? "border-warning/40 bg-warning-soft text-warning" : ""}>
                 {s.mode}
@@ -104,31 +108,51 @@ async function Maker({
             </div>
             <StatGrid
               cells={[
-                { label: "Preguntas (n)", value: String(s.n), hint: s.provisional ? `Provisional: menos de ${profile.minSample}` : undefined, strong: true },
-                { label: "Brier", help: "brier", value: s.brier === null ? "—" : s.brier.toFixed(3).replace(".", ","), hint: "Menor es mejor" },
-                { label: "Skill vs ancla", help: "skill", value: s.skill === null ? "N/D" : `${(s.skill * 100).toFixed(0)} %`, hint: "Sobre el mismo subconjunto" },
+                { label: "Casos", value: String(s.n), hint: s.provisional ? `Provisional: menos de ${profile.minSample}` : "Preguntas resueltas", strong: true },
+                { label: "Error (Brier)", help: "brier", value: s.brier === null ? "—" : s.brier.toFixed(3).replace(".", ","), hint: "Menor es mejor" },
+                { label: "Mejora vs. referencia", help: "skill", value: s.skill === null ? "N/D" : `${(s.skill * 100).toFixed(0)} %`, hint: "Frente al punto de partida" },
               ]}
             />
-            <StatGrid
-              cells={[
-                {
-                  label: "Frente al consenso",
-                  value: s.versusConsensus ? signed(s.versusConsensus.edge) : "N/D",
-                  hint: s.versusConsensus ? `Tú ${brierText(s.versusConsensus.own)} · ellos ${brierText(s.versusConsensus.peer)} · n=${s.versusConsensus.n}` : "Aún sin otros humanos en tus preguntas",
-                },
-                {
-                  label: "Frente a la IA",
-                  value: s.versusAi ? signed(s.versusAi.edge) : "N/D",
-                  hint: s.versusAi ? `Tú ${brierText(s.versusAi.own)} · IA ${brierText(s.versusAi.peer)} · n=${s.versusAi.n}` : s.kind === "agent" ? "Este maker es la IA" : "La IA aún no sella en tus preguntas",
-                },
-                { label: "P&L de decisión", value: "N/D", hint: "Hipotético; lo calcula cada taker en su navegador" },
-              ]}
-            />
-            <p className="text-xs text-muted-foreground">Positivo = mejor que ellos (diferencia de Brier sobre las mismas preguntas).</p>
-            {s.calibration ? (
-              <div className="overflow-x-auto border">
+            <p className="text-xs leading-5 text-muted-foreground">
+              Aciertos: {s.hitRate === null ? "—" : formatBpsPercent(Math.round(s.hitRate * 10_000))} ({s.hits}/{s.decided}
+              {s.undecided > 0 ? `, ${s.undecided} sin inclinarse por SÍ o NO` : ""}).
+              {s.mode === "DEMO" ? " Ejemplo: no cuenta en rankings LIVE." : ""}
+            </p>
+            <details className="group rounded-lg border bg-background">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-semibold">
+                <span>Comparar con otras personas y la IA</span>
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="flex flex-col gap-3 border-t p-3">
+                <p className="text-xs leading-5 text-muted-foreground">La comparación usa preguntas que ambas partes pronosticaron. Un valor positivo indica menor error que el grupo comparado.</p>
+                <StatGrid
+                  cells={[
+                    {
+                      label: "Frente al consenso humano",
+                      value: s.versusConsensus ? signed(s.versusConsensus.edge) : "N/D",
+                      hint: s.versusConsensus ? `Tu error ${brierText(s.versusConsensus.own)} · grupo ${brierText(s.versusConsensus.peer)} · ${s.versusConsensus.n} preguntas` : "Aún no hay otros pronósticos humanos en común",
+                    },
+                    {
+                      label: "Frente a la IA",
+                      value: s.versusAi ? signed(s.versusAi.edge) : "N/D",
+                      hint: s.versusAi ? `Tu error ${brierText(s.versusAi.own)} · IA ${brierText(s.versusAi.peer)} · ${s.versusAi.n} preguntas` : s.kind === "agent" ? "Este perfil es de la IA" : "La IA aún no pronostica en estas preguntas",
+                    },
+                    { label: "Simulación", value: "Local", hint: "Cada persona calcula y guarda su decisión en su navegador" },
+                  ]}
+                />
+                <p className="text-xs leading-5 text-muted-foreground">Las preguntas LIVE y DEMO se mantienen separadas. La comparación con la IA solo aparece cuando hay preguntas en común. No se muestra un resultado económico agregado: la simulación de cada persona queda en su navegador.</p>
+              </div>
+            </details>
+            <details className="group rounded-lg border bg-background">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-semibold">
+                <span>Ver calibración</span>
+                <span aria-hidden="true" className="text-muted-foreground transition-transform group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="border-t p-3">
+              {s.calibration ? (
+              <div className="overflow-x-auto rounded-lg border">
                 <table className="w-full min-w-[22rem] text-xs">
-                  <caption className="border-b p-2 text-left font-semibold uppercase tracking-wider">Calibración</caption>
+                  <caption className="border-b p-2 text-left font-semibold">Cuando dijo esta probabilidad, cuántas veces pasó SÍ</caption>
                   <thead className="text-muted-foreground">
                     <tr>
                       <th scope="col" className="p-2 text-left font-normal">Dijiste</th>
@@ -150,12 +174,10 @@ async function Maker({
                 </table>
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">Calibración: se muestra desde {profile.minSample} preguntas; antes sería ruido.</p>
+              <p className="text-sm leading-5 text-muted-foreground">Se muestra al reunir {profile.minSample} preguntas resueltas. Con una muestra menor, el patrón sería poco fiable.</p>
             )}
-            <p className="text-xs text-muted-foreground">
-              Acierto: {s.hitRate === null ? "—" : formatBpsPercent(Math.round(s.hitRate * 10_000))} ({s.hits}/{s.decided}
-              {s.undecided > 0 ? `, ${s.undecided} con 50 % aparte` : ""}). {s.mode === "DEMO" ? "DEMO: no cuenta en rankings reales." : ""}
-            </p>
+              </div>
+            </details>
           </section>
         ))
       )}
@@ -175,13 +197,13 @@ async function Maker({
                   <span>v{h.seq}</span>
                   {h.scored ? (
                     <span>
-                      {formatBpsPercent(h.scored.probabilityBps)} → {h.scored.outcome === "YES" ? "SÍ" : "NO"} ({h.scored.mode})
+                      Pronóstico {formatBpsPercent(h.scored.probabilityBps)} · resultado {h.scored.outcome === "YES" ? "SÍ" : "NO"} · {h.scored.mode}
                     </span>
                   ) : (
                     <span>Aún sin puntuar</span>
                   )}
                   <a href={h.explorer} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-4">
-                    tx <ExternalLink aria-hidden="true" className="size-3" />
+                    Ver transacción <ExternalLink aria-hidden="true" className="size-3" />
                   </a>
                 </p>
               </li>

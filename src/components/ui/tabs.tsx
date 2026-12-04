@@ -25,7 +25,7 @@ export function PageTabs({ tabs, defaultTab, label }: { tabs: TabSpec[]; default
             key={tab.id}
             value={tab.id}
             className={cn(
-              "flex h-11 items-center justify-center gap-1.5 bg-background px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors",
+              "flex h-11 items-center justify-center gap-1.5 bg-background px-1 text-xs font-semibold text-muted-foreground transition-colors",
               "hover:bg-muted hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
             )}
           >

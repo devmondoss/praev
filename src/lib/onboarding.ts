@@ -1,30 +1,15 @@
 /**
- * Introducción de la primera visita (01-product/10-onboarding, ADR-036).
+ * Orientación de primera visita (01-product/10-onboarding, ADR-043).
  * Contenido y almacén puros: el componente solo los pinta.
  */
-export const ONBOARDING_KEY = "praev-onboarding-v2";
+export const ONBOARDING_KEY = "praev-onboarding-v3";
 
-export type OnboardingSlide = { id: "radar" | "seal" | "resolve" | "ready"; title: string; body: string };
+export type OnboardingSlide = { id: "intro"; title: string; body: string };
 
 export const ONBOARDING_SLIDES: readonly OnboardingSlide[] = [
   {
-    id: "radar",
-    title: "Elige una pregunta",
-    body: "Cada una tiene fecha de cierre y una fuente oficial.",
-  },
-  {
-    id: "seal",
-    title: "Da tu probabilidad y fírmala",
-    body: "Queda sellada en Stellar: nadie la copia ni la cambia.",
-  },
-  {
-    id: "resolve",
-    title: "Se resuelve y se verifica",
-    body: "Al cierre decide la fuente oficial. Cualquiera comprueba quién acertó.",
-  },
-  {
-    id: "ready",
-    title: "Antes de empezar",
+    id: "intro",
+    title: "Explora primero. Pronostica cuando quieras.",
     body: "praev no es una casa de apuestas ni reemplaza comunicados oficiales. Las preguntas DEMO son información de prueba. Todo funciona en Stellar Testnet.",
   },
 ];

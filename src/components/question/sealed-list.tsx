@@ -16,9 +16,9 @@ export function SealedList({ forecasts }: { forecasts: ForecastList }) {
   const n = forecasts.items.length;
   return (
     <section aria-labelledby="tesis" className="flex flex-col gap-3">
-      <SectionRule id="tesis" title={forecasts.revealed ? "Tesis reveladas" : "Tesis selladas"} count={String(n).padStart(2, "0")} />
+      <SectionRule id="tesis" title={forecasts.revealed ? "Pronósticos revelados" : "Pronósticos sellados"} count={String(n)} />
       {n === 0 ? (
-        <p className="border border-dashed p-4 text-sm text-muted-foreground">Todavía no hay tesis selladas en la cadena.</p>
+        <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">Todavía no hay pronósticos registrados.</p>
       ) : (
         <ul className="flex flex-col gap-px border bg-border">
           {forecasts.items.map((item) => (
@@ -41,9 +41,9 @@ export function SealedList({ forecasts }: { forecasts: ForecastList }) {
               {"thesis" in item ? (
                 <div className="flex flex-col gap-1 text-sm">
                   <p>
-                    <span className="font-heading text-lg font-bold">{(item.thesis.probabilityBps / 100).toFixed(1).replace(".", ",")} %</span>{" "}
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground">
-                      {item.thesis.kind === "agent" ? "IA" : "humano"}
+                    <span className="font-mono text-lg font-bold">{(item.thesis.probabilityBps / 100).toFixed(1).replace(".", ",")} %</span>{" "}
+                    <span className="text-xs text-muted-foreground">
+                      {item.thesis.kind === "agent" ? "IA" : "Persona"}
                     </span>
                   </p>
                   {item.thesis.factors.length > 0 ? (
@@ -67,8 +67,8 @@ export function SealedList({ forecasts }: { forecasts: ForecastList }) {
         </ul>
       )}
       {!forecasts.revealed ? (
-        <p className="text-xs leading-5 text-muted-foreground">
-          El contenido de cada tesis se mantiene sellado hasta el cierre; al cerrar se revela y se comprueba contra su compromiso en Stellar.
+        <p className="text-sm leading-5 text-muted-foreground">
+          Los pronósticos quedan ocultos hasta el cierre para que nadie copie a otra persona. Después se pueden revisar y comprobar en Stellar.
         </p>
       ) : null}
     </section>

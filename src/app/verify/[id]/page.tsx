@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Suspense } from "react";
 
-import { SectionRule } from "@/components/question/stat-grid";
 import { VerifyPanel } from "@/components/question/verify-panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DEPLOYMENT, explorerContractUrl } from "@/lib/stellar/deployment";
@@ -51,16 +50,17 @@ async function Verify({ params }: { params: PageProps<"/verify/[id]">["params"] 
   }));
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link href={`/q/${proof.questionId}`} className="inline-flex min-h-11 w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
+      <div className="flex flex-col gap-6">
+      <Link href={`/q/${proof.questionId}`} className="inline-flex min-h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="size-3.5" />
-        Pregunta
+        Volver a la pregunta
       </Link>
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">Verificar</h1>
+        <h1 className="text-2xl font-bold">Comprueba el registro</h1>
         <p className="text-sm leading-6 text-muted-foreground">
-          Tu navegador recalcula los hashes de la pregunta, de las tesis y de la resolución, y los compara con el contrato de praev en Stellar testnet. No tienes que confiar en nosotros.
+          Tu navegador compara la pregunta, los pronósticos publicados y el resultado con lo que está guardado en Stellar.
         </p>
+        <p className="text-sm leading-5 text-muted-foreground">Esto confirma que el registro coincide; no demuestra que el pronóstico fuera correcto.</p>
       </header>
 
       <VerifyPanel
@@ -78,22 +78,22 @@ async function Verify({ params }: { params: PageProps<"/verify/[id]">["params"] 
         revealed={revealed}
       />
 
-      <section aria-labelledby="fuentes" className="flex flex-col gap-3">
-        <SectionRule id="fuentes" title="Compruébalo tú mismo" />
-        <ul className="flex flex-col text-sm">
+      <details className="rounded-xl border bg-card">
+        <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-semibold">Otros datos públicos</summary>
+        <ul className="flex flex-col border-t px-4 py-2 text-sm">
           <li>
             <a href={explorerContractUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-link underline underline-offset-4">
-              Contrato en el explorador de Stellar
+              Ver contrato en Stellar
             </a>
           </li>
           <li>
             <a href={`/api/v1/proof/${proof.questionId}`} className="inline-flex min-h-11 items-center text-link underline underline-offset-4">
-              Prueba completa (JSON) con la spec y el manifest
+              Descargar datos de la prueba (JSON)
             </a>
           </li>
-          <li className="break-all font-mono text-[11px] text-muted-foreground">contrato {DEPLOYMENT.contractId}</li>
+          <li className="break-all py-2 font-mono text-xs text-muted-foreground">Contrato: {DEPLOYMENT.contractId}</li>
         </ul>
-      </section>
+      </details>
     </div>
   );
 }

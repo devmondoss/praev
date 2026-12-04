@@ -1,6 +1,6 @@
 # Pantalla Decision Forecast
 
-**Estado:** P0 · **Versión:** 1.6 · **Fecha:** 2026-12-01
+**Estado:** P0; detalle ordenado por tarea (ADR-045) · **Versión:** 1.7 · **Fecha:** 2026-12-04
 
 Detalle de arriba a abajo: título, categoría, país y estado; antes del cierre "N tesis selladas de M makers" y cuenta regresiva al revelado, después consenso + mediana humana + n + hora de corte; ancla histórica; gráfico de la serie oficial hasta el último dato publicado; brief de evidencia; quién la propuso (`requester`) y umbral de referencia; por qué importa (humano/económico), decisión potencial, regla de resolución expandible, tesis con autor, tipo, versión, hora y estado (selladas sin contenido antes del cierre; reveladas con probabilidad, factores, evidencia y señal de cambio después), formulario de tesis, simulador de decisión, resultado y pruebas. Mostrar fuente de resolución exacta e independiente de fuentes predictivas.
 
@@ -52,3 +52,11 @@ Sustituye el orden de una sola columna larga. Arriba, siempre: volver al Radar, 
 | 3. Revisa y firma | resumen con «Editar», «Más detalles · opcional» (ancla, evidencia, nota), wallet y fondos | se firma |
 
 Un indicador de tres fases deja volver a las anteriores y solo permite ir a una posterior si lo anterior está completo. Cada cambio de fase mueve el foco al título de la fase. Enter avanza (o firma en la última). Los valores viven en un solo estado: ir y volver no borra nada. **La wallet se pide en la última fase**: quien ya la tiene conectada no ve nada extra; quien no, la conecta ahí mismo. Lo que se sella y su validación no cambian.
+
+## Lectura guiada en cada sección (4 dic, ADR-045)
+
+- El enlace superior dice «Volver a preguntas». La cabecera conserva tema, LIVE/DEMO, estado, país, pregunta y cierre.
+- Las tres referencias se presentan como **Referencia**, **Pronósticos** o **Consenso**, y **Límite**. Cada término técnico conserva una explicación junto al control.
+- Si hay resultado, aparece antes de las pestañas. La acción principal lleva a **Comprobar el resultado**; hash, transacción y JSON quedan en «Ver registro técnico».
+- Las pestañas se llaman **Pronosticar / Pronósticos**, **Evidencia**, **Decisión** y **Verificar**. El formulario empieza con la probabilidad y presenta razones y firma en orden.
+- La evidencia, la regla completa y los datos técnicos permanecen accesibles, pero se pliegan cuando no hacen falta para la tarea actual.

@@ -14,14 +14,12 @@ import { DecisionSimulator } from "@/components/question/decision-simulator";
 import { SeriesChart } from "@/components/question/series-chart";
 import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
-import { QuestionGuide } from "@/components/question/question-guide";
 import { SectionRule, StatGrid } from "@/components/question/stat-grid";
 import { ThesisForm } from "@/components/question/thesis-form";
 import { categoryStyle, TONE_ACCENT } from "@/lib/category-style";
 import { categoryLabel, countryName, displayTitle, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
 import { ANCHOR_METHOD_LABEL, describeRule, formatBpsPercent, formatScaled, shortAddress } from "@/lib/question-view";
 import { cn } from "@/lib/utils";
-import { questionGuideKind } from "@/lib/welcome";
 import { ApiError } from "@/server/api/http";
 import { requestNow } from "@/server/clock";
 import { getDb } from "@/server/db/client";
@@ -71,12 +69,12 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
 
   return (
     <article aria-labelledby="titulo" className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <Link href="/" className="tap-44 inline-flex min-h-9 w-fit items-center gap-1 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
+      <Link href="/" className="tap-44 inline-flex min-h-11 w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft aria-hidden="true" className="size-3.5" />
-        Radar
+        Volver a preguntas
       </Link>
 
-      <header className={cn("flex flex-col gap-2.5 border border-l-4 bg-card p-3", TONE_ACCENT[categoryStyle(spec.category, categoryLabel(spec.category)).tone])}>
+      <header className={cn("flex flex-col gap-3 rounded-xl border border-l-4 bg-card p-4", TONE_ACCENT[categoryStyle(spec.category, categoryLabel(spec.category)).tone])}>
         <div className="flex items-center gap-3">
           <EventIcon category={spec.category} subcategory={spec.subcategory} className="size-10" />
           <div className="flex flex-col gap-1.5">
@@ -96,28 +94,32 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
             <span className="text-xs text-muted-foreground">{countryName(spec.country)}</span>
           </div>
         </div>
-        <h1 id="titulo" className="text-lg font-bold leading-snug">
+        <h1 id="titulo" className="text-xl font-bold leading-snug sm:text-2xl">
           {displayTitle(spec.title)}
         </h1>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           <span className="font-semibold text-foreground">{now < spec.closesAt ? `Cierra en ${distanceLabel(now, spec.closesAt)}` : "Cerró"}</span>
           {" · "}
           <time dateTime={new Date(spec.closesAt * 1000).toISOString()}>{formatPet(spec.closesAt)}</time>
         </p>
       </header>
 
-      {open ? null : <QuestionGuide kind={questionGuideKind(detail.status, open)} demo={demo} />}
+      {!open && detail.status === "OPEN" ? (
+        <p className="rounded-lg border bg-muted px-3 py-2 text-sm text-muted-foreground">
+          El plazo terminó. La pregunta espera la publicación de su fuente oficial.
+        </p>
+      ) : null}
 
       <StatGrid
         cells={[
           {
-            label: "Ancla",
+            label: "Referencia",
             help: "ancla",
             value: detail.anchor ? formatBpsPercent(detail.anchor.probabilityBps) : "—",
-            hint: detail.anchor ? "Punto de partida" : "Sin ancla",
+            hint: detail.anchor ? "Punto de partida, no pronóstico" : "Sin referencia",
           },
           {
-            label: detail.revealed ? "Consenso" : "Selladas",
+            label: detail.revealed ? "Consenso" : "Pronósticos",
             help: detail.revealed ? "consenso" : "selladas",
             value: detail.revealed
               ? detail.consensus
@@ -133,18 +135,26 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
               : "Se revela al cierre",
             strong: true,
           },
-          { label: "Umbral", help: "umbral", value: `${formatScaled(spec.thresholdScaled, spec.scale)}`, hint: spec.unit },
+          { label: "Límite", help: "umbral", value: `${formatScaled(spec.thresholdScaled, spec.scale)}`, hint: spec.unit },
         ]}
       />
 
-      {detail.resolution ? <ResolutionBlock resolution={detail.resolution} proofHref={`/api/v1/proof/${spec.id}`} /> : null}
+      {detail.resolution ? (
+        <ResolutionBlock
+          resolution={detail.resolution}
+          proofHref={`/api/v1/proof/${spec.id}`}
+          verifyHref={`/verify/${spec.id}`}
+          sourceLabel={`${spec.source.name} · ${spec.source.stationOrSeries}`}
+          demo={demo}
+        />
+      ) : null}
 
       <PageTabs
         label="Secciones de la pregunta"
         tabs={[
           {
             id: "tesis",
-            label: "Tesis",
+            label: open ? "Pronosticar" : "Pronósticos",
             badge: sealedBadge,
             content: (
               <>
@@ -164,7 +174,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
           },
           {
             id: "datos",
-            label: "Datos",
+            label: "Evidencia",
             content: (
               <>
                 {series ? <SeriesChart series={series} /> : null}
@@ -228,10 +238,10 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
           },
           {
             id: "prueba",
-            label: "Prueba",
+            label: "Verificar",
             content: (
               <section aria-labelledby="prueba" className="flex flex-col gap-3">
-                <SectionRule id="prueba" title="Prueba" />
+                <SectionRule id="prueba" title="Prueba pública" />
                 <ul className="flex flex-col gap-3 text-sm">
                   <li>
                     <a href={detail.proof.explorer.contract} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-link underline underline-offset-4">

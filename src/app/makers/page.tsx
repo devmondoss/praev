@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { PageIntro } from "@/components/ui/page-intro";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatBpsPercent, shortAddress } from "@/lib/question-view";
 import { cn } from "@/lib/utils";
@@ -18,12 +20,15 @@ import { DEPLOYMENT } from "@/lib/stellar/deployment";
 import { Hint } from "@/components/ui/hint";
 import type { GlossaryKey } from "@/lib/glossary";
 
-export const metadata: Metadata = { title: "Makers" };
+export const metadata: Metadata = { title: "Historial de pronósticos" };
 
 export default function MakersPage({ searchParams }: PageProps<"/makers">) {
   return (
     <>
-      <h1 className="text-2xl font-bold">Makers</h1>
+      <PageIntro
+        title="Historial de pronósticos"
+        lead="Compara cómo les fue a personas y sistemas de IA. Cada resultado se calcula con preguntas ya resueltas."
+      />
       <Suspense fallback={<Skeleton className="h-40 w-full" />}>
         <Makers searchParams={searchParams} />
       </Suspense>
@@ -43,30 +48,42 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
 
   return (
     <>
-      <p className="text-sm leading-6 text-muted-foreground">
-        Los makers son las personas (y los agentes de IA) que pronostican en praev. Aquí ves cómo les fue: su historial se recalcula desde la cadena, así que no hay que confiar en praev. LIVE y DEMO nunca se mezclan.
-      </p>
-      <nav aria-label="Modo" className="grid grid-cols-2 gap-px border bg-border">
+      <details className="group rounded-xl border bg-card">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold">
+          <span>Cómo leer estas métricas</span>
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="flex flex-col gap-2 border-t px-4 py-3 text-sm leading-5 text-muted-foreground">
+          <p>Los resultados se recalculan desde el registro público. LIVE y DEMO siempre se comparan por separado.</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li><strong className="text-foreground">Casos:</strong> preguntas resueltas que entran en la muestra.</li>
+            <li><strong className="text-foreground">Error (Brier):</strong> mide cuánto se alejó cada probabilidad; menor es mejor.</li>
+            <li><strong className="text-foreground">Aciertos:</strong> porcentaje de respuestas SÍ/NO correctas.</li>
+          </ul>
+          <p>Con menos de {result.minSample} casos, el perfil es provisional y no aparece en un ranking.</p>
+        </div>
+      </details>
+      <nav aria-label="Tipo de historial" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border">
         {(["LIVE", "DEMO"] as const).map((m) => (
           <Link
             key={m}
             href={m === "LIVE" ? "/makers" : "/makers?modo=DEMO"}
-            aria-current={mode === m ? "true" : undefined}
-            className={cn("bg-background py-3 text-center text-xs font-bold uppercase tracking-wider", mode === m && "bg-primary text-primary-foreground")}
+            aria-current={mode === m ? "page" : undefined}
+            className={cn("flex min-h-11 items-center justify-center bg-background px-2 text-center text-sm font-semibold", mode === m && "bg-primary text-primary-foreground")}
           >
-            {m}
+            {m === "LIVE" ? "LIVE · reales" : "DEMO · ejemplos"}
           </Link>
         ))}
       </nav>
       {result.items.length === 0 ? (
-        <p className="border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Sin historial {mode === "LIVE" ? "LIVE" : "DEMO"} todavía: los perfiles aparecen cuando haya preguntas resueltas con tesis reveladas.
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm leading-6 text-muted-foreground">
+          {mode === "LIVE" ? "Aún no hay perfiles LIVE." : "Aún no hay perfiles DEMO."} Aparecerán cuando haya preguntas resueltas con pronósticos revelados.
         </p>
       ) : (
-        <ul className="flex flex-col gap-px border bg-border">
+        <ul className="flex flex-col gap-px overflow-hidden rounded-xl border bg-border">
           {result.items.map((m) => (
             <li key={`${m.mode}:${m.address}`}>
-              <Link href={`/makers/${m.address}`} className="flex flex-col gap-2 bg-background p-3 hover:bg-muted">
+              <Link href={`/makers/${m.address}`} className="flex flex-col gap-3 bg-background p-4 hover:bg-muted">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-bold">{shortAddress(m.address)}</span>
                   <span className="flex gap-1">
@@ -74,20 +91,16 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
                     {m.provisional ? <Badge variant="outline" className="border-warning/50 text-warning">Provisional</Badge> : null}
                   </span>
                 </div>
-                <dl className="grid grid-cols-4 gap-2 text-xs">
-                  <Stat label="n" value={String(m.n)} />
-                  <Stat label="Brier" help="brier" value={m.brier === null ? "—" : m.brier.toFixed(3).replace(".", ",")} />
-                  <Stat label="Skill" help="skill" value={m.skill === null ? "—" : `${(m.skill * 100).toFixed(0)} %`} />
-                  <Stat label="Acierto" value={m.hitRate === null ? "—" : formatBpsPercent(Math.round(m.hitRate * 10_000))} />
+                <dl className="grid grid-cols-3 gap-3 text-xs">
+                  <Stat label="Casos" value={String(m.n)} />
+                  <Stat label="Error (Brier)" help="brier" value={m.brier === null ? "—" : m.brier.toFixed(3).replace(".", ",")} />
+                  <Stat label="Aciertos" value={m.hitRate === null ? "—" : formatBpsPercent(Math.round(m.hitRate * 10_000))} />
                 </dl>
               </Link>
             </li>
           ))}
         </ul>
       )}
-      <p className="text-xs leading-5 text-muted-foreground">
-        n &lt; {result.minSample}: «Provisional», sin ranking. Brier: menor es mejor. Skill: mejora frente al ancla histórica. No es un score universal ni rendimiento financiero.
-      </p>
     </>
   );
 }
@@ -95,7 +108,7 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
 function Stat({ label, value, help }: { label: string; value: string; help?: GlossaryKey }) {
   return (
     <div className="flex flex-col">
-      <dt className="flex items-center gap-0.5 text-[11px] uppercase tracking-wider text-muted-foreground">
+      <dt className="flex items-center gap-0.5 text-xs text-muted-foreground">
         {label}
         {help ? <Hint term={help} className="-my-1" /> : null}
       </dt>

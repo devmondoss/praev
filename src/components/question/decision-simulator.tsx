@@ -129,21 +129,21 @@ export function DecisionSimulator({
 
   return (
     <section aria-labelledby="decision" className="flex flex-col gap-4">
-      <SectionRule id="decision" title="Simulador de decisión" />
-      <p className="text-xs leading-5 text-muted-foreground">
-        Ficticio y local: tus montos no salen de este navegador. Supone que actuar cuesta C siempre y evita L completo si ocurre el evento. {DISCLAIMER}
+      <SectionRule id="decision" title="¿Cómo usarías esta probabilidad?" />
+      <p className="text-sm leading-5 text-muted-foreground">
+        Prueba con montos ficticios para ver cuándo tendría sentido revisar una decisión. El cálculo se queda en este navegador y no es una recomendación.
       </p>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-c`} className="text-xs font-semibold uppercase tracking-wider">
-            Coste de actuar (USD)
+          <Label htmlFor={`${uid}-c`} className="text-sm font-medium">
+            Costo de actuar (USD)
           </Label>
           <Input id={`${uid}-c`} inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} aria-invalid={!c.ok} className="h-11" />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-l`} className="text-xs font-semibold uppercase tracking-wider">
-            Pérdida evitable (USD)
+          <Label htmlFor={`${uid}-l`} className="text-sm font-medium">
+            Pérdida que evitarías (USD)
           </Label>
           <Input id={`${uid}-l`} inputMode="decimal" value={loss} onChange={(e) => setLoss(e.target.value)} aria-invalid={!l.ok} className="h-11" />
         </div>
@@ -160,12 +160,12 @@ export function DecisionSimulator({
           <p className="text-sm text-muted-foreground">{verdict.reason}</p>
         ) : (
           <>
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">
-              Umbral p* = C/L = <span className="font-bold text-foreground">{verdict.thresholdPercent} %</span>
+            <p className="text-sm text-muted-foreground">
+              Probabilidad mínima para revisar: <span className="font-bold text-foreground">{verdict.thresholdPercent} %</span>
               {verdict.thresholdBps > 10_000 ? " (ninguna probabilidad lo alcanza)" : ""}
             </p>
-            <p className="text-xs text-muted-foreground">
-              Probabilidad usada: <span className="font-bold text-foreground">{formatBpsPercent(probabilityBps)}</span> ·{" "}
+            <p className="text-sm text-muted-foreground">
+              Probabilidad de referencia: <span className="font-bold text-foreground">{formatBpsPercent(probabilityBps)}</span> ·{" "}
               {probabilitySource === "consensus" ? "consenso revelado" : "ancla histórica (aún no hay consenso)"}
             </p>
             <p className={cn("text-sm font-bold", verdict.kind === "review" && "text-link")}>{MESSAGE[verdict.kind]}</p>
@@ -176,17 +176,17 @@ export function DecisionSimulator({
 
       {probabilityBps !== null && c.ok && l.ok ? (
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-xs font-semibold uppercase tracking-wider">Guardar mi decisión</legend>
+          <legend className="mb-1 text-sm font-semibold">Guardar mi decisión</legend>
           <div className="grid grid-cols-3 gap-px border bg-border">
             {ACTIONS.map((a) => (
-              <label key={a.value} className={cn("flex min-h-11 cursor-pointer items-center justify-center bg-background px-1 text-center text-[11px] font-semibold uppercase tracking-wider has-[:checked]:bg-primary has-[:checked]:text-primary-foreground")}>
+            <label key={a.value} className={cn("flex min-h-11 cursor-pointer items-center justify-center bg-background px-1 text-center text-xs font-semibold has-[:checked]:bg-primary has-[:checked]:text-primary-foreground")}>
                 <input type="radio" name={`${uid}-a`} value={a.value} checked={action === a.value} onChange={() => setAction(a.value)} className="sr-only" />
                 {a.label}
               </label>
             ))}
           </div>
           <Input aria-label="Motivo (opcional)" maxLength={140} placeholder="Motivo (opcional, sin datos personales)" value={rationale} onChange={(e) => setRationale(e.target.value)} className="h-11" />
-          <Button type="button" onClick={save} className="w-fit font-bold uppercase tracking-wider">
+          <Button type="button" onClick={save} className="w-fit font-semibold">
             Guardar decisión
           </Button>
         </fieldset>

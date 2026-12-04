@@ -233,11 +233,11 @@ export function ThesisForm({
 
   return (
     <section aria-labelledby="tu-tesis" className="flex flex-col gap-4">
-      {/* La pestaña ya dice «Tesis» y las fases dicen «n/3»: el título queda solo para lectores de pantalla. */}
+      {/* Las fases ya dicen qué hacer; el título sigue disponible para lectores de pantalla. */}
       <h2 id="tu-tesis" className="sr-only">
-        Tu tesis, fase {step + 1} de {FORM_STEPS.length}
+        Tu pronóstico, paso {step + 1} de {FORM_STEPS.length}
       </h2>
-      {demo ? <p className="border border-warning/50 bg-warning-soft px-3 py-2 text-xs text-warning">Pregunta DEMO · no cuenta en rankings reales.</p> : null}
+      {demo ? <p className="rounded-lg border border-warning/50 bg-warning-soft px-3 py-2 text-sm text-warning">Ejemplo de prueba: no cuenta en los rankings.</p> : null}
 
       <Stepper step={step} values={values} onGo={goTo} />
 
@@ -258,7 +258,7 @@ export function ThesisForm({
             <span className="text-muted-foreground">{step + 1}. </span>
             {FORM_STEPS[step].title}
           </h3>
-          <p className="text-[13px] leading-5 text-muted-foreground">{FORM_STEPS[step].hint}</p>
+          <p className="text-sm leading-5 text-muted-foreground">{FORM_STEPS[step].hint}</p>
         </div>
 
         {step === 0 ? (
@@ -289,9 +289,9 @@ export function ThesisForm({
               value={[probabilityBps === null ? 500 : probabilityBps / 10]}
               onValueChange={([v]) => patch({ probability: bpsToPercent((v ?? 500) * 10) })}
             />
-            <div aria-hidden="true" className="flex justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
-              <span>0 · seguro NO</span>
-              <span>100 · seguro SÍ</span>
+            <div aria-hidden="true" className="flex justify-between text-xs text-muted-foreground">
+              <span>0 % · no ocurrirá</span>
+              <span>100 % · ocurrirá</span>
             </div>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Valores rápidos">
               {[10, 25, 50, 75, 90].map((v) => (
@@ -316,7 +316,8 @@ export function ThesisForm({
         {step === 1 ? (
           <div className="flex flex-col gap-5">
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-xs font-semibold uppercase tracking-wider">Factores (hasta 3)</legend>
+              <legend className="mb-1 text-sm font-medium">Razones que influyen (hasta 3)</legend>
+              <p className="text-sm leading-5 text-muted-foreground">Usa ↑ si hace más probable el SÍ y ↓ si lo hace menos probable.</p>
               {values.factors.map((factor, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <button
@@ -332,7 +333,7 @@ export function ThesisForm({
                     maxLength={120}
                     value={factor.label}
                     onChange={(e) => patch({ factors: values.factors.map((f, j) => (j === i ? { ...f, label: e.target.value } : f)) })}
-                    placeholder="Qué empuja tu estimación"
+                    placeholder="Ej.: sube el costo del transporte"
                     className="h-11"
                   />
                   {values.factors.length > 1 ? (
@@ -351,10 +352,10 @@ export function ThesisForm({
             </fieldset>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor={`${uid}-c`} className="text-xs font-semibold uppercase tracking-wider">
+              <Label htmlFor={`${uid}-c`} className="text-sm font-medium">
                 ¿Qué te haría cambiar de opinión?
               </Label>
-              <Textarea id={`${uid}-c`} maxLength={240} rows={2} value={values.changeMyMind} onChange={(e) => patch({ changeMyMind: e.target.value })} />
+              <Textarea id={`${uid}-c`} maxLength={240} rows={2} value={values.changeMyMind} onChange={(e) => patch({ changeMyMind: e.target.value })} placeholder="¿Qué dato te haría ajustar tu probabilidad?" />
             </div>
           </div>
         ) : null}
@@ -391,15 +392,15 @@ export function ThesisForm({
               </summary>
               <div className="flex flex-col gap-5 border-t p-3">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor={`${uid}-a`} className="text-xs font-semibold uppercase tracking-wider">
-                    Ancla (%) <span className="font-normal normal-case text-muted-foreground">· tu punto de partida</span>
+                <Label htmlFor={`${uid}-a`} className="text-sm font-medium">
+                    Referencia (%) <span className="font-normal text-muted-foreground">· opcional</span>
                   </Label>
                   <Input id={`${uid}-a`} inputMode="decimal" value={values.anchor} onChange={(e) => patch({ anchor: e.target.value })} className="h-11 w-24" />
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor={`${uid}-e`} className="text-xs font-semibold uppercase tracking-wider">
-                    Evidencia <span className="font-normal normal-case text-muted-foreground">· enlace HTTPS, opcional</span>
+                  <Label htmlFor={`${uid}-e`} className="text-sm font-medium">
+                    Fuente que apoya tu pronóstico <span className="font-normal text-muted-foreground">· opcional</span>
                   </Label>
                   <Input
                     id={`${uid}-e`}
@@ -413,7 +414,7 @@ export function ThesisForm({
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor={`${uid}-n`} className="text-xs font-semibold uppercase tracking-wider">
+                  <Label htmlFor={`${uid}-n`} className="text-sm font-medium">
                     Nota <span className="font-normal normal-case text-muted-foreground">· opcional</span>
                   </Label>
                   <Textarea id={`${uid}-n`} maxLength={500} rows={2} value={values.note} onChange={(e) => patch({ note: e.target.value })} />
@@ -462,20 +463,20 @@ export function ThesisForm({
           ) : null}
           <div className="flex gap-2">
             {step > 0 ? (
-              <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => goTo(step - 1)} className="font-bold uppercase tracking-wider">
-                <ArrowLeft aria-hidden="true" /> Atrás
+            <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => goTo(step - 1)} className="font-semibold">
+                <ArrowLeft aria-hidden="true" /> Anterior
               </Button>
             ) : null}
             {step < last ? (
-              <Button type="submit" size="lg" disabled={missingHere.length > 0} className="flex-1 font-bold uppercase tracking-wider">
-                Siguiente <ArrowRight aria-hidden="true" />
+              <Button type="submit" size="lg" disabled={missingHere.length > 0} className="flex-1 font-semibold">
+                Continuar <ArrowRight aria-hidden="true" />
               </Button>
             ) : address ? (
-              <Button type="submit" size="lg" disabled={busy || roleBlocked || progress.done < progress.total} className="flex-1 font-bold uppercase tracking-wider">
-                Firmar y sellar
+              <Button type="submit" size="lg" disabled={busy || roleBlocked || progress.done < progress.total} className="flex-1 font-semibold">
+                Firmar mi pronóstico
               </Button>
             ) : (
-              <Button type="button" size="lg" disabled={connecting} onClick={() => void connect()} className="flex-1 font-bold uppercase tracking-wider">
+              <Button type="button" size="lg" disabled={connecting} onClick={() => void connect()} className="flex-1 font-semibold">
                 <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar wallet"}
               </Button>
             )}
@@ -491,7 +492,7 @@ export function ThesisForm({
 /** Las tres fases como pestañas de progreso: las anteriores se pueden revisitar, las siguientes esperan a que la actual esté completa. */
 function Stepper({ step, values, onGo }: { step: number; values: FormValues; onGo: (target: number) => void }) {
   return (
-    <ol aria-label="Fases de la tesis" className="grid grid-cols-3 gap-px border bg-border text-center text-[11px] font-semibold uppercase tracking-wider">
+    <ol aria-label="Pasos del pronóstico" className="grid grid-cols-3 gap-px rounded-lg border bg-border text-center text-xs font-medium">
       {FORM_STEPS.map((item, i) => {
         const done = i < step && stepMissing(i, values).length === 0;
         const reachable = stepReachable(i, values);
@@ -502,7 +503,7 @@ function Stepper({ step, values, onGo }: { step: number; values: FormValues; onG
               disabled={!reachable || i === step}
               onClick={() => onGo(i)}
               className={cn(
-                "flex min-h-11 w-full items-center justify-center gap-1 px-1 py-2 disabled:cursor-default",
+              "flex min-h-11 w-full items-center justify-center gap-1 px-1 py-2 disabled:cursor-default",
                 i === step ? "bg-primary text-primary-foreground" : done ? "text-foreground" : "text-muted-foreground",
               )}
             >

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 
 import { SectionRule } from "@/components/question/stat-grid";
 import { PageIntro } from "@/components/ui/page-intro";
 import { DEPLOYMENT, explorerContractUrl } from "@/lib/stellar/deployment";
 
-export const metadata: Metadata = { title: "Metodología" };
+export const metadata: Metadata = { title: "Cómo funciona" };
 
 const STEPS: { id: string; title: string; body: string[] }[] = [
   {
@@ -68,16 +68,23 @@ const STEPS: { id: string; title: string; body: string[] }[] = [
 export default function MethodologyPage() {
   return (
     <>
-      <PageIntro title="Metodología" lead="Cómo se elige, se sella y se resuelve una pregunta, y qué límites tiene." />
+      <PageIntro title="Cómo funciona PRAEV" lead="Abre cada paso si quieres conocer los detalles de un pronóstico y su comprobación." />
 
       {STEPS.map((step) => (
-        <section key={step.id} id={step.id} aria-labelledby={`${step.id}-t`} className="flex flex-col gap-3">
-          <SectionRule id={`${step.id}-t`} title={step.title} />
-          {step.body.map((paragraph) => (
-            <p key={paragraph} className="text-sm leading-6">
-              {paragraph}
-            </p>
-          ))}
+        <section key={step.id} id={step.id} className="scroll-mt-20">
+          <details className="group rounded-xl border bg-card">
+            <summary id={`${step.id}-t`} className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold">
+              <span>{step.title}</span>
+              <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="flex flex-col gap-3 border-t px-4 py-4">
+              {step.body.map((paragraph) => (
+                <p key={paragraph} className="text-sm leading-6 text-muted-foreground">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </details>
         </section>
       ))}
 

@@ -1,6 +1,6 @@
 # Pantalla Radar
 
-**Estado:** P0; implementado sobre datos reales (HU-27) · **Versión:** 1.8 · **Fecha:** 2026-12-01
+**Estado:** P0; recorrido móvil de exploración y demostración (ADR-045) · **Versión:** 1.9 · **Fecha:** 2026-12-04
 
 Objetivo: entender en menos de 20 segundos qué futuro merece atención. Encabezado: “Anticipa lo que importa” + subtítulo sobre consecuencias y pruebas; banner testnet. Filtros `LIVE / DEMO / todos`, estado (abierta/resuelta), dominio clima/abastecimiento. 1–3 tarjetas reales si están validadas, más fixture identificado; no rellenar catálogo con falsos datos.
 
@@ -46,3 +46,12 @@ Cada sección muestra las cuatro primeras tarjetas y un «Ver N más» (un `<det
 ## La pregunta como protagonista (2 dic, ADR-039)
 
 La tarjeta lleva un borde lateral del color del tema y un icono de evento en un recuadro tintado junto a las etiquetas; el título ocupa todo el ancho en grande y, debajo, una franja gris con el cierre y la señal («Sin tesis aún», «N selladas»). El país ya no se repite en la tarjeta (está en el detalle).
+
+## Recorrido legible y un caso para explorar (4 dic, ADR-045)
+
+- La portada empieza con el propósito del producto y dos acciones: **Explorar preguntas** y **Cómo funciona**. Leer y comprobar siguen disponibles sin wallet.
+- Un enlace lleva a una pregunta resuelta para mostrar el recorrido completo. Se elige desde los datos cargados; su etiqueta LIVE o DEMO sigue visible y el enlace no fabrica un caso.
+- Los títulos de sección explican qué lista se ve: «Preguntas LIVE» y «Ejemplos DEMO». La nota DEMO recuerda que son datos de prueba y no cuentan en rankings reales.
+- El estado permanece a la vista; el filtro por tema se pliega y muestra el tema activo en su título. Los enlaces conservan los filtros en la URL.
+- Se muestran tres preguntas por grupo antes de **Ver N más**. El control sigue disponible abierto para poder plegar la lista.
+- Las tarjetas conservan pregunta, categoría, estado, hora de cierre y señal. Los bordes son redondeados y el título ocupa el área táctil completa.

@@ -59,14 +59,16 @@ export function VerifyPanel({ proof, revealed }: { proof: ProofInput; revealed: 
   }, [run]);
 
   const verified = state === "done" && allVerified(checks);
-  const failed = state === "done" && !verified;
+  const failed = state === "done" && checks.some((check) => check.status === "fail");
+  const passedCount = checks.filter((check) => check.status === "ok").length;
+  const notApplicableCount = checks.filter((check) => check.status === "na").length;
 
   return (
     <section aria-label="Resultado de la verificación" className="flex flex-col gap-4">
       <div
         aria-live="polite"
         className={cn(
-          "flex items-center gap-3 border p-4",
+          "flex items-center gap-3 rounded-xl border p-4",
           verified && "bg-primary text-primary-foreground",
           failed && "border-destructive/60 bg-destructive/10 text-destructive",
         )}
@@ -74,45 +76,52 @@ export function VerifyPanel({ proof, revealed }: { proof: ProofInput; revealed: 
         {state === "running" || state === "idle" ? <Loader2 aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" /> : <ShieldCheck aria-hidden="true" className="size-5" />}
         <p className="text-sm font-bold">
           {state === "running" || state === "idle"
-            ? "Verificando contra el contrato de Stellar…"
+            ? "Comprobando el registro en Stellar…"
             : state === "error"
               ? "No se pudo completar la verificación"
               : verified
-                ? "Todo coincide con lo anclado en la cadena"
-                : "Hay diferencias: no confíes en esta prueba"}
+                ? notApplicableCount > 0
+                  ? `Las comprobaciones disponibles coinciden (${passedCount} correctas; ${notApplicableCount} no aplican).`
+                  : `El registro coincide (${passedCount} comprobaciones correctas).`
+                : `${checks.filter((check) => check.status === "fail").length} comprobación(es) no coinciden.`}
         </p>
       </div>
-      {error ? <p className="border border-destructive/50 p-3 text-xs text-destructive">{error} Reintenta en unos segundos.</p> : null}
+      {error ? <p className="rounded-lg border border-destructive/50 p-3 text-sm text-destructive">{error} Reintenta en unos segundos.</p> : null}
 
       {checks.length > 0 ? (
-        <ul className="flex flex-col gap-px border bg-border">
-          {checks.map((c) => {
-            const Icon = ICON[c.status];
-            return (
-              <li key={c.id} className="flex items-start gap-3 bg-background p-3">
-                <span
-                  className={cn(
-                    "mt-0.5 flex size-5 shrink-0 items-center justify-center border",
-                    c.status === "ok" && "border-primary bg-primary text-primary-foreground",
-                    c.status === "fail" && "border-destructive bg-destructive text-background",
-                    c.status === "na" && "text-muted-foreground",
-                  )}
-                >
-                  <Icon aria-hidden="true" className="size-3.5" />
-                  <span className="sr-only">{c.status === "ok" ? "Correcto" : c.status === "fail" ? "Falló" : "No aplica todavía"}</span>
-                </span>
-                <div className="flex min-w-0 flex-col gap-1">
-                  <p className="text-sm font-semibold leading-snug">{c.label}</p>
-                  {c.detail ? <p className="break-all font-mono text-[11px] text-muted-foreground">{c.detail}</p> : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <details open={failed} className="rounded-xl border bg-card">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-semibold">
+            Ver las {checks.length} comprobaciones técnicas
+          </summary>
+          <ul className="flex flex-col gap-px border-t bg-border">
+            {checks.map((c) => {
+              const Icon = ICON[c.status];
+              return (
+                <li key={c.id} className="flex items-start gap-3 bg-background p-3">
+                  <span
+                    className={cn(
+                      "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border",
+                      c.status === "ok" && "border-primary bg-primary text-primary-foreground",
+                      c.status === "fail" && "border-destructive bg-destructive text-background",
+                      c.status === "na" && "text-muted-foreground",
+                    )}
+                  >
+                    <Icon aria-hidden="true" className="size-3.5" />
+                    <span className="sr-only">{c.status === "ok" ? "Correcto" : c.status === "fail" ? "Falló" : "No aplica todavía"}</span>
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <p className="text-sm font-medium leading-snug">{c.label}</p>
+                    {c.detail ? <p className="break-all font-mono text-xs text-muted-foreground">{c.detail}</p> : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
       ) : null}
 
-      <Button variant="outline" onClick={() => void run()} disabled={state === "running"} className="w-fit font-bold uppercase tracking-wider">
-        Verificar de nuevo
+      <Button variant="outline" onClick={() => void run()} disabled={state === "running"} className="w-fit font-semibold">
+        Volver a comprobar
       </Button>
     </section>
   );

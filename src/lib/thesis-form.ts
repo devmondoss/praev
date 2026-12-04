@@ -40,9 +40,9 @@ export function completeness(values: FormValues): Completeness {
 
 /** Las tres fases del formulario: estimar, razonar, revisar y firmar. */
 export const FORM_STEPS = [
-  { id: "estimacion", short: "Estimación", title: "Tu estimación", hint: "¿Qué tan probable es que la respuesta sea SÍ?" },
-  { id: "razones", short: "Razones", title: "Tus razones", hint: "Qué empuja tu número y qué te haría cambiarlo." },
-  { id: "firma", short: "Firma", title: "Revisa y firma", hint: "Se sella en Stellar hasta el cierre." },
+  { id: "estimacion", short: "Probabilidad", title: "¿Qué probabilidad le das?", hint: "Estima la posibilidad de que la respuesta sea SÍ." },
+  { id: "razones", short: "Razones", title: "Explica tu pronóstico", hint: "Menciona una razón y qué dato te haría cambiarlo." },
+  { id: "firma", short: "Revisar", title: "Revisa y firma", hint: "Tu pronóstico se mantiene oculto hasta el cierre." },
 ] as const;
 
 /** Lo que falta para poder pasar de una fase a la siguiente (vacío = se puede avanzar). La última fase no pide nada propio. */

@@ -40,7 +40,7 @@ export function RadarCard({ question, phase, now }: { question: RadarQuestion; p
   return (
     <article
       className={cn(
-        "relative flex flex-col border border-l-4 bg-card transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:border-foreground",
+        "relative flex flex-col overflow-hidden rounded-xl border border-l-4 bg-card transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:border-foreground",
         TONE_ACCENT[tone],
       )}
     >

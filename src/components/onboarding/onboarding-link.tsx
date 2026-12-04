@@ -18,7 +18,7 @@ export function OnboardingLink() {
 /** Botón secundario para volver a ver la introducción (portada). */
 export function OnboardingButton() {
   return (
-    <Button type="button" variant="outline" onClick={openOnboarding} className="uppercase tracking-wider">
+    <Button type="button" variant="outline" onClick={openOnboarding}>
       Cómo funciona
     </Button>
   );

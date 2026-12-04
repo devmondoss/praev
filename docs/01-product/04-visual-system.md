@@ -1,6 +1,6 @@
 # Sistema visual y responsive
 
-**Estado:** P0; shell y Radar rediseñados móvil primero (ADR-032) · **Versión:** 2.6 · **Fecha:** 2026-12-04
+**Estado:** P0; lectura y acciones guiadas por tarea (ADR-045) · **Versión:** 2.7 · **Fecha:** 2026-12-04
 
 Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-034): JetBrains Mono para todo; números tabulares. Tokens con nombres shadcn en dos temas (ADR-033; valores en `src/app/globals.css`). Oscuro: background #0F100D, card #1A1B17, foreground #F2F4EA, primary #E4FB52 (lima) con texto #12130D. Claro: background #F3F4EE, card #FFFFFF, foreground #14150F, primary #171A10 (tinta) con texto lima #E4FB52. Extras: `link` (texto de acento: lima en oscuro, #455800 en claro), warning y warning-soft. Verificar contraste WCAG AA; no depender solo de color.
 
@@ -94,3 +94,13 @@ Auditada en producción a 360 y 390 px con un navegador sin interfaz (Playwright
 - **Teclado:** `TypingWatch` marca `<html data-typing="true">` mientras un campo de texto tiene el foco y la barra inferior se oculta (`[html[data-typing=true]_&]:hidden`); casillas, botones y el deslizador no cuentan. Al pasar de fase, el título recibe `scroll-mt-28` para no quedar bajo la cabecera y las pestañas pegajosas.
 - **Guardas:** `tests/unit/mobile-ux.test.ts` impide textos menores de 11 px, botones menores de 44 px y la pérdida de `.tap-44` o de la barra oculta.
 - **Pendiente de verificar a mano:** teclado real en iOS y Android (el comportamiento de la barra fija con el teclado varía por navegador), firma con wallet en un teléfono, zoom 200 % y lector de pantalla. La verificación en navegador cubrió los componentes cambiados con un lienzo de prueba, no el flujo completo con datos ni con wallet.
+
+## Lectura clara y ayuda junto a la tarea (4 dic, ADR-045)
+
+Esta es la guía visual vigente para los cambios de lectura; las secciones anteriores conservan el registro de decisiones previas.
+
+- **Tipografía:** texto y títulos con una familia proporcional del sistema. JetBrains Mono se reserva para números, fechas, direcciones, hashes y datos técnicos.
+- **Jerarquía:** una acción principal y el contexto necesario aparecen primero. Ayuda de detalle se presenta en controles desplegables; la información de prueba y las limitaciones permanecen visibles cuando afectan a la decisión.
+- **Formas:** las tarjetas y los grupos de información usan radios suaves (`--radius: 0.75rem`) y títulos en caja normal. Se quitan los adornos de terminal como `//` y las mayúsculas con tracking cuando no aportan significado.
+- **Móvil primero:** el marco, las pestañas inferiores y los objetivos táctiles de 44 px se conservan. Los controles plegables mantienen una acción visible para abrir y cerrar su contenido.
+- **Contraste y estado:** no cambian tokens, significado LIVE/DEMO ni las etiquetas de estado. El color no sustituye el texto.

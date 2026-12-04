@@ -20,9 +20,9 @@ describe("contenido", () => {
     expect(last.body).toContain("Stellar Testnet");
   });
 
-  it("son 4 pasos con id único y sin porcentajes ni cifras inventadas", () => {
-    expect(ONBOARDING_SLIDES).toHaveLength(4);
-    expect(new Set(ONBOARDING_SLIDES.map((s) => s.id)).size).toBe(4);
+  it("la orientación cabe en una pantalla y no inventa cifras", () => {
+    expect(ONBOARDING_SLIDES).toHaveLength(1);
+    expect(new Set(ONBOARDING_SLIDES.map((s) => s.id)).size).toBe(1);
     for (const s of ONBOARDING_SLIDES) expect(`${s.title} ${s.body}`).not.toMatch(/%|\d/);
   });
 });

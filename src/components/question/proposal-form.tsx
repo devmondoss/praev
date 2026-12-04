@@ -80,9 +80,9 @@ export function ProposalForm() {
   if (phase === "done" && sentId) {
     return (
       <div className="flex flex-col gap-2 border bg-primary p-4 text-primary-foreground">
-        <p className="font-heading text-xl font-bold">Propuesta enviada.</p>
-        <p className="text-xs leading-5 opacity-90">
-          Quedó firmada con tu cuenta ({address ? shortAddress(address) : ""}). El curador la revisa: si la acepta, la publica como pregunta con su fuente oficial y su ancla. No se movió dinero.
+        <p className="font-heading text-xl font-bold">Pregunta enviada.</p>
+        <p className="text-sm leading-5 opacity-90">
+          El equipo revisará tu propuesta. Si se acepta, se publicará con una regla y una fuente oficial. No se movió dinero.
         </p>
         <p className="break-all font-mono text-[11px] opacity-80">id {sentId}</p>
       </div>
@@ -93,15 +93,23 @@ export function ProposalForm() {
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
         void send();
       }}
     >
+      <p className="text-sm leading-5 text-muted-foreground">
+        Piensa en tres cosas: qué quieres saber, a quién afecta y cómo se comprobaría la respuesta.
+      </p>
+
+      <div className="flex flex-col gap-1">
+        <h2 className="text-base font-semibold">1. La pregunta</h2>
+        <p className="text-sm text-muted-foreground">Empieza por el tema, el lugar y una pregunta que pueda responderse con SÍ o NO.</p>
+      </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-semibold uppercase tracking-wider">Categoría</legend>
+        <legend className="mb-1 text-sm font-medium">Tema</legend>
         <div className="grid grid-cols-2 gap-px border bg-border">
           {categories.map((id) => (
             <label key={id} className="flex min-h-11 cursor-pointer items-center justify-center bg-background px-2 text-center text-xs font-bold has-[:checked]:bg-primary has-[:checked]:text-primary-foreground">
@@ -130,47 +138,55 @@ export function ProposalForm() {
 
       <div className="grid grid-cols-[5rem_1fr] gap-3">
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-co`} className="text-xs font-semibold uppercase tracking-wider">País</Label>
+          <Label htmlFor={`${uid}-co`} className="text-sm font-medium">País (código de 2 letras)</Label>
           <Input id={`${uid}-co`} maxLength={2} value={values.country} onChange={(e) => patch({ country: e.target.value.toUpperCase() })} className="h-11 uppercase" />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-re`} className="text-xs font-semibold uppercase tracking-wider">Región <span className="font-normal normal-case text-muted-foreground">· opcional</span></Label>
+          <Label htmlFor={`${uid}-re`} className="text-sm font-medium">Región <span className="font-normal text-muted-foreground">· opcional</span></Label>
           <Input id={`${uid}-re`} maxLength={120} value={values.region} onChange={(e) => patch({ region: e.target.value })} className="h-11" />
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${uid}-q`} className="text-xs font-semibold uppercase tracking-wider">Tu pregunta</Label>
+        <Label htmlFor={`${uid}-q`} className="text-sm font-medium">Tu pregunta</Label>
         <Textarea id={`${uid}-q`} rows={2} maxLength={200} value={values.question} onChange={(e) => patch({ question: e.target.value })} placeholder="¿El tipo de cambio del BCRP del 10 dic será mayor que 3,500?" />
       </div>
 
+      <div className="flex flex-col gap-1">
+        <h2 className="text-base font-semibold">2. La decisión</h2>
+        <p className="text-sm text-muted-foreground">Explica qué cambiarías según la respuesta y a quién le importa.</p>
+      </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${uid}-d`} className="text-xs font-semibold uppercase tracking-wider">¿Qué decisión informa?</Label>
+        <Label htmlFor={`${uid}-d`} className="text-sm font-medium">¿Qué harías según la respuesta?</Label>
         <Textarea id={`${uid}-d`} rows={3} maxLength={500} value={values.decisionContext} onChange={(e) => patch({ decisionContext: e.target.value })} placeholder="Decidir si compro dólares antes del pago a mi proveedor o espero." />
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${uid}-b`} className="text-xs font-semibold uppercase tracking-wider">¿A quién afecta?</Label>
+        <Label htmlFor={`${uid}-b`} className="text-sm font-medium">¿A quién afecta?</Label>
         <Input id={`${uid}-b`} maxLength={120} value={values.beneficiary} onChange={(e) => patch({ beneficiary: e.target.value })} className="h-11" placeholder="Importadores con pagos en dólares" />
       </div>
 
+      <div className="flex flex-col gap-1">
+        <h2 className="text-base font-semibold">3. Cómo se comprueba</h2>
+        <p className="text-sm text-muted-foreground">Sugiere una fuente pública y una fecha que todavía sirva para decidir.</p>
+      </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${uid}-s`} className="text-xs font-semibold uppercase tracking-wider">Fuente oficial sugerida</Label>
-        <Input id={`${uid}-s`} maxLength={300} value={values.sourceSuggestion} onChange={(e) => patch({ sourceSuggestion: e.target.value })} className="h-11" placeholder="BCRP, serie PD04638PD" />
+        <Label htmlFor={`${uid}-s`} className="text-sm font-medium">¿Dónde se puede comprobar?</Label>
+        <Input id={`${uid}-s`} maxLength={300} value={values.sourceSuggestion} onChange={(e) => patch({ sourceSuggestion: e.target.value })} className="h-11" placeholder="BCRP, SENAMHI u otra fuente oficial" />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-r`} className="text-xs font-semibold uppercase tracking-wider">Umbral de referencia (%)</Label>
+          <Label htmlFor={`${uid}-r`} className="text-sm font-medium">Probabilidad mínima para revisar (%)</Label>
           <Input id={`${uid}-r`} inputMode="decimal" value={values.referencePercent} onChange={(e) => patch({ referencePercent: e.target.value })} className="h-11" placeholder="55" />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${uid}-f`} className="text-xs font-semibold uppercase tracking-wider">Decidir antes de</Label>
+          <Label htmlFor={`${uid}-f`} className="text-sm font-medium">¿Hasta cuándo te sirve decidir?</Label>
           <Input id={`${uid}-f`} type="date" value={values.decideBy} onChange={(e) => patch({ decideBy: e.target.value })} className="h-11" />
         </div>
       </div>
-      <p className="text-xs leading-5 text-muted-foreground">
-        El umbral de referencia es la razón coste de actuar / pérdida evitable, en porcentaje (p. ej. 55). Nunca escribas montos, correos ni teléfonos: la propuesta será pública y el servidor los rechaza.
+      <p className="rounded-lg border bg-muted p-3 text-sm leading-5 text-muted-foreground">
+        El porcentaje marca cuándo revisarías tu decisión (por ejemplo, 55 %). La propuesta será pública: no incluyas datos personales ni montos reales.
       </p>
 
       <div aria-live="polite" className="flex flex-col gap-2">
@@ -190,14 +206,17 @@ export function ProposalForm() {
           <p className="text-xs text-muted-foreground">
             Wallet <span className="font-semibold text-foreground">{shortAddress(address)}</span> · Testnet
           </p>
-          <Button type="submit" size="lg" disabled={busy} className={cn("font-bold uppercase tracking-wider")}>
+          <Button type="submit" size="lg" disabled={busy} className={cn("font-semibold")}>
             Firmar y enviar propuesta
           </Button>
         </div>
       ) : (
-        <Button type="button" size="lg" disabled={connecting} onClick={() => void connect()} className="font-bold uppercase tracking-wider">
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-muted-foreground">Para enviar, tu wallet firma el mensaje. No es una transacción ni un pago.</p>
+          <Button type="button" size="lg" disabled={connecting} onClick={() => void connect()} className="font-semibold">
           <Wallet aria-hidden="true" /> {connecting ? "Conectando…" : "Conectar wallet"}
-        </Button>
+          </Button>
+        </div>
       )}
     </form>
   );

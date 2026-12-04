@@ -1,6 +1,6 @@
 # Pantallas Makers, perfil del maker y verificador
 
-**Estado:** P0 · **Versión:** 1.3 · **Fecha:** 2026-12-01
+**Estado:** P0; historial legible sin ocultar las métricas (ADR-045) · **Versión:** 1.4 · **Fecha:** 2026-12-04
 
 Makers: tabla `autor`, `tipo declarado` (humano / IA), `categoría`, `horizonte`, `n`, `Brier`, `skill frente al ancla`, `acierto` y etiqueta de suficiencia.
 
@@ -25,3 +25,11 @@ Cada cohorte (LIVE o DEMO) del perfil añade, además de n, Brier, skill y acier
 - **Filtro por tema:** `?categoria=` en la página y `?category=` en la API, para estadísticas y pares. El filtro por horizonte queda fuera del MVP (no hay una definición de horizonte comparable con tan pocas preguntas).
 
 Pruebas: `tests/unit/reputation.test.ts` (pares, calibración con su mínimo) y `makers-api.test.ts` (campos nuevos y filtro).
+
+## Historial de pronosticadores y detalle progresivo (4 dic, ADR-045)
+
+- La ruta pública se titula **Historial de pronósticos**; LIVE aparece como «reales» y DEMO como «ejemplos», con la separación y las etiquetas de modo intactas.
+- La lista prioriza tres datos: casos resueltos, error Brier (con explicación disponible al tocar «?») y aciertos. La muestra, Brier y la etiqueta provisional se explican en «Cómo leer estas métricas».
+- El perfil muestra primero casos, error, mejora frente a la referencia y aciertos. Las comparaciones con humanos/IA y la calibración se abren a pedido.
+- La dirección completa queda plegada. Se mantienen historial, modo, filtro por categoría y enlace a la transacción pública.
+- El P&L de decisión sigue marcado como no disponible en el perfil porque cada persona guarda su simulación en su navegador.
