@@ -166,7 +166,7 @@ export function DecisionSimulator({
             </p>
             <p className="text-sm text-muted-foreground">
               Probabilidad de referencia: <span className="font-bold text-foreground">{formatBpsPercent(probabilityBps)}</span> ·{" "}
-              {probabilitySource === "consensus" ? "consenso revelado" : "ancla histórica (aún no hay consenso)"}
+              {probabilitySource === "consensus" ? "consenso revelado" : "probabilidad histórica (aún no hay consenso)"}
             </p>
             <p className={cn("text-sm font-bold", verdict.kind === "review" && "text-link")}>{MESSAGE[verdict.kind]}</p>
             <p className="text-xs text-muted-foreground">Pérdida esperada si no actúas: {formatCents(verdict.expectedLossCents)} USD (no es un ahorro probado).</p>

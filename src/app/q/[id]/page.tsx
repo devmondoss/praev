@@ -131,7 +131,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
             hint: detail.revealed
               ? detail.consensus
                 ? `Mediana de ${detail.consensus.n}${detail.humanConsensus ? ` · humanos ${formatBpsPercent(detail.humanConsensus.medianBps)}` : ""}`
-                : "Sin tesis reveladas"
+                : "Sin pronósticos revelados"
               : "Se revela al cierre",
             strong: true,
           },

@@ -22,7 +22,7 @@ import { findDeploymentId } from "@/server/db/deployments";
 import { postgresDb } from "@/server/db/sql";
 import { getServerEnv } from "@/server/env";
 
-export const metadata: Metadata = { title: "Perfil del maker" };
+export const metadata: Metadata = { title: "Perfil del pronosticador" };
 
 export default function MakerPage({ params, searchParams }: PageProps<"/makers/[address]">) {
   return (
@@ -157,7 +157,7 @@ async function Maker({
                     <tr>
                       <th scope="col" className="p-2 text-left font-normal">Dijiste</th>
                       <th scope="col" className="p-2 text-right font-normal">Pasó SÍ</th>
-                      <th scope="col" className="p-2 text-right font-normal">Tesis</th>
+                      <th scope="col" className="p-2 text-right font-normal">Pronósticos</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -185,7 +185,7 @@ async function Maker({
       <section aria-labelledby="historial" className="flex flex-col gap-3">
         <SectionRule id="historial" title="Historial" count={String(profile.history.length).padStart(2, "0")} />
         {profile.history.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Sin tesis selladas.</p>
+          <p className="text-sm text-muted-foreground">Sin pronósticos sellados.</p>
         ) : (
           <ul className="flex flex-col gap-px border bg-border">
             {profile.history.map((h) => (

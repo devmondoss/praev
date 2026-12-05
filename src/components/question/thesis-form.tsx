@@ -213,9 +213,9 @@ export function ThesisForm({
   if (phase === "confirmed" && receipt) {
     return (
       <section aria-labelledby="tu-tesis" className="flex flex-col gap-3">
-        <SectionRule id="tu-tesis" title="Tesis sellada" />
+        <SectionRule id="tu-tesis" title="Pronóstico sellado" />
         <div className="flex flex-col gap-3 border bg-primary p-4 text-primary-foreground">
-          <p className="font-heading text-xl font-bold">Listo: tu tesis quedó sellada.</p>
+          <p className="font-heading text-xl font-bold">Listo: tu pronóstico quedó sellado.</p>
           <p className="text-xs leading-5 opacity-90">
             Contrato y red: Stellar testnet. Nadie puede verla ni cambiarla hasta el cierre; luego se revela junto a tu dirección ({shortAddress(receipt.thesis.forecaster)}).
           </p>
@@ -225,7 +225,7 @@ export function ThesisForm({
           <Button variant="secondary" onClick={() => downloadReceipt(receipt.thesis, receipt.txHash)} className="w-fit font-bold uppercase tracking-wider">
             <Download aria-hidden="true" /> Descargar recibo
           </Button>
-          <p className="text-[11px] leading-4 opacity-80">Guarda el recibo: contiene tu sal y te permite revelar tu tesis aunque praev falle.</p>
+          <p className="text-[11px] leading-4 opacity-80">Guarda el recibo: contiene tu sal y te permite revelar tu pronóstico aunque praev falle.</p>
         </div>
       </section>
     );

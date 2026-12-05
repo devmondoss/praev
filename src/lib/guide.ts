@@ -59,7 +59,7 @@ export function guideSteps({ address, funding, flags, sealedAddresses, practice,
     },
     {
       id: "seal",
-      title: "Sella tu primera tesis",
+      title: "Sella tu primer pronóstico",
       hint: "Elige una pregunta, pon tu probabilidad y firma.",
       cta: practice ? "Ir a la pregunta" : "Elegir una pregunta",
       href: practice ? `/q/${practice.id}#tu-tesis` : "/#preguntas",

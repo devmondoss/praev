@@ -4,16 +4,16 @@
  */
 export const GLOSSARY = {
   ancla: {
-    term: "Ancla",
-    text: "Punto de partida: cuántas veces pasó algo parecido antes. No es un pronóstico.",
+    term: "Probabilidad histórica",
+    text: "Cuántas veces pasó algo parecido antes. Es un punto de partida, no un pronóstico.",
   },
   tesis: {
-    term: "Tesis",
+    term: "Pronóstico",
     text: "Tu probabilidad de SÍ y tus razones.",
   },
   selladas: {
-    term: "Selladas",
-    text: "Tesis ya guardadas en Stellar. Su contenido se oculta hasta el cierre.",
+    term: "Pronósticos sellados",
+    text: "Pronósticos ya guardados en Stellar. Su contenido se oculta hasta el cierre.",
   },
   consenso: {
     term: "Consenso",
@@ -25,7 +25,7 @@ export const GLOSSARY = {
   },
   sellar: {
     term: "Sellar",
-    text: "Guardar una huella de tu tesis en Stellar antes del cierre, sin mostrarla.",
+    text: "Guardar una huella de tu pronóstico en Stellar antes del cierre, sin mostrarla.",
   },
   brier: {
     term: "Brier",
@@ -33,7 +33,7 @@ export const GLOSSARY = {
   },
   skill: {
     term: "Skill",
-    text: "Cuánto mejoras frente al ancla. Positivo es bueno.",
+    text: "Cuánto mejoras frente a la probabilidad histórica. Positivo es bueno.",
   },
   provisional: {
     term: "Provisional",

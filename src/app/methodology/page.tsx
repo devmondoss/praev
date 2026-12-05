@@ -19,9 +19,9 @@ const STEPS: { id: string; title: string; body: string[] }[] = [
   },
   {
     id: "tesis",
-    title: "2 · Cómo se sella una tesis",
+    title: "2 · Cómo se sella un pronóstico",
     body: [
-      "Quien pronostica escribe su probabilidad, un punto de partida (el ancla), hasta tres factores, su evidencia y qué le haría cambiar de opinión. Todo eso se une con una sal aleatoria de 32 bytes y se calcula su SHA-256: ese compromiso es lo único que va a la cadena. El contrato nunca ve la probabilidad.",
+      "Quien pronostica escribe su probabilidad, un punto de partida (la probabilidad histórica), hasta tres factores, su evidencia y qué le haría cambiar de opinión. Todo eso se une con una sal aleatoria de 32 bytes y se calcula su SHA-256: ese compromiso es lo único que va a la cadena. El contrato nunca ve la probabilidad.",
       "Solo se puede sellar antes del cierre y solo con la propia wallet: nadie publica por otro. Cada cambio de opinión es una versión nueva; las anteriores se conservan.",
     ],
   },
@@ -29,8 +29,8 @@ const STEPS: { id: string; title: string; body: string[] }[] = [
     id: "revelado",
     title: "3 · Cuándo se revela",
     body: [
-      "Hasta el cierre solo se ve cuántas tesis hay selladas. El reloj es el de la cadena (el cierre del último ledger indexado), no el del navegador ni el del servidor. Al cerrar se revelan las tesis y cualquiera comprueba que cada una abre su compromiso. El consenso es la mediana de la última versión de cada maker, y la mediana humana se muestra aparte.",
-      "Si praev fallara, quien selló su tesis conserva un recibo con su sal y puede revelarla por su cuenta.",
+      "Hasta el cierre solo se ve cuántos pronósticos hay sellados. El reloj es el de la cadena (el cierre del último ledger indexado), no el del navegador ni el del servidor. Al cerrar se revelan los pronósticos y cualquiera comprueba que cada uno abre su compromiso. El consenso es la mediana de la última versión de cada pronosticador, y la mediana humana se muestra aparte.",
+      "Si praev fallara, quien selló su pronóstico conserva un recibo con su sal y puede revelarla por su cuenta.",
     ],
   },
   {
@@ -43,16 +43,16 @@ const STEPS: { id: string; title: string; body: string[] }[] = [
   },
   {
     id: "ancla",
-    title: "5 · El ancla histórica",
+    title: "5 · La probabilidad histórica",
     body: [
       "Antes del cierre se fija una frecuencia histórica calculada con la misma fuente: en tipo de cambio, la fracción de los últimos 250 días hábiles en que el valor subió lo que exige el umbral; en lluvia, la fracción de ventanas iguales del historial de la estación que superaron el umbral. Con menos de 30 casos se muestra un control de 50 % etiquetado. No es un pronóstico: es el punto de partida contra el que se mide cada tesis.",
     ],
   },
   {
     id: "perfil",
-    title: "6 · El perfil de cada maker",
+    title: "6 · El historial de cada pronosticador",
     body: [
-      "Se recalcula desde la cadena y las tesis reveladas; no existe una reputación editable. Brier: error cuadrático medio (menor es mejor). Skill: cuánto mejora frente al ancla en las mismas preguntas. Acierto: con 50 % exacto aparte. Las preguntas invalidadas, canceladas o sin resolver no puntúan, y LIVE y DEMO nunca se mezclan. Con menos de 20 preguntas el perfil es «Provisional» y no hay ranking.",
+      "Se recalcula desde la cadena y los pronósticos revelados; no existe una reputación editable. Brier: error cuadrático medio (menor es mejor). Skill: cuánto mejora frente a la probabilidad histórica en las mismas preguntas. Acierto: con 50 % exacto aparte. Las preguntas invalidadas, canceladas o sin resolver no puntúan, y LIVE y DEMO nunca se mezclan. Con menos de 20 preguntas el perfil es «Provisional» y no hay ranking.",
     ],
   },
   {
@@ -68,7 +68,7 @@ const STEPS: { id: string; title: string; body: string[] }[] = [
 export default function MethodologyPage() {
   return (
     <>
-      <PageIntro title="Cómo funciona PRAEV" lead="Abre cada paso si quieres conocer los detalles de un pronóstico y su comprobación." />
+      <PageIntro title="Cómo funciona praev" lead="Abre cada paso si quieres conocer los detalles de un pronóstico y su comprobación." />
 
       {STEPS.map((step) => (
         <section key={step.id} id={step.id} className="scroll-mt-20">
@@ -107,6 +107,9 @@ export default function MethodologyPage() {
             </a>
           </li>
         </ul>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Otras preguntas citan su propia fuente oficial: APN (puertos), IGP y ENFEN (clima y sismos), SUNAT, MINSA-CDC, Defensoría del Pueblo, NOAA CPC y la Reserva Federal vía FRED. Cada ficha nombra la suya.
+        </p>
       </section>
 
       <section id="verificar" aria-labelledby="verificar-titulo" className="flex flex-col gap-3">
