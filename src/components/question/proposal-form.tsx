@@ -1,7 +1,7 @@
 "use client";
 
 import { Wallet } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,8 @@ type Phase = "idle" | "signing" | "sending" | "done";
 /** Hora actual en segundos (fuera del render: la propuesta lleva la hora del navegador para evitar repeticiones). */
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-export function ProposalForm() {
+/** `preset`: pregunta ya armada con botones; los campos quedan plegados para quien quiera ajustarlos. */
+export function ProposalForm({ preset }: { preset?: ProposalValues } = {}) {
   const uid = useId();
   const categories = enabledCategoryIds();
   const { address, connecting } = useWallet();
@@ -28,7 +29,7 @@ export function ProposalForm() {
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [sentId, setSentId] = useState<string | null>(null);
-  const [values, setValues] = useState<ProposalValues>({
+  const [values, setValues] = useState<ProposalValues>(preset ?? {
     category: categories[0] ?? "",
     subcategory: categories[0] ? (enabledSubcategories(categories[0])[0]?.id ?? "") : "",
     country: "PE",
@@ -100,10 +101,7 @@ export function ProposalForm() {
         void send();
       }}
     >
-      <p className="text-sm leading-5 text-muted-foreground">
-        Piensa en tres cosas: qué quieres saber, a quién afecta y cómo se comprobaría la respuesta.
-      </p>
-
+      <Fields folded={preset !== undefined}>
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold">1. La pregunta</h2>
         <p className="text-sm text-muted-foreground">Empieza por el tema, el lugar y una pregunta que pueda responderse con SÍ o NO.</p>
@@ -189,6 +187,8 @@ export function ProposalForm() {
         El porcentaje marca cuándo revisarías tu decisión (por ejemplo, 55 %). La propuesta será pública: no incluyas datos personales ni montos reales.
       </p>
 
+      </Fields>
+
       <div aria-live="polite" className="flex flex-col gap-2">
         {busy ? <p className="border bg-muted p-3 text-xs">{phase === "signing" ? "Firma el mensaje en tu wallet (no se envía ninguna transacción)." : "Enviando la propuesta…"}</p> : null}
         {message ? <p className="border border-destructive/50 p-3 text-xs text-destructive">{message}</p> : null}
@@ -219,5 +219,15 @@ export function ProposalForm() {
         </div>
       )}
     </form>
+  );
+}
+
+function Fields({ folded, children }: { folded: boolean; children: ReactNode }) {
+  if (!folded) return <div className="flex flex-col gap-6">{children}</div>;
+  return (
+    <details className="rounded-xl border bg-card">
+      <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-semibold">Ajustar el texto a mano</summary>
+      <div className="flex flex-col gap-6 border-t p-4">{children}</div>
+    </details>
   );
 }

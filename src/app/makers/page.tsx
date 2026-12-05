@@ -27,7 +27,7 @@ export default function MakersPage({ searchParams }: PageProps<"/makers">) {
     <>
       <PageIntro
         title="Historial de pronósticos"
-        lead="Compara cómo les fue a personas y sistemas de IA. Cada resultado se calcula con preguntas ya resueltas."
+        lead="Quién acertó, entre personas e IA."
       />
       <Suspense fallback={<Skeleton className="h-40 w-full" />}>
         <Makers searchParams={searchParams} />
@@ -39,12 +39,20 @@ export default function MakersPage({ searchParams }: PageProps<"/makers">) {
 async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["searchParams"] }) {
   await connection();
   const raw = (await searchParams)["modo"];
-  const mode = raw === "DEMO" ? "DEMO" : "LIVE";
+  const asked = raw === "DEMO" || raw === "LIVE" ? raw : null;
   const db = postgresDb(getDb());
   const deploymentId = await findDeploymentId(db, DEPLOYMENT);
-  const result = deploymentId
-    ? (await refreshIfStale(db, deploymentId, { rpcUrl: getServerEnv().STELLAR_RPC_URL }), await listMakersApi(db, deploymentId, new URLSearchParams({ mode })))
-    : { mode, minSample: 20, items: [] };
+  if (deploymentId) await refreshIfStale(db, deploymentId, { rpcUrl: getServerEnv().STELLAR_RPC_URL });
+  const list = async (m: "LIVE" | "DEMO") =>
+    deploymentId ? listMakersApi(db, deploymentId, new URLSearchParams({ mode: m })) : { mode: m, minSample: 20, items: [] };
+  let result = await list(asked ?? "LIVE");
+  let mode: "LIVE" | "DEMO" = asked ?? "LIVE";
+  // Sin historiales reales y sin haber elegido pestaña, se muestran los ejemplos, dicho con todas las letras.
+  const sample = asked === null && result.items.length === 0;
+  if (sample) {
+    result = await list("DEMO");
+    mode = "DEMO";
+  }
 
   return (
     <>
@@ -67,7 +75,7 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
         {(["LIVE", "DEMO"] as const).map((m) => (
           <Link
             key={m}
-            href={m === "LIVE" ? "/makers" : "/makers?modo=DEMO"}
+            href={`/makers?modo=${m}`}
             aria-current={mode === m ? "page" : undefined}
             className={cn("flex min-h-11 items-center justify-center bg-background px-2 text-center text-sm font-semibold", mode === m && "bg-primary text-primary-foreground")}
           >
@@ -75,6 +83,11 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
           </Link>
         ))}
       </nav>
+      {sample && result.items.length > 0 ? (
+        <p className="rounded-xl border border-warning/50 bg-card p-3 text-sm leading-5">
+          Aún no hay historiales reales. <strong>Así se verá</strong>, con ejemplos DEMO que no cuentan en ningún ranking.
+        </p>
+      ) : null}
       {result.items.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-6 text-center text-sm leading-6 text-muted-foreground">
           <p>
@@ -92,16 +105,18 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
             <li key={`${m.mode}:${m.address}`}>
               <Link href={`/makers/${m.address}`} className="flex flex-col gap-3 bg-background p-4 hover:bg-muted">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold">{shortAddress(m.address)}</span>
+                  <span className="text-sm font-bold">
+                    {m.kind === "agent" ? "IA" : "Persona"} <span className="font-mono text-xs font-normal text-muted-foreground">{shortAddress(m.address)}</span>
+                  </span>
                   <span className="flex gap-1">
-                    <Badge variant="outline">{m.kind === "agent" ? "IA" : "Humano"}</Badge>
+                    {m.mode === "DEMO" ? <Badge variant="outline">DEMO</Badge> : null}
                     {m.provisional ? <Badge variant="outline" className="border-warning/50 text-warning">Provisional</Badge> : null}
                   </span>
                 </div>
                 <dl className="grid grid-cols-3 gap-3 text-xs">
-                  <Stat label="Casos" value={String(m.n)} />
-                  <Stat label="Error (Brier)" help="brier" value={m.brier === null ? "—" : m.brier.toFixed(3).replace(".", ",")} />
+                  <Stat label="Acertó" value={m.decided === 0 ? "—" : `${m.hits} de ${m.decided}`} />
                   <Stat label="Aciertos" value={m.hitRate === null ? "—" : formatBpsPercent(Math.round(m.hitRate * 10_000))} />
+                  <Stat label="Error (Brier)" help="brier" value={m.brier === null ? "—" : m.brier.toFixed(3).replace(".", ",")} />
                 </dl>
               </Link>
             </li>

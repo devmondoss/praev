@@ -21,7 +21,7 @@ praev convierte hechos con consecuencias reales en preguntas que se responden co
 
 Leer y verificar no requiere wallet.
 
-1. Abre [praev.vercel.app](https://praev.vercel.app) y elige una pregunta de «Destacadas».
+1. Abre [praev.vercel.app](https://praev.vercel.app), pasa o salta la introducción de tres pasos y elige una pregunta de «Destacadas».
 2. Comprueba un resultado real sin confiar en nosotros: [`/verify`](https://praev.vercel.app/verify/023c01c3-9a87-4e4d-a7ff-6d72d2dc3e9a) recalcula los hashes en tu navegador y los compara con el contrato (tipo de cambio del BCRP).
 3. Mira un ciclo completo con pronósticos revelados, etiquetado [DEMO](https://praev.vercel.app/q/ebbc4982-f6a8-4d82-9caf-97a41ef44fae), y el [historial](https://praev.vercel.app/makers?modo=DEMO) que deja.
 4. Para firmar un pronóstico necesitas una wallet de Stellar en **Testnet** (Freighter, hoy llamada Varial, xBull, LOBSTR…); la app ofrece XLM de prueba si tu cuenta no tiene. La firma con wallet real aún figura como no probada de punta a punta (ver [Limitaciones](#limitaciones-a-la-fecha-de-entrega)).

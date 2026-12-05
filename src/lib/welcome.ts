@@ -24,19 +24,14 @@ export function questionGuideKind(status: string, open: boolean): QuestionGuideK
 
 /**
  * Franja de confianza de la portada (ADR-046): lo primero que lee un jurado o una persona nueva.
- * El aviso «sin apuestas» deja de vivir solo en el cuadro de «Cómo funciona».
  */
 export const TRUST_POINTS = ["Sin apuestas", "Fuentes oficiales", "Stellar Testnet"] as const;
-export const NO_BETS_LINE = "Nadie pone dinero sobre un resultado.";
-export const WALLET_LINE = "Puedes leer y verificar sin conectar una wallet.";
+export const HOME_TITLE = "¿Qué va a pasar?";
 
 /**
- * Titular, ejemplo y recorrido de la portada (ADR-048): con una pregunta concreta y tres pasos se
- * entiende de qué trata sin leer la metodología.
+ * Titular y recorrido en tres pasos (ADR-048, ADR-049): los usan la Guía y la vista previa al compartir.
  */
 export const HERO_TITLE = "Pronósticos antes. Pruebas después.";
-export const HERO_SUBTITLE =
-  "¿Subirá el dólar? ¿Lloverá en Piura? Sella tu pronóstico en Stellar antes de que pase. Una fuente oficial decide quién acertó.";
 export const HERO_STEPS = [
   { title: "Pronosticas", body: "Tu probabilidad y tus razones." },
   { title: "Queda sellado", body: "Oculto hasta el cierre y sin cambios después." },

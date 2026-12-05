@@ -36,14 +36,12 @@ El diálogo conserva el aviso obligatorio y aclara tres cosas: se puede explorar
 
 La sesión de Stellar Wallets Kit puede recuperarse desde la información guardada por el propio kit en el navegador. PRAEV no almacena la wallet en su base de datos. La conexión no autentica ni mueve dinero; la firma ocurre al confirmar una propuesta o pronóstico. XLM y Stellar Testnet son de prueba.
 
+## Introducción en la primera visita (4 dic, ADR-049; reemplaza lo anterior sobre apertura)
+
+Tres pasos: «Di qué va a pasar», «Queda sellado antes» y «Una fuente oficial decide», este último con el aviso legal completo. «Sin apuestas» se ve en los tres. Se abre sola solo en la portada y solo la primera vez (`praev.intro.v1` en `localStorage`); «Saltar», «Ver preguntas» o cerrar la marcan como vista. Sin almacenamiento disponible no se abre sola. «Cómo funciona» y el «?» la reabren desde el primer paso.
+
 ## Código y revisión
 
-- Contenido y estado: `src/lib/onboarding.ts`; vista: `src/components/onboarding/onboarding.tsx`.
-- Ayuda de uso: `src/components/guide/getting-started.tsx`; reapertura desde `src/components/onboarding/onboarding-link.tsx` y `src/components/guide/guide-link.tsx`.
-- El test existente de onboarding mantiene el aviso obligatorio y verifica que la orientación tenga una sola pantalla: `tests/unit/onboarding.test.ts`.
+- Contenido y almacén: `src/lib/onboarding.ts`; vista: `src/components/onboarding/onboarding.tsx`.
+- Pruebas: `tests/unit/onboarding.test.ts` (aviso legal, tres pasos, primera visita y almacenamiento bloqueado).
 - Sigue pendiente revisar con lector de pantalla y teclado móvil reales. No se declara completada esa revisión manual.
-
-## Sin modal automático (4 dic, ADR-046)
-
-La orientación **no se abre sola** en la primera visita: tapaba el titular y el aviso «sin apuestas» solo se leía al final. Ahora el aviso vive siempre a la vista en la portada (franja «Sin apuestas · Fuentes oficiales · Stellar Testnet» y «Nadie pone dinero sobre un resultado»; textos en `src/lib/welcome.ts`). El cuadro con el aviso legal completo se abre a pedido con «Cómo funciona» o el «?» de la cabecera. `createOnboardingStore()` ya no guarda marca en `localStorage`; `tests/unit/onboarding.test.ts` exige que nazca cerrado.
-

@@ -3,12 +3,9 @@ import Link from "next/link";
 
 import { ArrowRight, ChevronDown, SearchX } from "lucide-react";
 
-import { GettingStarted } from "@/components/guide/getting-started";
-import { Badge } from "@/components/ui/badge";
 import { Welcome } from "@/components/guide/welcome";
 import { RadarCard } from "@/components/radar/radar-card";
 import { RadarFilters } from "@/components/radar/radar-filters";
-import { RadarSummary } from "@/components/radar/radar-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   countByCategory,
@@ -17,7 +14,6 @@ import {
   parseRadarFilters,
   phaseOf,
   type RadarQuestion,
-  radarSummary,
   selectRadar,
 } from "@/lib/radar";
 import { DatabaseNotConfiguredError, getDb } from "@/server/db/client";
@@ -67,7 +63,6 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
     );
   }
 
-  const summary = radarSummary(result.questions, now);
   // Los conteos de los mosaicos siguen estado y modo, no la categoría elegida.
   const facets = selectRadar(result.questions, { mode: filters.mode, state: filters.state, category: "all" }, now);
   const categoryCounts = countByCategory(facets);
@@ -89,40 +84,21 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
 
   return (
     <>
-      <RadarSummary open={summary.open} nextClosesAt={summary.nextClosesAt} now={now} />
-      {resolvedExample ? (
-        <div id="caso-resuelto" className="flex flex-col gap-1">
-          <Link
-            href={`/q/${resolvedExample.id}`}
-            className="group flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-foreground"
-          >
-            <span className="flex min-w-0 flex-col gap-1">
-              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                Ver un caso resuelto
-                <Badge variant={resolvedExample.spec.mode === "DEMO" ? "outline" : "secondary"}>
-                  {resolvedExample.spec.mode}
-                </Badge>
-              </span>
-              <span className="text-xs leading-5 text-muted-foreground">
-                {(resolvedExample.sealedMakers ?? 0) > 0
-                  ? "Compara los pronósticos con el resultado y la prueba."
-                  : "Mira el resultado y comprueba la fuente oficial."}
-              </span>
-            </span>
-            <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-          <Link
-            href={`/verify/${verifyExample?.id ?? resolvedExample.id}`}
-            className="inline-flex min-h-11 w-fit items-center gap-1.5 px-1 text-sm font-semibold text-link underline underline-offset-4"
-          >
-            Comprobar un resultado real en tu navegador
-            <ArrowRight aria-hidden="true" className="size-3.5" />
-          </Link>
-        </div>
-      ) : null}
       {/* Destacadas primero: lo que un recién llegado debería ver antes de buscar o filtrar. */}
       <div id="preguntas" className="flex scroll-mt-20 flex-col gap-6">
-        {featured.length > 0 ? <Section id="radar-destacadas" title="Destacadas" note={FEATURED_NOTE} questions={featured} now={now} /> : null}
+        {featured.length > 0 ? <Section id="radar-destacadas" title="Destacadas" questions={featured} now={now} /> : null}
+        {defaultView && resolvedExample ? (
+          <p id="caso-resuelto" className="flex flex-wrap gap-x-5 text-sm font-semibold">
+            <Link href={`/q/${resolvedExample.id}`} className="inline-flex min-h-11 items-center gap-1.5 text-link underline underline-offset-4">
+              Ver un caso resuelto{resolvedExample.spec.mode === "DEMO" ? " (DEMO)" : ""}
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </Link>
+            <Link href={`/verify/${verifyExample?.id ?? resolvedExample.id}`} className="inline-flex min-h-11 items-center gap-1.5 text-link underline underline-offset-4">
+              Comprobar un resultado
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </Link>
+          </p>
+        ) : null}
         <RadarFilters filters={filters} counts={categoryCounts} subcategoryCounts={subcategoryCounts} />
         {selected.length === 0 ? (
           <Notice
@@ -155,12 +131,10 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
           </details>
         )
       ) : null}
-      <GettingStarted />
     </>
   );
 }
 
-const FEATURED_NOTE = "Fáciles de entender y con más de un día para pronosticar.";
 const DEMO_NOTE = "Datos de prueba: sirven para ver el ciclo completo y no cuentan en rankings reales.";
 /** Tarjetas a la vista antes de «Ver N más»: la lista corta evita el scroll largo. */
 const VISIBLE = 3;

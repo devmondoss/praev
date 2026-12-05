@@ -1,7 +1,7 @@
 // Introducción a pedido: contenido (incluido el aviso legal) y almacén.
 import { describe, expect, it, vi } from "vitest";
 
-import { createOnboardingStore, ONBOARDING_SLIDES } from "@/lib/onboarding";
+import { createOnboardingStore, INTRO_KEY, ONBOARDING_SLIDES } from "@/lib/onboarding";
 
 describe("contenido", () => {
   it("el aviso legal está en el último paso, completo", () => {
@@ -12,21 +12,55 @@ describe("contenido", () => {
     expect(last.body).toContain("Stellar Testnet");
   });
 
-  it("la orientación cabe en una pantalla y no inventa cifras", () => {
-    expect(ONBOARDING_SLIDES).toHaveLength(1);
-    expect(new Set(ONBOARDING_SLIDES.map((s) => s.id)).size).toBe(1);
-    for (const s of ONBOARDING_SLIDES) expect(`${s.title} ${s.body}`).not.toMatch(/%|\d/);
+  it("son tres pasos cortos y no inventan cifras", () => {
+    expect(ONBOARDING_SLIDES.map((s) => s.id)).toEqual(["predict", "seal", "resolve"]);
+    for (const s of ONBOARDING_SLIDES) {
+      expect(`${s.title} ${s.body}`).not.toMatch(/%|\d/);
+      expect(s.title.length).toBeLessThanOrEqual(32);
+    }
   });
 });
 
+const memory = () => {
+  const data = new Map<string, string>();
+  return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+};
+
 describe("almacén", () => {
-  it("no se abre solo: la primera visita ve el titular y la franja «sin apuestas», no un modal (ADR-046)", () => {
-    const store = createOnboardingStore();
-    expect(store.isOpen()).toBe(false);
+  it("se abre sola solo en la primera visita y recuerda que ya se vio", () => {
+    const storage = memory();
+    const first = createOnboardingStore(() => storage);
+    expect(first.isOpen()).toBe(false);
+    first.openIfFirstVisit();
+    expect(first.isOpen()).toBe(true);
+    first.close();
+    expect(storage.getItem(INTRO_KEY)).not.toBeNull();
+    const second = createOnboardingStore(() => storage);
+    second.openIfFirstVisit();
+    expect(second.isOpen()).toBe(false);
+  });
+
+  it("sin almacenamiento, o si falla, no se abre sola", () => {
+    const none = createOnboardingStore(() => null);
+    none.openIfFirstVisit();
+    expect(none.isOpen()).toBe(false);
+    const broken = createOnboardingStore(() => ({
+      getItem: () => {
+        throw new Error("bloqueado");
+      },
+      setItem: () => {
+        throw new Error("bloqueado");
+      },
+    }));
+    broken.openIfFirstVisit();
+    expect(broken.isOpen()).toBe(false);
+    broken.open();
+    broken.close();
+    expect(broken.isOpen()).toBe(false);
   });
 
   it("se abre a pedido y al cerrar vuelve a quedar cerrada", () => {
-    const store = createOnboardingStore();
+    const store = createOnboardingStore(() => null);
     store.open();
     expect(store.isOpen()).toBe(true);
     store.close();
@@ -34,7 +68,7 @@ describe("almacén", () => {
   });
 
   it("avisa a los suscriptores y deja de avisar al desuscribirse", () => {
-    const store = createOnboardingStore();
+    const store = createOnboardingStore(() => null);
     const listener = vi.fn();
     const off = store.subscribe(listener);
     store.open();

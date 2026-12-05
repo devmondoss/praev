@@ -66,9 +66,17 @@ Con el catálogo amplio, el Radar añade búsqueda por texto y filtros en dos ni
 - **Resultado:** `loadRadar` lee `outcome` de `resolutions` para las preguntas terminales; la tarjeta enseña «Resultado: SÍ», «Resultado: NO» o «Invalidada». Sin dato cargado cae al conteo. Una pregunta abierta nunca muestra resultado.
 - **Verificar:** bajo «Ver un caso resuelto», el enlace «Comprobar un resultado en tu navegador» lleva a `/verify` de una pregunta LIVE resuelta si existe.
 
-## Entender de un vistazo (4 dic, ADR-048)
+## Entender de un vistazo (4 dic, ADR-048; la portada y el Historial vacío cambiaron en ADR-049, abajo)
 
 - **Portada:** titular «Pronósticos antes. Pruebas después.», un subtítulo con dos preguntas concretas (dólar y lluvia en Piura) y una tira de tres pasos: Pronosticas, Queda sellado, Se comprueba. Los textos viven en `src/lib/welcome.ts`.
 - **Destacadas:** primero una pregunta por cada tema cotidiano, en este orden: dólar (`fx_daily`), lluvia (`precipitation`) y El Niño (`enso`); dentro del tema, la de alta relevancia que cierra antes y, si no hay, la que cierra antes. Si faltan temas se completa con preguntas de alta relevancia, una por subcategoría mientras haya variedad. Siguen exigiendo LIVE, abierta y 24 h o más por delante.
 - **Compartir un enlace:** la descripción (`src/lib/share.ts`) define el producto sin país, dominio ni herramientas, y `src/app/opengraph-image.tsx` genera la vista previa con texto fijo, sin cifras.
 - **Historial vacío:** cuando no hay perfiles LIVE, la pantalla lo dice y enlaza a los ejemplos DEMO etiquetados.
+
+## Elegir antes que leer (4 dic, ADR-049)
+
+- **Portada:** título «¿Qué va a pasar?», acceso «Cómo funciona», franja de confianza y las preguntas. Bajo «Destacadas», dos enlaces: un caso resuelto (con «(DEMO)» si lo es) y su comprobación. Sin subtítulo, tira de pasos, conteo de cabecera ni bloque «Primeros pasos».
+- **Proponer:** cinco temas (dólar, lluvia en Piura, precios, tasa de interés, El Niño) y «Otro tema». Con botones se elige plazo, nivel de lluvia, para qué sirve y desde qué probabilidad se actuaría; la pregunta se muestra armada y el texto se puede ajustar. Las plantillas (`src/lib/proposal-templates.ts`) no traen cifras de mercado; un test valida todas las combinaciones contra el esquema de la propuesta.
+- **Guía:** tres pasos, temas con sus abiertas y fuentes calculados de las preguntas LIVE (`src/lib/guide-topics.ts`), detalles plegados y verificación.
+- **Historial:** sin perfiles LIVE y sin pestaña elegida, muestra los DEMO con aviso y etiqueta; `?modo=LIVE` enseña el vacío real.
+

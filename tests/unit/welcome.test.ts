@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { GLOSSARY } from "@/lib/glossary";
 import { ONBOARDING_SLIDES } from "@/lib/onboarding";
-import { HERO_STEPS, HERO_SUBTITLE, NO_BETS_LINE, questionGuide, questionGuideKind, TRUST_POINTS, WALLET_LINE } from "@/lib/welcome";
+import { HERO_STEPS, HOME_TITLE, questionGuide, questionGuideKind, TRUST_POINTS } from "@/lib/welcome";
 import { SHARE_DESCRIPTION, TAGLINE } from "@/lib/share";
 
 describe("guía corta de la pregunta", () => {
@@ -37,7 +37,7 @@ describe("textos mínimos", () => {
   it("los pasos de la introducción son frases cortas (el aviso legal del último paso es la excepción)", () => {
     for (const slide of ONBOARDING_SLIDES.slice(0, -1)) {
       expect(slide.title.length).toBeLessThanOrEqual(32);
-      expect(slide.body.length).toBeLessThanOrEqual(70);
+      expect(slide.body.length).toBeLessThanOrEqual(120);
     }
   });
 
@@ -55,15 +55,13 @@ describe("franja de confianza de la portada (ADR-046)", () => {
   it("dice «sin apuestas» y nada de mercado ni de apostar", () => {
     expect(TRUST_POINTS).toContain("Sin apuestas");
     expect(TRUST_POINTS).toContain("Stellar Testnet");
-    expect(NO_BETS_LINE).toBe("Nadie pone dinero sobre un resultado.");
-    expect(`${TRUST_POINTS.join(" ")} ${NO_BETS_LINE} ${WALLET_LINE}`).not.toMatch(/mercado|apuesta tu|apostar|ganar dinero/i);
+    expect(`${HOME_TITLE} ${TRUST_POINTS.join(" ")}`).not.toMatch(/mercado|apuesta tu|apostar|ganar dinero/i);
   });
 });
 
 describe("la portada se entiende de un vistazo (ADR-048)", () => {
-  it("el subtítulo pone ejemplos concretos y el recorrido son tres pasos cortos", () => {
-    expect(HERO_SUBTITLE).toMatch(/dólar/);
-    expect(HERO_SUBTITLE).toMatch(/Piura/);
+  it("la cabecera es un título corto y el recorrido son tres pasos cortos", () => {
+    expect(HOME_TITLE.length).toBeLessThanOrEqual(24);
     expect(HERO_STEPS).toHaveLength(3);
     for (const step of HERO_STEPS) {
       expect(step.title.length).toBeLessThanOrEqual(20);
