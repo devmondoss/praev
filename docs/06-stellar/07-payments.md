@@ -79,3 +79,6 @@ La fila de la base solo existe cuando alguien llama a la API contra Postgres. El
 - Redacción: ningún texto habla de ganar, premios, cuotas ni rendimientos; siempre «monto fijo» y «no depende de si acertó».
 - **Pendiente de verificar a mano:** el ciclo con una wallet real en un teléfono (la interfaz se comprobó en navegador hasta el botón «Conectar wallet», no la firma).
 
+## Faucet de testnet (4 dic, ADR-050)
+
+Para probar sin Friendbot, `POST /api/v1/faucet` con `{ "address": "G…" }` envía 20 XLM de prueba desde la cuenta dedicada de `PRAEV_FAUCET_SECRET`. Respuestas: `{ state: "sent", amount, txHash, explorer }` si crea o completa la cuenta; `{ state: "enough" }` si ya tiene 20 XLM o más; `FAUCET_UNAVAILABLE` (503) si está apagado o sin fondos. El cliente (`requestTestFunds` en `src/lib/funding.ts`) lo prueba primero y cae a Friendbot. El envío es un `createAccount` o un pago nativo firmado en el servidor y enviado a Horizon; no se guarda nada en la base. Las pruebas están en `tests/unit/faucet.test.ts`.

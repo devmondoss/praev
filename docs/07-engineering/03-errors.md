@@ -13,6 +13,7 @@ Envelope `{"error":{"code":"QUESTION_CLOSED","message":"El plazo de pronóstico 
 | 413 | PAYLOAD_TOO_LARGE | Reducir contenido |
 | 429 | RATE_LIMITED | Backoff y Retry-After |
 | 502/503 | RPC_UNAVAILABLE / HORIZON_UNAVAILABLE / SOURCE_UNAVAILABLE / DB_UNAVAILABLE | Reintentar lectura, no inventar datos |
+| 503 | FAUCET_UNAVAILABLE | El faucet de testnet no está activo (falta `PRAEV_FAUCET_SECRET`) o la cuenta del faucet se quedó sin fondos. No es reintentable; el cliente cae a Friendbot |
 | 503 | PAYMENTS_UNAVAILABLE | El patrocinio no está habilitado en este entorno (falta la tesorería pública). No es reintentable; la propina sigue funcionando |
 | 500 | INTEGRITY_ERROR / INTERNAL_ERROR | Bloquear verificación, correlación en log |
 

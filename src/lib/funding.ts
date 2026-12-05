@@ -36,15 +36,35 @@ export async function checkFunding(address: string, fetchImpl: Fetch = fetch): P
   }
 }
 
+/** El faucet de praev (ADR-050): `true` si respondió «enviado» o «ya tienes suficiente». */
+async function askPraevFaucet(address: string, fetchImpl: Fetch): Promise<boolean> {
+  try {
+    const response = await fetchImpl("/api/v1/faucet", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ address }),
+      cache: "no-store",
+    });
+    if (!response.ok) return false;
+    const body = (await response.json()) as { state?: unknown };
+    return body.state === "sent" || body.state === "enough";
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Pide XLM de prueba a Friendbot y vuelve a leer el saldo. Friendbot responde 400 si la cuenta ya
- * estaba fondeada: no es un error para quien solo quiere seguir.
+ * Pide XLM de prueba: primero al faucet de praev (una dotación simbólica desde la cuenta del proyecto)
+ * y, si está apagado o falla, a Friendbot. Friendbot responde 400 si la cuenta ya estaba fondeada: no es un
+ * error para quien solo quiere seguir. Después vuelve a leer el saldo en Horizon.
  */
 export async function requestTestFunds(address: string, fetchImpl: Fetch = fetch): Promise<Funding> {
-  try {
-    await fetchImpl(`${FRIENDBOT_URL}/?addr=${encodeURIComponent(address)}`, { cache: "no-store" });
-  } catch {
-    // Se comprueba el saldo igual: el fallo real se ve ahí.
+  if (!(await askPraevFaucet(address, fetchImpl))) {
+    try {
+      await fetchImpl(`${FRIENDBOT_URL}/?addr=${encodeURIComponent(address)}`, { cache: "no-store" });
+    } catch {
+      // Se comprueba el saldo igual: el fallo real se ve ahí.
+    }
   }
   return checkFunding(address, fetchImpl);
 }

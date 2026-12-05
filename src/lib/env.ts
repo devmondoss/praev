@@ -30,6 +30,8 @@ export const serverEnvSchema = z.object({
   PRAEV_AGENT_ADDRESS: account.optional(),
   // Dirección pública que recibe el patrocinio. No es una clave.
   PRAEV_TREASURY_ADDRESS: account.optional(),
+  // Semilla de la cuenta del faucet de testnet (ADR-050). Solo servidor; nunca en código ni logs.
+  PRAEV_FAUCET_SECRET: z.string().regex(/^S[A-Z2-7]{55}$/, { message: "semilla Stellar (S…) inválida" }).optional(),
   // Agente de IA (OpenRouter), solo en el servidor y solo desde los scripts del operador.
   OPENROUTER_API_KEY: z.string().min(1).optional(),
   OPENROUTER_MODEL: z.string().min(1).optional(),
