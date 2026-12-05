@@ -297,13 +297,13 @@ describe("preguntas destacadas", () => {
       id: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
       mode: over.mode ?? "LIVE",
       relevance: over.relevance ?? "high",
-      subcategory: over.sub ?? "rain_threshold",
+      subcategory: over.sub ?? "metals",
       closesAt: now + (over.closesIn ?? 3 * DAY),
     } as RadarQuestion["spec"];
     return item({ id: spec.id, spec, status: over.status ?? "OPEN" });
   };
 
-  it("solo LIVE abiertas, de alta relevancia y con más de un día por delante", () => {
+  it("solo LIVE abiertas, con más de un día por delante y, fuera de los temas cotidianos, de alta relevancia", () => {
     const all = [
       q(1, { closesIn: 2 * 3600 }), // cierra en horas: no hay tiempo para pronosticar
       q(2, { relevance: "standard" }),
@@ -317,14 +317,26 @@ describe("preguntas destacadas", () => {
 
   it("una por tema mientras haya variedad, las más próximas primero, y completa si faltan temas", () => {
     const all = [
-      q(1, { sub: "fx_daily", closesIn: 2 * DAY }),
-      q(2, { sub: "fx_daily", closesIn: 3 * DAY }),
-      q(3, { sub: "rain_threshold", closesIn: 4 * DAY }),
-      q(4, { sub: "policy_rate", closesIn: 9 * DAY }),
+      q(1, { sub: "metals", closesIn: 2 * DAY }),
+      q(2, { sub: "metals", closesIn: 3 * DAY }),
+      q(3, { sub: "credit", closesIn: 4 * DAY }),
+      q(4, { sub: "tourism", closesIn: 9 * DAY }),
     ];
     expect(featuredQuestions(all, now).map((x) => x.id.slice(-1))).toEqual(["1", "3", "4"]);
     expect(featuredQuestions(all.slice(0, 2), now).map((x) => x.id.slice(-1))).toEqual(["1", "2"]);
     expect(featuredQuestions(all, now, 2)).toHaveLength(2);
     expect(featuredQuestions([], now)).toEqual([]);
+  });
+
+  it("abre con dólar, lluvia y El Niño aunque otra pregunta cierre antes", () => {
+    const all = [
+      q(1, { sub: "business_confidence", closesIn: 2 * DAY }),
+      q(2, { sub: "enso", closesIn: 6 * DAY }),
+      q(3, { sub: "precipitation", closesIn: 2 * DAY, relevance: "standard" }),
+      q(4, { sub: "precipitation", closesIn: 3 * DAY }),
+      q(5, { sub: "fx_daily", closesIn: 5 * DAY, relevance: "standard" }),
+      q(6, { sub: "fx_daily", closesIn: 2 * 3600 }),
+    ];
+    expect(featuredQuestions(all, now).map((x) => x.id.slice(-1))).toEqual(["5", "4", "2"]);
   });
 });

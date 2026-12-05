@@ -160,33 +160,34 @@ export function signalBrief(q: RadarQuestion, phase: Phase): string {
 /** Antelación mínima para que una pregunta sea «destacada»: tiempo real para pronosticar. */
 const FEATURED_MIN_HORIZON = 24 * 3600;
 
+/** Temas que se entienden sin ser especialista, en el orden en que abren la portada (ADR-048). */
+const EVERYDAY_TOPICS: readonly string[] = ["fx_daily", "precipitation", "enso"];
+
 /**
- * Hasta `limit` preguntas LIVE abiertas de alta relevancia con al menos un día por delante, una por
- * tema (subcategoría) mientras haya variedad. Así la portada no abre con tres preguntas casi
- * iguales que cierran en horas. La relevancia viene de la propia especificación; nada se inventa.
+ * Hasta `limit` preguntas LIVE abiertas con al menos un día por delante. Primero una por cada tema
+ * cotidiano (dólar, lluvia, El Niño); dentro del tema, la de alta relevancia que cierra antes. Si
+ * faltan temas, completa con preguntas de alta relevancia, una por subcategoría mientras haya
+ * variedad. La relevancia y el tema vienen de la propia especificación; nada se inventa.
  */
 export function featuredQuestions(questions: RadarQuestion[], now: number, limit = 3): RadarQuestion[] {
-  const pool = questions
-    .filter(
-      (q) =>
-        q.spec.mode === "LIVE" &&
-        phaseOf(q, now) === "open" &&
-        q.spec.relevance === "high" &&
-        q.spec.closesAt - now >= FEATURED_MIN_HORIZON,
-    )
+  const high = (q: RadarQuestion) => q.spec.relevance === "high";
+  const open = questions
+    .filter((q) => q.spec.mode === "LIVE" && phaseOf(q, now) === "open" && q.spec.closesAt - now >= FEATURED_MIN_HORIZON)
     .sort((a, b) => a.spec.closesAt - b.spec.closesAt || a.id.localeCompare(b.id));
   const picked: RadarQuestion[] = [];
   const topics = new Set<string>();
-  for (const q of pool) {
-    if (picked.length >= limit) break;
-    if (topics.has(q.spec.subcategory)) continue;
+  const take = (q: RadarQuestion | undefined) => {
+    if (!q || picked.length >= limit || picked.includes(q)) return;
     topics.add(q.spec.subcategory);
     picked.push(q);
+  };
+  for (const topic of EVERYDAY_TOPICS) {
+    const same = open.filter((q) => q.spec.subcategory === topic);
+    take(same.find(high) ?? same[0]);
   }
-  for (const q of pool) {
-    if (picked.length >= limit) break;
-    if (!picked.includes(q)) picked.push(q);
-  }
+  const rest = open.filter(high);
+  for (const q of rest) if (!topics.has(q.spec.subcategory)) take(q);
+  for (const q of rest) take(q);
   return picked;
 }
 

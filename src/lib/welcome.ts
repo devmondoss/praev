@@ -29,3 +29,16 @@ export function questionGuideKind(status: string, open: boolean): QuestionGuideK
 export const TRUST_POINTS = ["Sin apuestas", "Fuentes oficiales", "Stellar Testnet"] as const;
 export const NO_BETS_LINE = "Nadie pone dinero sobre un resultado.";
 export const WALLET_LINE = "Puedes leer y verificar sin conectar una wallet.";
+
+/**
+ * Titular, ejemplo y recorrido de la portada (ADR-048): con una pregunta concreta y tres pasos se
+ * entiende de qué trata sin leer la metodología.
+ */
+export const HERO_TITLE = "Pronósticos antes. Pruebas después.";
+export const HERO_SUBTITLE =
+  "¿Subirá el dólar? ¿Lloverá en Piura? Sella tu pronóstico en Stellar antes de que pase. Una fuente oficial decide quién acertó.";
+export const HERO_STEPS = [
+  { title: "Pronosticas", body: "Tu probabilidad y tus razones." },
+  { title: "Queda sellado", body: "Oculto hasta el cierre y sin cambios después." },
+  { title: "Se comprueba", body: "Con la fuente oficial, desde tu navegador." },
+] as const;

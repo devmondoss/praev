@@ -60,9 +60,15 @@ La tarjeta lleva un borde lateral del color del tema y un icono de evento en un 
 
 Con el catálogo amplio, el Radar añade búsqueda por texto y filtros en dos niveles para que una persona encuentre un evento sin recorrer la lista completa. La búsqueda ignora mayúsculas y tildes y consulta título, categoría, subcategoría, país, región, fuente, beneficiarios y contexto de decisión. Los filtros de estado, categoría y evento siguen en la URL y funcionan sin JavaScript. El conteo de cada categoría y evento responde al estado y modo elegidos, mientras la búsqueda solo reduce los resultados.
 
-## Destacadas y resultado en la tarjeta (4 dic, ADR-046)
+## Destacadas y resultado en la tarjeta (4 dic, ADR-046; la selección cambió en ADR-048, abajo)
 
 - **Destacadas** (`featuredQuestions`, `src/lib/radar.ts`): hasta tres preguntas LIVE abiertas con `relevance: high` en su especificación y más de 24 h por delante, las más próximas primero y una por subcategoría mientras haya variedad. Aparecen antes de la búsqueda y los filtros, solo en la vista por defecto (Abiertas, sin búsqueda ni tema), y no se repiten en «Más preguntas LIVE». La relevancia es la de la spec; no se inventa nada.
 - **Resultado:** `loadRadar` lee `outcome` de `resolutions` para las preguntas terminales; la tarjeta enseña «Resultado: SÍ», «Resultado: NO» o «Invalidada». Sin dato cargado cae al conteo. Una pregunta abierta nunca muestra resultado.
 - **Verificar:** bajo «Ver un caso resuelto», el enlace «Comprobar un resultado en tu navegador» lleva a `/verify` de una pregunta LIVE resuelta si existe.
 
+## Entender de un vistazo (4 dic, ADR-048)
+
+- **Portada:** titular «Pronósticos antes. Pruebas después.», un subtítulo con dos preguntas concretas (dólar y lluvia en Piura) y una tira de tres pasos: Pronosticas, Queda sellado, Se comprueba. Los textos viven en `src/lib/welcome.ts`.
+- **Destacadas:** primero una pregunta por cada tema cotidiano, en este orden: dólar (`fx_daily`), lluvia (`precipitation`) y El Niño (`enso`); dentro del tema, la de alta relevancia que cierra antes y, si no hay, la que cierra antes. Si faltan temas se completa con preguntas de alta relevancia, una por subcategoría mientras haya variedad. Siguen exigiendo LIVE, abierta y 24 h o más por delante.
+- **Compartir un enlace:** la descripción (`src/lib/share.ts`) define el producto sin país, dominio ni herramientas, y `src/app/opengraph-image.tsx` genera la vista previa con texto fijo, sin cifras.
+- **Historial vacío:** cuando no hay perfiles LIVE, la pantalla lo dice y enlaza a los ejemplos DEMO etiquetados.

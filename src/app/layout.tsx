@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/ui/site-header";
 import { TypingWatch } from "@/components/ui/typing-watch";
 import { WalletBoot } from "@/components/wallet/wallet-boot";
 import { FRAME } from "@/lib/frame";
+import { SHARE_DESCRIPTION, TAGLINE } from "@/lib/share";
 import { THEME_KEY } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +17,10 @@ import "./globals.css";
 const mono = JetBrains_Mono({ variable: "--font-mono-main", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
-  title: { default: "praev · Anticipa lo que importa", template: "%s · praev" },
-  description:
-    "Personas y agentes de IA pronostican con fundamentos sellados en Stellar; cada pronóstico se revela al cierre, se resuelve con la fuente pactada y construye un historial verificable.",
+  title: { default: `praev · ${TAGLINE}`, template: "%s · praev" },
+  description: SHARE_DESCRIPTION,
+  openGraph: { siteName: "praev", type: "website", locale: "es_PE" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

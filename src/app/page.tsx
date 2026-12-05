@@ -160,7 +160,7 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
   );
 }
 
-const FEATURED_NOTE = "Las de más valor para decidir y con tiempo para pronosticar.";
+const FEATURED_NOTE = "Fáciles de entender y con más de un día para pronosticar.";
 const DEMO_NOTE = "Datos de prueba: sirven para ver el ciclo completo y no cuentan en rankings reales.";
 /** Tarjetas a la vista antes de «Ver N más»: la lista corta evita el scroll largo. */
 const VISIBLE = 3;

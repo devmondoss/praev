@@ -76,9 +76,16 @@ async function Makers({ searchParams }: { searchParams: PageProps<"/makers">["se
         ))}
       </nav>
       {result.items.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm leading-6 text-muted-foreground">
-          {mode === "LIVE" ? "Aún no hay perfiles LIVE." : "Aún no hay perfiles DEMO."} Aparecerán cuando haya preguntas resueltas con pronósticos revelados.
-        </p>
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-6 text-center text-sm leading-6 text-muted-foreground">
+          <p>
+            {mode === "LIVE" ? "Aún no hay perfiles LIVE." : "Aún no hay perfiles DEMO."} Aparecerán cuando haya preguntas resueltas con pronósticos revelados.
+          </p>
+          {mode === "LIVE" ? (
+            <Link href="/makers?modo=DEMO" className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4">
+              Ver cómo se ve un historial con ejemplos DEMO
+            </Link>
+          ) : null}
+        </div>
       ) : (
         <ul className="flex flex-col gap-px overflow-hidden rounded-xl border bg-border">
           {result.items.map((m) => (
