@@ -18,7 +18,7 @@ export function GettingStarted() {
     <section id="primeros-pasos" className="scroll-mt-20 rounded-xl border bg-card">
       <details ref={detailsRef}>
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold">
-          <span>Cómo usar PRAEV</span>
+          <span>Cómo usar praev</span>
           <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </summary>
         <div className="flex flex-col gap-4 border-t px-4 py-4">
