@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 
+import { PayButton } from "@/components/payments/pay-button";
 import { shortAddress } from "@/lib/question-view";
 import type { ForecastList } from "@/server/question-detail";
 
@@ -12,7 +13,7 @@ const when = (unix: number) => `${TIME.format(new Date(unix * 1000)).replace(/\.
  * Pronósticos de la pregunta. Antes del cierre solo se ven compromisos (quién, versión, hora,
  * tx): ni probabilidad ni contenido; después, el pronóstico completo de los revelados.
  */
-export function SealedList({ forecasts }: { forecasts: ForecastList }) {
+export function SealedList({ forecasts, questionId }: { forecasts: ForecastList; questionId: string }) {
   const n = forecasts.items.length;
   return (
     <section aria-labelledby="tesis" className="flex flex-col gap-3">
@@ -56,6 +57,15 @@ export function SealedList({ forecasts }: { forecasts: ForecastList }) {
                     </ul>
                   ) : null}
                   {item.thesis.changeMyMind ? <p className="text-xs text-muted-foreground">Cambiaría si: {item.thesis.changeMyMind}</p> : null}
+                  {/* Solo personas y solo con el pronóstico ya revelado: se agradece un trabajo publicado, no un acierto. */}
+                  {item.thesis.kind !== "agent" ? (
+                    <details className="mt-1 rounded-lg border">
+                      <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold text-link">Agradecer a esta persona</summary>
+                      <div className="border-t p-2">
+                        <PayButton target={{ purpose: "tip", maker: item.address, questionId }} className="border-0 p-2" />
+                      </div>
+                    </details>
+                  ) : null}
                 </div>
               ) : "status" in item ? (
                 <p className="text-xs text-warning">Pronóstico sellado, aún sin revelar</p>

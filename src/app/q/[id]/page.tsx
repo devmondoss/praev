@@ -15,6 +15,7 @@ import { SeriesChart } from "@/components/question/series-chart";
 import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
 import { SectionRule, StatGrid } from "@/components/question/stat-grid";
+import { PayButton } from "@/components/payments/pay-button";
 import { ThesisForm } from "@/components/question/thesis-form";
 import { categoryStyle, TONE_ACCENT } from "@/lib/category-style";
 import { categoryLabel, countryName, displayTitle, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
@@ -168,7 +169,7 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
                     demo={demo}
                   />
                 ) : null}
-                <SealedList forecasts={forecasts} />
+                <SealedList forecasts={forecasts} questionId={spec.id} />
               </>
             ),
           },
@@ -233,6 +234,11 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
                   probabilitySource={detail.consensus ? "consensus" : detail.anchor ? "anchor" : null}
                   outcome={detail.resolution?.outcome ?? null}
                 />
+                {/* Precio fijo a la tesorería pública (ADR-043): no cambia la resolución ni reparte nada según el resultado. */}
+                <section aria-labelledby="patrocinar" className="flex flex-col gap-3">
+                  <SectionRule id="patrocinar" title="Respaldar la pregunta" />
+                  <PayButton target={{ purpose: "sponsor", questionId: spec.id }} />
+                </section>
               </>
             ),
           },
