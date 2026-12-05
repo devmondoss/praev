@@ -42,3 +42,8 @@ La sesión de Stellar Wallets Kit puede recuperarse desde la información guarda
 - Ayuda de uso: `src/components/guide/getting-started.tsx`; reapertura desde `src/components/onboarding/onboarding-link.tsx` y `src/components/guide/guide-link.tsx`.
 - El test existente de onboarding mantiene el aviso obligatorio y verifica que la orientación tenga una sola pantalla: `tests/unit/onboarding.test.ts`.
 - Sigue pendiente revisar con lector de pantalla y teclado móvil reales. No se declara completada esa revisión manual.
+
+## Sin modal automático (4 dic, ADR-046)
+
+La orientación **no se abre sola** en la primera visita: tapaba el titular y el aviso «sin apuestas» solo se leía al final. Ahora el aviso vive siempre a la vista en la portada (franja «Sin apuestas · Fuentes oficiales · Stellar Testnet» y «Nadie pone dinero sobre un resultado»; textos en `src/lib/welcome.ts`). El cuadro con el aviso legal completo se abre a pedido con «Cómo funciona» o el «?» de la cabecera. `createOnboardingStore()` ya no guarda marca en `localStorage`; `tests/unit/onboarding.test.ts` exige que nazca cerrado.
+

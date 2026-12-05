@@ -78,7 +78,7 @@ Explorador: https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2
 | TTL de la instancia | vive hasta el ledger **6 592 896**; último ledger al consultar 6 080 297 → **~29,7 días** (≈ 3 ene 2027, Lima). Última modificación: ledger 5 969 473 |
 | TTL de la Wasm | vive hasta el ledger **6 592 897** (**~29,7 días**) |
 | TTL de entradas por pregunta (muestras) | pregunta `c8eb71db…` (la más antigua, 28 nov) hasta ledger 6 488 381 (**~23,6 días**); `694b57ec…` 6 542 716 (**~26,8 días**); `d2c31457…` 6 563 618 (**~28,0 días**) |
-| Transacción de subida de la Wasm | `b9e71322984323ac894fd31d5289f176a63913cdbc8c66b955e2afdf8f322dd`, ledger 5 969 470, 2026-11-28 08:03:14 Lima, exitosa ([ver](https://stellar.expert/explorer/testnet/tx/b9e71322984323ac894fd31d5289f176a63913cdbc8c66b955e2afdf8f322dd)) |
+| Transacción de subida de la Wasm | `b9e71322984323ac894fd31d5289f176a63913cb2bc8c66b955e2afdf8f322dd`, ledger 5 969 470, 2026-11-28 08:03:14 Lima, exitosa ([ver](https://stellar.expert/explorer/testnet/tx/b9e71322984323ac894fd31d5289f176a63913cb2bc8c66b955e2afdf8f322dd)) |
 | Transacción de despliegue | `46f0bfdedd7cbfcb822c9df78b1d1b1f71d1a4355090180cf955f60aa1f35ef9`, ledger 5 969 473, 2026-11-28 08:03:29 Lima, exitosa ([ver](https://stellar.expert/explorer/testnet/tx/46f0bfdedd7cbfcb822c9df78b1d1b1f71d1a4355090180cf955f60aa1f35ef9)) |
 | Eventos del contrato | **35** (26 `q_created`, 4 `forecast`, 5 `resolved`), leídos con `getEvents` desde el ledger de despliegue; Stellar Expert devuelve los mismos 35 |
 | Transacciones de contrato | **35**, todas `successful: true` en Horizon, 1 evento por tx |

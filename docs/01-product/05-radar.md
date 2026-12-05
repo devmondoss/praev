@@ -45,7 +45,7 @@ Cada sección muestra las cuatro primeras tarjetas y un «Ver N más» (un `<det
 
 ## La pregunta como protagonista (2 dic, ADR-039)
 
-La tarjeta lleva un borde lateral del color del tema y un icono de evento en un recuadro tintado junto a las etiquetas; el título ocupa todo el ancho en grande y, debajo, una franja gris con el cierre y la señal («Sin tesis aún», «N selladas»). El país ya no se repite en la tarjeta (está en el detalle).
+La tarjeta lleva un borde lateral del color del tema y un icono de evento en un recuadro tintado junto a las etiquetas; el título ocupa todo el ancho en grande y, debajo, una franja gris con el cierre y la señal («Sé el primero en pronosticar», «N pronósticos sellados» o, si ya se resolvió, «Resultado: SÍ/NO»). El país ya no se repite en la tarjeta (está en el detalle).
 
 ## Recorrido legible y un caso para explorar (4 dic, ADR-045)
 
@@ -59,3 +59,10 @@ La tarjeta lleva un borde lateral del color del tema y un icono de evento en un 
 ## Explorar el catálogo por evento (4 dic, ADR-045)
 
 Con el catálogo amplio, el Radar añade búsqueda por texto y filtros en dos niveles para que una persona encuentre un evento sin recorrer la lista completa. La búsqueda ignora mayúsculas y tildes y consulta título, categoría, subcategoría, país, región, fuente, beneficiarios y contexto de decisión. Los filtros de estado, categoría y evento siguen en la URL y funcionan sin JavaScript. El conteo de cada categoría y evento responde al estado y modo elegidos, mientras la búsqueda solo reduce los resultados.
+
+## Destacadas y resultado en la tarjeta (4 dic, ADR-046)
+
+- **Destacadas** (`featuredQuestions`, `src/lib/radar.ts`): hasta tres preguntas LIVE abiertas con `relevance: high` en su especificación y más de 24 h por delante, las más próximas primero y una por subcategoría mientras haya variedad. Aparecen antes de la búsqueda y los filtros, solo en la vista por defecto (Abiertas, sin búsqueda ni tema), y no se repiten en «Más preguntas LIVE». La relevancia es la de la spec; no se inventa nada.
+- **Resultado:** `loadRadar` lee `outcome` de `resolutions` para las preguntas terminales; la tarjeta enseña «Resultado: SÍ», «Resultado: NO» o «Invalidada». Sin dato cargado cae al conteo. Una pregunta abierta nunca muestra resultado.
+- **Verificar:** bajo «Ver un caso resuelto», el enlace «Comprobar un resultado en tu navegador» lleva a `/verify` de una pregunta LIVE resuelta si existe.
+

@@ -5,7 +5,7 @@ Inteligencia anticipatoria verificable para decisiones expuestas a riesgos exter
 
 praev convierte acontecimientos con consecuencias humanas o económicas en preguntas de probabilidad que se pueden resolver y auditar. Esos acontecimientos pueden ser un fenómeno climático, una disrupción logística, una veda, un cambio regulatorio o un shock de precios.
 
-Es un mercado de anticipación con dos lados. Los **takers** (quienes tienen que decidir) traen la pregunta que les importa. Los **makers**, personas reales que compiten con un agente de IA como rival, responden con una **tesis**: una probabilidad y sus fundamentos (ancla histórica, factores, evidencia y qué les haría cambiar de opinión). praev les da las herramientas para pensar y **sella** cada tesis en Stellar antes del resultado, oculta hasta el cierre para que nadie copie a nadie. Al cierre se revela el consenso, una fuente oficial pactada de antemano resuelve, y cada maker acumula un historial auditable, como el de un trader, que dice a quién creerle y en qué.
+Es una plataforma de pronósticos verificables con dos lados. Los **takers** (quienes tienen que decidir) traen la pregunta que les importa. Los **makers**, personas reales que compiten con un agente de IA como rival, responden con una **tesis**: una probabilidad y sus fundamentos (ancla histórica, factores, evidencia y qué les haría cambiar de opinión). praev les da las herramientas para pensar y **sella** cada tesis en Stellar antes del resultado, oculta hasta el cierre para que nadie copie a nadie. Al cierre se revela el consenso, una fuente oficial pactada de antemano resuelve, y cada maker acumula un historial auditable, como el de un trader, que dice a quién creerle y en qué.
 
 > Una API dice qué pasó. Una IA da un número. praev registra **quién anticipa bien, qué cosa y por qué**, y eso no se puede copiar.
 
@@ -15,6 +15,15 @@ Es un mercado de anticipación con dos lados. Los **takers** (quienes tienen que
 - **Desde dónde:** nace en Latinoamérica, pensada para economías productivas expuestas a shocks externos (agro, pesca, minería, logística, agua), con fuentes oficiales como autoridad de resolución.
 
 > La anticipación no debería ser un privilegio. No pronosticamos todo: pronosticamos lo que importa.
+
+> **Sin apuestas.** (1) Nadie pone dinero sobre un resultado. (2) Los pagos de prueba (patrocinar una pregunta, agradecer un pronóstico) tienen precio fijo y no dependen de quién acierte. (3) praev no custodia fondos y todo corre en Stellar Testnet.
+
+**Pruébalo en 2 minutos** (leer y verificar no requiere wallet):
+
+1. Abre [praev.vercel.app](https://praev.vercel.app) y elige una pregunta de «Destacadas».
+2. Comprueba un resultado real, sin confiar en nosotros: [`/verify`](https://praev.vercel.app/verify/023c01c3-9a87-4e4d-a7ff-6d72d2dc3e9a) recalcula los hashes en tu navegador y los compara con el contrato (tipo de cambio del BCRP, resuelta con fuente oficial).
+3. Mira el contrato en [stellar.expert](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X).
+4. Para firmar un pronóstico necesitas una wallet de Stellar en **Testnet** (Freighter, hoy llamada Varial, xBull, LOBSTR…); la app ofrece XLM de prueba si tu cuenta no tiene. La firma con wallet real aún figura como no probada de punta a punta (ver Limitaciones).
 
 **Video demo (≤ 3 min):** pendiente. El titular debe reemplazar esta línea por el enlace público (YouTube no listado, Google Drive o Loom con acceso abierto) antes de entregar.
 
@@ -218,17 +227,14 @@ La lectura es pública. La escritura humana se firma. Una transacción se da por
 
 ## MVP — Stellar Codember Perú 2026
 
-El MVP demuestra el mercado completo en Stellar Testnet con dos categorías de partida, elegidas porque tienen fuentes oficiales que respondieron en vivo:
+El MVP demuestra el ciclo completo en Stellar Testnet. El catálogo de producción tenía el 4 dic 2026 **148 preguntas (144 LIVE y 4 DEMO) en las 11 macrocategorías de la [taxonomía](docs/04-domain/12-categories.md)** (economía y finanzas, clima, materias primas y energía, regulación, logística y comercio, peligros naturales, sociedad, agroalimentario, redes y tecnología, pesca y salud), con fuentes oficiales como BCRP, SENAMHI, APN, IGP, ENFEN, SUNAT, MINSA-CDC y NOAA CPC (cifras de la API pública). Solo **5 estaban resueltas** (2 LIVE y 3 DEMO): la resolución la firma un operador con la fuente oficial, y el número exacto a la fecha de entrega se declara en el video y en la evidencia.
 
-- **Economía y finanzas:** tipo de cambio diario de bancos centrales de la región, con preguntas que se resuelven en 1–3 días. Así se acumulan resoluciones reales con una fuente oficial, no simuladas; el número exacto a la fecha de entrega se declara en el video y en la evidencia, no aquí.
-- **Clima y ambiente:** lluvia acumulada en una estación meteorológica oficial, con consecuencias humanas y económicas.
-
-Son casos de prueba, no un límite: la [taxonomía](docs/04-domain/12-categories.md) tiene 11 macrocategorías y cada una se habilita cuando tiene una fuente verificada.
+Los casos con más historial de fuente son el tipo de cambio diario del BCRP y la lluvia horaria de una estación oficial del SENAMHI, porque responden en vivo y resuelven en 1–3 días.
 
 | Incluido (P0) | Más adelante (P1) |
 |---|---|
 | Contrato Soroban `PraevRegistry` en testnet con tesis selladas, y pagos de patrocinio y propina en XLM y USDC de Circle (testnet, sin custodia ni pozo) | Reparto de ese pago entre makers según la reputación previa |
-| Preguntas LIVE de tipo de cambio y lluvia, y un escenario DEMO etiquetado | Más categorías de la taxonomía |
+| Catálogo LIVE de 11 categorías con fuente oficial, y un escenario DEMO etiquetado | Resolución automática para todas las fuentes (hoy la firma un operador) |
 | Tesis estructurada con wallet, recibo de sellado y revelado al cierre | Varios agentes makers |
 | Rival de IA y brief de evidencia vía LLM (pipeline y validación construidos; hay una corrida real con `claude-sonnet-5-5` entregada por el operador, ADR-040; la vía automática con OpenRouter sigue sin probarse porque falta la clave) | Consenso ponderado por reputación |
 | Perfil del maker con métricas y verificador público | Credencial portable |
@@ -236,14 +242,14 @@ Son casos de prueba, no un límite: la [taxonomía](docs/04-domain/12-categories
 
 ## Qué no es
 
-- No es un mercado de predicción ni de apuestas: ningún dinero depende del resultado.
+- No es un mercado de predicción ni de apuestas, ni Polymarket ni Kalshi: aquí nadie pone dinero sobre el resultado y ningún pago depende de quién acierte.
 - No es un agregador de APIs ni un pronóstico de IA: las fuentes solo resuelven y la IA es una herramienta y un rival; el centro es el juicio de personas reales.
 - No sustituye las alertas oficiales ni la asesoría profesional: informa decisiones, no las toma.
 - No afirma precisión superior ni ahorros medidos. El MVP demuestra que el ciclo es íntegro y verificable.
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind · PostgreSQL (Neon) · Rust/Soroban en Stellar Testnet · `@stellar/stellar-sdk` y Stellar Wallets Kit · OpenRouter para el agente de IA, con salida estructurada validada con Zod · Vitest, Playwright y `cargo test` · despliegue en Vercel.
+Next.js (App Router) + TypeScript + Tailwind · PostgreSQL (Neon) · Rust/Soroban en Stellar Testnet · `@stellar/stellar-sdk` y Stellar Wallets Kit · OpenRouter para el agente de IA, con salida estructurada validada con Zod · Vitest y `cargo test` · despliegue en Vercel.
 
 Las versiones fijadas están en [docs/03-architecture/01-stack.md](docs/03-architecture/01-stack.md).
 
@@ -265,7 +271,7 @@ Empieza por [AGENTS.md](AGENTS.md), el [scope](docs/02-mvp/01-scope.md), el [pla
 | [09-execution](docs/09-execution) | Plan Scrum, product backlog (épicas e historias), sprints, calendario, guion de demo, checklist Codember, definition of done |
 | [10-decisions](docs/10-decisions) | ADRs, preguntas abiertas, fuentes |
 
-La investigación de base está en [research/](research/README.md). Las versiones anteriores de la documentación están en [archive/](archive/README.md) y se eliminarán cuando empiece el desarrollo.
+La investigación de base está en [research/](research/README.md). Las versiones anteriores de la documentación se conservan en [archive/](archive/README.md) como historial de decisiones; el historial de git de `archive/` y de `research/` empieza el 26 nov 2026.
 
 ## Equipo
 
@@ -275,7 +281,7 @@ La investigación de base está en [research/](research/README.md). Las versione
 
 ## Uso de IA
 
-La investigación (informes Deep Research) y la documentación se elaboraron y organizaron con asistencia de herramientas de IA, entre ellas Claude Code. El equipo revisa y es responsable del contenido. El código se escribe en pair programming con Claude Code y lo revisa y commitea el equipo. Dentro del producto, el agente de IA (brief de evidencia y rival de referencia) usa modelos a través de OpenRouter o, sin clave, la salida de un modelo real entregada por el operador y validada igual (ADR-040): el rival sellado el 3 dic en la pregunta `49184a6c-6331-46f7-8167-ba4f367fe6ad` lo produjo `claude-sonnet-5-5` desde Claude Code y así consta en su procedencia.
+La investigación (informes Deep Research) y la documentación se elaboraron y organizaron con asistencia de herramientas de IA, entre ellas Claude Code y Cursor. El equipo revisa y es responsable del contenido. El código se escribe en pair programming con Claude Code y lo revisa y commitea el equipo; los PR #1 (pagos en testnet) y #2 (catálogo de diciembre) los prepararon agentes en la nube de Cursor (el commit del PR #2 lo declara con `Co-authored-by`). Dentro del producto, el agente de IA (brief de evidencia y rival de referencia) usa modelos a través de OpenRouter o, sin clave, la salida de un modelo real entregada por el operador y validada igual (ADR-040): el rival sellado el 3 dic en la pregunta `49184a6c-6331-46f7-8167-ba4f367fe6ad` lo produjo `claude-sonnet-5-5` desde Claude Code y así consta en su procedencia.
 
 ## Ejecutar en local
 
@@ -370,7 +376,7 @@ USDC de testnet, emisor de Circle verificado el 4 dic 2026: `GBBD47IF6LWK7P7MDEV
 
 - **Contrato `PraevRegistry`:** [`CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X) (`contracts/praev-registry/src/lib.rs`).
 - **Wasm:** `6d63f17913cdba2677cc2fc508b5563a2f32f96296ab111f80e713fd6020bab0` (`deployment.json`).
-- **Subida y despliegue (28 nov 2026):** [`b9e71322…`](https://stellar.expert/explorer/testnet/tx/b9e71322984323ac894fd31d5289f176a63913cdbc8c66b955e2afdf8f322dd) y [`46f0bfde…`](https://stellar.expert/explorer/testnet/tx/46f0bfdedd7cbfcb822c9df78b1d1b1f71d1a4355090180cf955f60aa1f35ef9).
+- **Subida y despliegue (28 nov 2026):** [`b9e71322…`](https://stellar.expert/explorer/testnet/tx/b9e71322984323ac894fd31d5289f176a63913cb2bc8c66b955e2afdf8f322dd) y [`46f0bfde…`](https://stellar.expert/explorer/testnet/tx/46f0bfdedd7cbfcb822c9df78b1d1b1f71d1a4355090180cf955f60aa1f35ef9).
 - **Cuentas operativas:** curador `GBM6H4HBGNXGNKM4BX32CC3TCH6ALKDTAFRTNMBNSHB34ZSQL4QGBUPU`, resolvedor `GAN5CFF43LTYGVV46YBFD3ICYVWWCXDS2GLI3J3AHF3FQC3ZCR52257G`, agente `GCJ3KM7QAMN3XOYDIMBRAXSFHFBUPSGVA2KQGDPDX4UP7NY7LDQ36CEK`. La tesorería de los patrocinios es `PRAEV_TREASURY_ADDRESS` (pública, no va en el repo).
 
 ### Transacciones clave del registro
@@ -403,9 +409,9 @@ curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44f
 curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq -r .manifestBytesB64 | base64 -d | shasum -a 256
 #    → 6f2e314347540f7f8d5e9a95bb62c333a591d45c3cc154aac14c9112a1e178f7
 
-# 4) Un pago: éxito, activo, monto, destino y memo (sustituye el hash de evidencias-stellar.md)
-curl -s https://horizon-testnet.stellar.org/transactions/<HASH> | jq '{successful, memo_type, memo, source_account}'
-curl -s https://horizon-testnet.stellar.org/transactions/<HASH>/operations | jq '._embedded.records[] | {type, asset_type, asset_code, asset_issuer, amount, from, to}'
+# 4) Un pago real de testnet (patrocinio de 10 XLM, 4 dic 2026): éxito, activo, monto, destino y memo
+curl -s https://horizon-testnet.stellar.org/transactions/ce299fe3c6cd44a51cd0137c625e542b812491ae41aa84c629f348176fc0c189 | jq '{successful, memo_type, memo, source_account}'
+curl -s https://horizon-testnet.stellar.org/transactions/ce299fe3c6cd44a51cd0137c625e542b812491ae41aa84c629f348176fc0c189/operations | jq '._embedded.records[] | {type, asset_type, asset_code, asset_issuer, amount, from, to}'
 
 # 5) El emisor de USDC de Circle en testnet existe
 curl -s "https://horizon-testnet.stellar.org/assets?asset_code=USDC&asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" | jq '._embedded.records | length'
