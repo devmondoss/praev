@@ -21,3 +21,11 @@ export function questionGuideKind(status: string, open: boolean): QuestionGuideK
   if (status === "INVALID" || status === "CANCELLED") return "void";
   return open ? "open" : "closed";
 }
+
+/**
+ * Franja de confianza de la portada (ADR-046): lo primero que lee un jurado o una persona nueva.
+ * El aviso «sin apuestas» deja de vivir solo en el cuadro de «Cómo funciona».
+ */
+export const TRUST_POINTS = ["Sin apuestas", "Fuentes oficiales", "Stellar Testnet"] as const;
+export const NO_BETS_LINE = "Nadie pone dinero sobre un resultado.";
+export const WALLET_LINE = "Puedes leer y verificar sin conectar una wallet.";

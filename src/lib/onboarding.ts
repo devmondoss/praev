@@ -1,9 +1,7 @@
 /**
- * Orientación de primera visita (01-product/10-onboarding, ADR-043).
+ * Orientación a pedido (01-product/10-onboarding, ADR-043 y ADR-046).
  * Contenido y almacén puros: el componente solo los pinta.
  */
-export const ONBOARDING_KEY = "praev-onboarding-v3";
-
 export type OnboardingSlide = { id: "intro"; title: string; body: string };
 
 export const ONBOARDING_SLIDES: readonly OnboardingSlide[] = [
@@ -14,46 +12,28 @@ export const ONBOARDING_SLIDES: readonly OnboardingSlide[] = [
   },
 ];
 
-type StorageLike = Pick<Storage, "getItem" | "setItem">;
-
 /**
- * Almacén del estado «abierto». Se abre solo en la primera visita (sin marca
- * guardada) o a pedido; cerrarlo guarda la marca. Si el almacenamiento falla
- * (modo privado), recuerda el cierre en memoria durante la sesión.
+ * Almacén del estado «abierto». La introducción NO se abre sola: tapaba el titular en la primera
+ * visita (ADR-046). El aviso «sin apuestas» vive en la franja de la portada y aquí se abre a
+ * pedido («Cómo funciona», el «?» de la cabecera).
  */
-export function createOnboardingStore(storage: StorageLike | null) {
-  let forced = false;
-  let dismissedInMemory = false;
+export function createOnboardingStore() {
+  let open = false;
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
-
-  function seen(): boolean {
-    if (dismissedInMemory) return true;
-    try {
-      return storage?.getItem(ONBOARDING_KEY) === "1";
-    } catch {
-      return false;
-    }
-  }
 
   return {
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    isOpen: () => forced || !seen(),
+    isOpen: () => open,
     open() {
-      forced = true;
+      open = true;
       emit();
     },
     close() {
-      forced = false;
-      dismissedInMemory = true;
-      try {
-        storage?.setItem(ONBOARDING_KEY, "1");
-      } catch {
-        // Sin almacenamiento: vale solo para esta sesión.
-      }
+      open = false;
       emit();
     },
   };

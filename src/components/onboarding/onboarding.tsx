@@ -7,15 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { createOnboardingStore, ONBOARDING_SLIDES } from "@/lib/onboarding";
 
-function browserStorage(): Storage | null {
-  try {
-    return typeof window === "undefined" ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-const store = createOnboardingStore(browserStorage());
+const store = createOnboardingStore();
 
 /** Abre la orientación y el aviso legal desde los enlaces de ayuda. */
 export function openOnboarding() {

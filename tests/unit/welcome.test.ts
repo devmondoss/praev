@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { GLOSSARY } from "@/lib/glossary";
 import { ONBOARDING_SLIDES } from "@/lib/onboarding";
-import { questionGuide, questionGuideKind } from "@/lib/welcome";
+import { NO_BETS_LINE, questionGuide, questionGuideKind, TRUST_POINTS, WALLET_LINE } from "@/lib/welcome";
 
 describe("guía corta de la pregunta", () => {
   it("elige la guía según el estado y la hora de cierre", () => {
@@ -47,5 +47,14 @@ describe("textos mínimos", () => {
       expect(entry.text.length, key).toBeLessThanOrEqual(100);
     }
     expect(Object.keys(GLOSSARY)).toEqual(expect.arrayContaining(["ancla", "sellar", "brier", "skill", "umbral", "selladas", "consenso"]));
+  });
+});
+
+describe("franja de confianza de la portada (ADR-046)", () => {
+  it("dice «sin apuestas» y nada de mercado ni de apostar", () => {
+    expect(TRUST_POINTS).toContain("Sin apuestas");
+    expect(TRUST_POINTS).toContain("Stellar Testnet");
+    expect(NO_BETS_LINE).toBe("Nadie pone dinero sobre un resultado.");
+    expect(`${TRUST_POINTS.join(" ")} ${NO_BETS_LINE} ${WALLET_LINE}`).not.toMatch(/mercado|apuesta tu|apostar|ganar dinero/i);
   });
 });

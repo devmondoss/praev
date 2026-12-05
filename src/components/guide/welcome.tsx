@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { OnboardingButton } from "@/components/onboarding/onboarding-link";
 import { Button } from "@/components/ui/button";
+import { NO_BETS_LINE, TRUST_POINTS, WALLET_LINE } from "@/lib/welcome";
 
 /**
  * La portada explica el resultado de praev en lenguaje llano y ofrece dos caminos inmediatos.
@@ -28,7 +29,17 @@ export function Welcome() {
         </Button>
         <OnboardingButton />
       </div>
-      <p className="text-xs text-muted-foreground">Puedes leer y verificar sin conectar una wallet.</p>
+      <ul aria-label="Garantías" className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+        {TRUST_POINTS.map((point) => (
+          <li key={point} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-1.5 bg-link" />
+            {point}
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground">
+        {NO_BETS_LINE} {WALLET_LINE}
+      </p>
     </section>
   );
 }

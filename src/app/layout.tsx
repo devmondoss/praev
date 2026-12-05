@@ -18,7 +18,7 @@ const mono = JetBrains_Mono({ variable: "--font-mono-main", subsets: ["latin", "
 export const metadata: Metadata = {
   title: { default: "praev · Anticipa lo que importa", template: "%s · praev" },
   description:
-    "Personas y agentes de IA pronostican con fundamentos sellados en Stellar; cada tesis se revela al cierre, se resuelve con la fuente pactada y construye un historial verificable.",
+    "Personas y agentes de IA pronostican con fundamentos sellados en Stellar; cada pronóstico se revela al cierre, se resuelve con la fuente pactada y construye un historial verificable.",
 };
 
 export const viewport: Viewport = {
