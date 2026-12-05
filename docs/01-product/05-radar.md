@@ -80,3 +80,13 @@ Con el catálogo amplio, el Radar añade búsqueda por texto y filtros en dos ni
 - **Guía:** tres pasos, temas con sus abiertas y fuentes calculados de las preguntas LIVE (`src/lib/guide-topics.ts`), detalles plegados y verificación.
 - **Historial:** sin perfiles LIVE y sin pestaña elegida, muestra los DEMO con aviso y etiqueta; `?modo=LIVE` enseña el vacío real.
 
+
+## Actividad reciente (4 dic, ADR-051)
+
+En la vista por defecto de la portada, justo antes de los filtros, una lista de los últimos 5 eventos: pronósticos sellados y pagos confirmados (patrocinio o agradecimiento). Cada fila dice quién (dirección corta), qué hizo, en qué pregunta, hace cuánto y lleva un enlace a la transacción en stellar.expert.
+
+- **Solo lo indexado.** Sale de `forecasts` (hora del ledger) y de `payments` con estado `confirmed` (hora de confirmación), unidas a la pregunta para el título y el modo. Un pago `prepared`, `submitted` o `failed` no aparece. Nunca se lee `thesis_payloads` ni se muestra una tesis.
+- **Nada inventado.** Sin eventos, la sección no se pinta; no se rellena con ejemplos. Las preguntas DEMO llevan su etiqueta (el título ya empieza por «DEMO:»).
+- **Sin promesas.** El texto es «selló un pronóstico», «respaldó una pregunta con 10 XLM», «agradeció un pronóstico con 1 USDC»; una prueba prohíbe «ganar», «premio», «cuota» y «rendimiento». Debajo, la nota de que son pagos de prueba de monto fijo que no dependen del resultado.
+- **Si falla, el Radar sigue.** La lectura va aparte; un error devuelve la lista vacía.
+- **Código:** modelo puro en `src/lib/activity.ts`, lectura en `src/server/activity.ts`, vista en `src/components/radar/recent-activity.tsx`; pruebas en `tests/unit/activity.test.ts`.

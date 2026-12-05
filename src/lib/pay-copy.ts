@@ -10,7 +10,7 @@ import type { AssetCode } from "@/lib/stellar/assets";
 export const PAY_ASSETS: readonly AssetCode[] = ["XLM", "USDC"];
 
 /** `10.0000000` → `10`; `1.5000000` → `1.5`. */
-function trimAmount(amount: string): string {
+export function trimAmount(amount: string): string {
   return amount.replace(/\.?0+$/, "");
 }
 

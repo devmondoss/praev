@@ -19,6 +19,9 @@ import {
 import { DatabaseNotConfiguredError, getDb } from "@/server/db/client";
 import { postgresDb } from "@/server/db/sql";
 import { requestNow } from "@/server/clock";
+import { RecentActivity } from "@/components/radar/recent-activity";
+import type { ActivityEvent } from "@/lib/activity";
+import { loadActivity } from "@/server/activity";
 import { loadRadar } from "@/server/radar";
 
 export default function RadarPage({ searchParams }: PageProps<"/">) {
@@ -47,11 +50,20 @@ async function load(): Promise<LoadResult> {
   }
 }
 
+/** La actividad es un extra: si falla, el Radar sigue sin ella. */
+async function loadRecentActivity(): Promise<ActivityEvent[]> {
+  try {
+    return await loadActivity(postgresDb(getDb()));
+  } catch {
+    return [];
+  }
+}
+
 async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   // Hora y datos por petición: el estado abierta/cerrada depende del momento.
   const now = await requestNow();
   const filters = parseRadarFilters(await searchParams);
-  const result = await load();
+  const [result, activity] = await Promise.all([load(), loadRecentActivity()]);
 
   if (!result.ok) {
     return (
@@ -99,6 +111,7 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
             </Link>
           </p>
         ) : null}
+        {defaultView ? <RecentActivity events={activity} now={now} /> : null}
         <RadarFilters filters={filters} counts={categoryCounts} subcategoryCounts={subcategoryCounts} />
         {selected.length === 0 ? (
           <Notice
