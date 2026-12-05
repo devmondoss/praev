@@ -4,16 +4,18 @@
  */
 import { loadEnvConfig } from "@next/env";
 import { rpc } from "@stellar/stellar-sdk";
-import postgres from "postgres";
 
 import { parseServerEnv, type ServerEnv } from "@/lib/env";
 import { DEPLOYMENT } from "@/lib/stellar/deployment";
 import { ensureDeployment } from "@/server/db/deployments";
-import { type Db, postgresDb } from "@/server/db/sql";
+import { type Db } from "@/server/db/sql";
+
+import { openOperatorDb } from "./operator-db";
 
 export type ScriptContext = {
   env: ServerEnv;
-  sql: postgres.Sql;
+  /** Cierra la conexión, sea postgres.js o el driver de Neon por el puerto 443. */
+  sql: { end(): Promise<void> };
   db: Db;
   deploymentId: string;
   server: rpc.Server;
@@ -30,14 +32,12 @@ export async function openContext(): Promise<ScriptContext> {
   if (env.PRAEV_CURATOR_ADDRESS && env.PRAEV_CURATOR_ADDRESS !== DEPLOYMENT.curator) {
     throw new Error("PRAEV_CURATOR_ADDRESS no coincide con el curador de deployment.json");
   }
-  const local = ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
-  const sql = postgres(url, { max: 1, ssl: local ? false : "require", onnotice: () => {} });
-  const db = postgresDb(sql);
-  const deploymentId = await ensureDeployment(db, DEPLOYMENT);
+  const handle = await openOperatorDb(url);
+  const deploymentId = await ensureDeployment(handle.db, DEPLOYMENT);
   return {
     env,
-    sql,
-    db,
+    sql: { end: () => handle.end() },
+    db: handle.db,
     deploymentId,
     server: new rpc.Server(env.STELLAR_RPC_URL),
     resolver: env.PRAEV_RESOLVER_ADDRESS,

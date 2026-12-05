@@ -1,5 +1,8 @@
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
-import { checksum, planMigrations } from "@/server/db/migrations";
+import { applyMigrations, checksum, MIGRATION_FILE, planMigrations, type MigrationDb } from "@/server/db/migrations";
 
 const a = { name: "001_initial.sql", sql: "create table a (id int);" };
 const b = { name: "002_more.sql", sql: "create table b (id int);" };
@@ -32,5 +35,42 @@ describe("planMigrations", () => {
   it("rejects bad names and duplicate numbers", () => {
     expect(() => planMigrations([{ name: "initial.sql", sql: "" }], [])).toThrow(/inválido/);
     expect(() => planMigrations([a, { name: "001_other.sql", sql: "" }], [])).toThrow(/duplicado/);
+  });
+});
+
+describe("applyMigrations con los archivos reales", () => {
+  it("aplica 003_payments.sql entero, también cuando el driver es el de Neon (exec sin parámetros)", async () => {
+    const dir = path.resolve(__dirname, "../../db/migrations");
+    const names = (await readdir(dir)).filter((name) => MIGRATION_FILE.test(name));
+    const files = await Promise.all(names.map(async (name) => ({ name, sql: await readFile(path.join(dir, name), "utf8") })));
+    const executed: { sql: string; params?: readonly unknown[] }[] = [];
+    const recorded: { name: string; checksum: string }[] = [];
+    const db: MigrationDb = {
+      async query(text, params) {
+        if (text.startsWith("select name, checksum")) return recorded as never;
+        executed.push({ sql: text, params });
+        return [] as never;
+      },
+      async exec(sql) {
+        executed.push({ sql });
+      },
+      async transaction(fn) {
+        return fn(db);
+      },
+    };
+
+    const first = await applyMigrations(db, files);
+    expect(first.ran).toEqual(["001_initial.sql", "002_json_objects.sql", "003_payments.sql"]);
+    const payments = executed.filter((call) => call.sql.includes("CREATE TABLE payments"));
+    expect(payments).toHaveLength(1);
+    expect(payments[0]!.params).toBeUndefined();
+    expect(payments[0]!.sql).toContain("tx_intents_action_check");
+    expect(payments[0]!.sql).toContain("'payment'");
+
+    recorded.push(...first.ran.map((name) => ({ name, checksum: checksum(files.find((file) => file.name === name)!.sql) })));
+    executed.length = 0;
+    const second = await applyMigrations(db, files);
+    expect(second.ran).toEqual([]);
+    expect(executed.some((call) => call.sql.includes("CREATE TABLE payments"))).toBe(false);
   });
 });

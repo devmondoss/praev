@@ -1,26 +1,26 @@
 # Taxonomía de categorías
 
-**Estado:** P0 para las dos macros habilitadas; el resto es mapa de crecimiento · **Versión:** 1.2 · **Fecha:** 2026-12-01
+**Estado:** P0 · **Versión:** 1.3 · **Fecha:** 2026-12-05
 
-praev no está atado a un país ni a un dominio (ADR-028). Cada pregunta lleva `category` (macro), `subcategory` y `country` (ISO 3166-1 alfa-2, o `XX` si es global). La taxonomía es un catálogo de datos en `src/domain`: habilitar una macro nueva no exige migrar el esquema, solo una fuente de resolución con GO.
+praev no está atado a un país ni a un dominio (ADR-028). Cada pregunta lleva `category` (macro), `subcategory` y `country` (ISO 3166-1 alfa-2, o `XX` si es global). La taxonomía es un catálogo de datos en `src/domain`: habilitar una macro nueva no exige migrar el esquema.
 
-**Regla de admisión de una categoría:** una macro solo se habilita cuando al menos una de sus subcategorías tiene una fuente oficial con spike GO (variable, unidad, frecuencia, latencia, faltantes y licencia comprobados; ver [05-data-sources](../07-engineering/05-data-sources.md)). Sin fuente verificable no hay pregunta (AGENTS.md).
+**Admisión y resolución son distintas (ADR-044).** Una subcategoría se admite cuando el catálogo trae preguntas con esa agregación: eso deja crearlas. La resolución automática solo existe para la API de series del BCRP y para las estaciones SENAMHI listadas en `PRECIPITATION_STATIONS`. El resto lo cierra el operador con la fuente declarada. Un spike GO (variable, unidad, frecuencia, latencia, faltantes y licencia; ver [05-data-sources](../07-engineering/05-data-sources.md)) sigue siendo lo que autoriza a tratar una fuente como comprobada. Admitir una subcategoría no declara ese spike.
 
 ## Macrocategorías y subcategorías
 
 | # | Macro (`category`) | Subcategorías (`subcategory`) | Fuentes candidatas | Estado |
 |---|---|---|---|---|
-| 1 | **Economía y finanzas** (`economy_finance`) | `fx_daily` tipo de cambio diario · `inflation_monthly` inflación mensual · `policy_rate` tasa de referencia · `sovereign_spread` riesgo país | BCRP (PE), BCB SGS (BR), TRM datos.gov.co (CO), BCRA (AR), BCE EXR (EUR) | **Habilitada en el MVP** |
-| 2 | Materias primas y energía (`commodities_energy`) | `metals` cobre, oro · `oil_gas` · `power_demand` demanda eléctrica | BCRP cotizaciones (falta confirmar el código de cobre), COES (PE, no documentado) | Mapa |
-| 3 | **Clima y ambiente** (`climate_environment`) | `precipitation` lluvia acumulada · `temperature` · `hydrology` caudales y embalses · `air_quality` | SENAMHI WIS2 (PE), redes WIS2 de la región | **Habilitada en el MVP** |
-| 4 | Agro y alimentos (`agri_food`) | `wholesale_prices` precios mayoristas · `harvest` cosecha · `supply` abastecimiento | MIDAGRI SISAP (no respondió el 26 nov) | Mapa |
-| 5 | Pesca (`fisheries`) | `season` apertura o veda de temporada · `landings` desembarques | PRODUCE, IMARPE | Mapa |
-| 6 | Logística y comercio exterior (`logistics_trade`) | `port_status` cierre de puertos · `exports` exportaciones · `freight` fletes | DICAPI/APN, SUNAT | Mapa |
-| 7 | Riesgos naturales (`natural_hazards`) | `earthquakes` sismos sobre una magnitud · `enso` El Niño/La Niña · `volcanic` | USGS GeoJSON (respondió), ENFEN/NOAA | Mapa |
-| 8 | Salud (`health`) | `epidemiology` casos notificados · `alerts` alertas sanitarias | Ministerios de salud, OPS | Mapa |
-| 9 | Regulación (`regulation`) | `rules` publicación de normas · `rates_fees` tarifas reguladas | Diarios oficiales, reguladores sectoriales | Mapa |
-| 10 | Sociedad y conflictividad (`society`) | `social_conflicts` conflictos registrados · `employment` empleo | Defensoría del Pueblo, institutos de estadística | Mapa |
-| 11 | Tecnología y redes (`tech_networks`) | `stellar_network` métricas de la red Stellar · `connectivity` | Horizon y RPC de Stellar (verificables por cualquiera) | Mapa |
+| 1 | **Economía y finanzas** (`economy_finance`) | `fx_daily` · `inflation_monthly` · `policy_rate` · `sovereign_spread` · `reserves` · `markets` · `activity` · `public_spending` · `crypto_price` · `credit` · `credit_quality` · `lending_rates` · `tax_revenue` · `public_procurement` · `construction` · `consumption` · `business_confidence` · `real_exchange_rate` | BCRP, FRED, SUNAT, MEF, SEACE, ASOCEM, CoinGecko | **Admitida** |
+| 2 | **Materias primas y energía** (`commodities_energy`) | `metals` · `oil_gas` · `power_demand` · `power_tariffs` | BCRP, Osinergmin, COES | **Admitida** |
+| 3 | **Clima y ambiente** (`climate_environment`) | `precipitation` · `temperature` · `hydrology` · `air_quality` | SENAMHI WIS2. Solo `precipitation` está admitida | **Admitida** (`precipitation`) |
+| 4 | **Agro y alimentos** (`agri_food`) | `wholesale_prices` · `coffee` · `harvest` · `supply` | BCRP, MIDAGRI. `harvest` y `supply` siguen en el mapa | **Admitida** |
+| 5 | **Pesca** (`fisheries`) | `season` · `fishmeal` · `stock_assessment` · `landings` | PRODUCE, IMARPE, BCRP. `landings` sigue en el mapa | **Admitida** |
+| 6 | **Logística y comercio exterior** (`logistics_trade`) | `exports` · `freight` · `tourism` · `air_traffic` · `port_status` | BCRP, APN, MINCETUR, Ositran. `port_status` sigue en el mapa. `air_traffic` usa `sum` | **Admitida** |
+| 7 | **Riesgos naturales** (`natural_hazards`) | `earthquakes` (`sum`) · `enso` · `volcanic` | IGP, NOAA CPC, ENFEN. `volcanic` sigue en el mapa | **Admitida** |
+| 8 | **Salud** (`health`) | `epidemiology` · `alerts` | CDC-Minsa. `alerts` sigue en el mapa | **Admitida** |
+| 9 | **Regulación** (`regulation`) | `rules` · `rates_fees` | El Peruano, Congreso, PCM, MEF | **Admitida** |
+| 10 | **Sociedad y conflictividad** (`society`) | `social_conflicts` · `employment` | Defensoría del Pueblo, BCRP | **Admitida** |
+| 11 | **Tecnología y redes** (`tech_networks`) | `stellar_network` (`single` y `sum`) · `connectivity` | Horizon. `connectivity` sigue en el mapa | **Admitida** |
 
 Banco Mundial (solo series anuales) no sirve para preguntas de corto plazo. Banxico (MX) y BCCh (CL) exigen token o registro; se evalúan cuando haya cuentas.
 
@@ -47,6 +47,10 @@ El umbral se fija cerca del valor actual para que la incertidumbre sea real, y e
 
 ## Plantilla `precipitation` (1 dic)
 
-`src/domain/questions/templates/precipitation.ts`: escala 10 (0,1 mm), `sum` con `partial_yes_else_invalidate`. DEMO usa la fuente `urn:praev:fixture:rain-<id>` («Simulación técnica, no observación oficial»). **LIVE** (1 dic) usa `PRECIPITATION_STATIONS` (hoy Chulucanas, WIGOS `0-604-1-08602104`): fuente SENAMHI WIS2, ventana de un día completo en hora de Lima, cierre a las 00:00 de ese día y resolución 1 h después del fin de la ventana (latencia de la fuente). `npm run question:rain -- --date <D> --threshold <mm>` genera la spec.
+`src/domain/questions/templates/precipitation.ts`: escala 10 (0,1 mm), `sum` con `partial_yes_else_invalidate`. DEMO usa la fuente `urn:praev:fixture:rain-<id>` («Simulación técnica, no observación oficial»). **LIVE** usa `PRECIPITATION_STATIONS`. Chulucanas (WIGOS `0-604-1-08602104`) es la estación con GO (ADR-023). El catálogo añade, en la misma colección horaria y con la misma variable, Canchaque, Lancones, Tinajones, Von Humboldt (La Molina), Puno y Sicuani. `npm run question:rain -- --date <D> --threshold <mm>` genera la spec de Chulucanas.
 
-**Propuestas (1 dic):** el formulario `/proponer` solo ofrece categorías y subcategorías con fuente habilitada (hoy: tipo de cambio, inflación mensual y lluvia). Ver [02-api](../07-engineering/02-api.md).
+**Propuestas:** el formulario `/proponer` ofrece las subcategorías admitidas, con el nombre en español. Ver [02-api](../07-engineering/02-api.md).
+
+## Catálogo de diciembre 2026
+
+`data/questions/catalogo-2026-12.json` trae 123 preguntas LIVE en `praev.question.v2`. Se cargan con `npm run question:bulk` (primero `--dry-run`). 61 usan la API de series del BCRP y se resuelven solas; 11 son lluvia SENAMHI de las estaciones de arriba y también; las otras 51 no tienen adaptador, se pueden crear igual y las cierra el operador. Cómo, en [09-oracle](09-oracle.md) y en el [runbook](../07-engineering/09-operations.md).

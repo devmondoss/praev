@@ -2,7 +2,7 @@
 
 **Estado:** vigente · **Fecha:** 2026-12-04
 
-No está indexado en `01-adrs.md` a propósito: ese archivo tiene cambios locales del titular que este trabajo no debe pisar. Al integrar, añadir una fila que apunte aquí.
+Indexado en `01-adrs.md` como la fila 043. El catálogo de preguntas es el ADR-044.
 
 ## Contexto
 

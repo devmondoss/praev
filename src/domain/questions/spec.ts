@@ -10,7 +10,7 @@ import { z } from "zod";
 import { hashCanonical } from "@/lib/hash";
 import { httpsUrl, bps, stellarAccount, text, unixSeconds, uuidLower } from "@/lib/schemas/common";
 
-import { CATEGORY_IDS, enabledAggregation, isCategoryEnabled, isKnownSubcategory } from "./categories";
+import { CATEGORY_IDS, enabledAggregations, isCategoryEnabled, isKnownSubcategory } from "./categories";
 
 export const QUESTION_SCHEMA = "praev.question.v2";
 
@@ -103,9 +103,9 @@ export const questionSpecSchema = z
     } else if (!isKnownSubcategory(spec.category, spec.subcategory)) {
       issue(["subcategory"], "subcategoría desconocida para esta categoría");
     } else {
-      const allowed = enabledAggregation(spec.category, spec.subcategory);
+      const allowed = enabledAggregations(spec.category, spec.subcategory);
       if (allowed === null) issue(["subcategory"], "subcategoría no habilitada");
-      else if (allowed !== spec.aggregation) issue(["aggregation"], `esta subcategoría usa '${allowed}'`);
+      else if (!allowed.includes(spec.aggregation)) issue(["aggregation"], `esta subcategoría usa '${allowed.join("' o '")}'`);
     }
 
     // Admisión: beneficiario, consecuencia y decisión posible (03-relevance).

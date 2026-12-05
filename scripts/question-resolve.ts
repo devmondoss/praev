@@ -2,6 +2,8 @@
  * Resuelve preguntas (HU-24):
  *   npm run question:resolve -- <questionId> [--yes] [--values 12,16]
  *   npm run question:resolve -- --due [--yes]        (lote: preguntas fx_daily vencidas)
+ *   npm run question:resolve -- <questionId> --observed 0|1 --evidence <archivo>
+ *     Pregunta binaria sin adaptador: 1 = el hecho ocurrió, 0 = no.
  *
  * Comprueba el reloj del ledger, recupera la evidencia de la fuente declarada,
  * aplica la regla, muestra el preview (valor, umbral, resultado, fuente, hash) y
@@ -9,6 +11,7 @@
  * Sin datos suficientes espera; nunca improvisa una fuente. Sale con código ≠ 0
  * ante cualquier error; sin `--yes` exige una terminal para confirmar.
  */
+import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 
 import { explorerTxUrl } from "@/lib/stellar/deployment";
@@ -48,11 +51,28 @@ run(async () => {
   const args = process.argv.slice(2);
   const yes = args.includes("--yes");
   const due = args.includes("--due");
-  const valuesIndex = args.indexOf("--values");
-  const demoValues = valuesIndex === -1 ? undefined : args[valuesIndex + 1]?.split(",");
-  const valuesArg = valuesIndex === -1 ? undefined : args[valuesIndex + 1];
-  const target = args.find((a) => !a.startsWith("--") && a !== valuesArg);
-  if (!due && !target) throw new Error("uso: question:resolve -- <questionId> | --due  [--yes] [--values 12,16]");
+  const flagValue = (name: string) => {
+    const index = args.indexOf(name);
+    return index === -1 ? undefined : args[index + 1];
+  };
+  const valuesArg = flagValue("--values");
+  const observedArg = flagValue("--observed");
+  const evidenceArg = flagValue("--evidence");
+  const demoValues = valuesArg?.split(",");
+  const consumed = new Set([valuesArg, observedArg, evidenceArg].filter((value): value is string => value !== undefined));
+  const target = args.find((a) => !a.startsWith("--") && !consumed.has(a));
+  if (!due && !target) throw new Error("uso: question:resolve -- <questionId> | --due  [--yes] [--values 12,16] [--observed 0|1 --evidence archivo]");
+  if ((observedArg === undefined) !== (evidenceArg === undefined)) {
+    throw new Error("--observed y --evidence van juntos");
+  }
+  const manual =
+    observedArg === undefined
+      ? undefined
+      : (() => {
+          if (observedArg !== "0" && observedArg !== "1") throw new Error("--observed admite solo 0 o 1");
+          if (!evidenceArg) throw new Error("--evidence exige la ruta del archivo");
+          return { value: Number(observedArg) as 0 | 1, bytes: new Uint8Array(readFileSync(evidenceArg)), mime: "application/octet-stream" };
+        })();
 
   const ctx = await openContext();
   try {
@@ -61,7 +81,7 @@ run(async () => {
       keyName: process.env.PRAEV_RESOLVER_KEY ?? "resolver",
       resolver: ctx.resolver,
     });
-    const ports = { db: ctx.db, chain, fetch: { now: ctx.now, demoValues } };
+    const ports = { db: ctx.db, chain, fetch: { now: ctx.now, demoValues, manual } };
     const ids = due ? await listResolvable(ctx.db, ctx.deploymentId, await chain.ledgerTime(), "fx_daily") : [target!];
     if (ids.length === 0) console.log("no hay preguntas vencidas por resolver");
 

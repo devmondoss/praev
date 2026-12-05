@@ -53,6 +53,15 @@ describe.each(Object.keys(THEMES) as Theme[])("contraste WCAG AA, tema %s", (the
       ["warning", "warning-soft"],
       ["tone-econ", "tone-econ-soft"],
       ["tone-clima", "tone-clima-soft"],
+      ["tone-commodities", "tone-commodities-soft"],
+      ["tone-agri", "tone-agri-soft"],
+      ["tone-fisheries", "tone-fisheries-soft"],
+      ["tone-logistics", "tone-logistics-soft"],
+      ["tone-hazards", "tone-hazards-soft"],
+      ["tone-health", "tone-health-soft"],
+      ["tone-regulation", "tone-regulation-soft"],
+      ["tone-society", "tone-society-soft"],
+      ["tone-tech", "tone-tech-soft"],
     ];
     for (const [fg, bg] of pairs) {
       expect(contrast(token(fg), token(bg)), `${fg} sobre ${bg}`).toBeGreaterThanOrEqual(4.5);

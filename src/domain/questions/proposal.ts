@@ -9,7 +9,7 @@ import { z } from "zod";
 import { canonicalString, sha256Hex } from "@/lib/hash";
 import { bps, stellarAccount, text, unixSeconds } from "@/lib/schemas/common";
 
-import { CATEGORY_IDS, enabledAggregation, isKnownSubcategory } from "./categories";
+import { CATEGORY_IDS, enabledAggregations, isKnownSubcategory } from "./categories";
 import { isCountryCode } from "./spec";
 
 export const PROPOSAL_SCHEMA = "praev.proposal.v1";
@@ -58,7 +58,7 @@ export const proposalSchema = z
   .superRefine((p, ctx) => {
     if (!isKnownSubcategory(p.category, p.subcategory)) {
       ctx.addIssue({ code: "custom", path: ["subcategory"], message: "subcategoría desconocida para esta categoría" });
-    } else if (enabledAggregation(p.category, p.subcategory) === null) {
+    } else if (enabledAggregations(p.category, p.subcategory) === null) {
       ctx.addIssue({ code: "custom", path: ["subcategory"], message: "esa subcategoría aún no tiene una fuente con GO" });
     }
   });

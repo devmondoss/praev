@@ -39,9 +39,42 @@ describe("buildProposal", () => {
     expect(!none.ok && none.errors[0]).toMatch(/categoría/);
   });
 
-  it("solo ofrece categorías y subcategorías con fuente habilitada", () => {
-    expect(enabledCategoryIds().sort()).toEqual(["climate_environment", "economy_finance"]);
-    expect(enabledSubcategories("economy_finance").map((s) => s.id).sort()).toEqual(["fx_daily", "inflation_monthly"]);
+  it("ofrece las categorías admitidas y no las subcategorías apagadas", () => {
+    expect(enabledCategoryIds().sort()).toEqual([
+      "agri_food",
+      "climate_environment",
+      "commodities_energy",
+      "economy_finance",
+      "fisheries",
+      "health",
+      "logistics_trade",
+      "natural_hazards",
+      "regulation",
+      "society",
+      "tech_networks",
+    ]);
+    expect(enabledSubcategories("economy_finance").map((s) => s.id).sort()).toEqual([
+      "activity",
+      "business_confidence",
+      "construction",
+      "consumption",
+      "credit",
+      "credit_quality",
+      "crypto_price",
+      "fx_daily",
+      "inflation_monthly",
+      "lending_rates",
+      "markets",
+      "policy_rate",
+      "public_procurement",
+      "public_spending",
+      "real_exchange_rate",
+      "reserves",
+      "sovereign_spread",
+      "tax_revenue",
+    ]);
     expect(enabledSubcategories("climate_environment").map((s) => s.id)).toEqual(["precipitation"]);
+    expect(enabledSubcategories("economy_finance").every((s) => /[a-záéíóúñ]/i.test(s.label))).toBe(true);
+    expect(enabledSubcategories("fisheries").map((s) => s.label).sort()).toEqual(["Evaluación de stock", "Harina de pescado", "Temporada de pesca"]);
   });
 });

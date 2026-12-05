@@ -38,3 +38,44 @@ export function planMigrations(files: MigrationFile[], applied: AppliedMigration
   }
   return pending.map((f) => ({ ...f, checksum: checksum(f.sql) }));
 }
+
+/** Lo que `db:migrate` necesita, tanto con postgres.js como con el driver de Neon. */
+export interface MigrationDb {
+  query<T extends object>(text: string, params?: readonly unknown[]): Promise<T[]>;
+  /** SQL sin parámetros: puede traer varias sentencias. */
+  exec(sql: string): Promise<void>;
+  transaction<R>(fn: (tx: MigrationDb) => Promise<R>): Promise<R>;
+}
+
+const LOCK_ID = 7_310_001;
+
+const SCHEMA_MIGRATIONS = `create table if not exists schema_migrations (
+      name text primary key,
+      checksum text not null check (checksum ~ '^[0-9a-f]{64}$'),
+      applied_at timestamptz not null default now()
+    )`;
+
+/**
+ * Aplica en orden las migraciones que faltan. Cada archivo va entero en una
+ * transacción, con una sola consulta sin parámetros, así `003_payments.sql`
+ * (varias sentencias) corre igual si la conexión es postgres.js o Neon por el 443.
+ */
+export async function applyMigrations(db: MigrationDb, files: MigrationFile[]): Promise<{ applied: number; ran: string[] }> {
+  await db.query(`select pg_advisory_lock($1)`, [LOCK_ID]);
+  try {
+    await db.exec(SCHEMA_MIGRATIONS);
+    const applied = await db.query<{ name: string; checksum: string }>(`select name, checksum from schema_migrations`);
+    const pending = planMigrations(files, applied);
+    const ran: string[] = [];
+    for (const migration of pending) {
+      await db.transaction(async (tx) => {
+        await tx.exec(migration.sql);
+        await tx.query(`insert into schema_migrations (name, checksum) values ($1, $2)`, [migration.name, migration.checksum]);
+      });
+      ran.push(migration.name);
+    }
+    return { applied: applied.length, ran };
+  } finally {
+    await db.query(`select pg_advisory_unlock($1)`, [LOCK_ID]).catch(() => {});
+  }
+}

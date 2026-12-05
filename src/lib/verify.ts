@@ -8,7 +8,7 @@ import { canonicalBytes, chainIdFromUuid, isCanonicalJson, sha256Hex } from "@/l
 import { evaluateRule } from "@/domain/oracle/rule";
 import { resolutionManifestSchema } from "@/domain/oracle/manifest";
 import { parseQuestionSpec, type QuestionSpec } from "@/domain/questions/spec";
-import { parseBcrp } from "@/domain/oracle/adapters/bcrp";
+import { bcrpPeriodName, isBcrpSeriesUrl, parseBcrp } from "@/domain/oracle/adapters/bcrp";
 import { parseFixture } from "@/domain/oracle/adapters/fixture";
 import { parseSenamhi } from "@/domain/oracle/adapters/senamhi";
 import { PRECIPITATION_STATIONS } from "@/domain/questions/templates/precipitation";
@@ -70,8 +70,14 @@ function localDateOf(unix: number, timezone: string): string {
 /** Observaciones que salen de los bytes de la fuente con el adaptador de su fuente, o `null` si no hay adaptador. */
 function reparse(spec: QuestionSpec, bytes: Uint8Array) {
   if (spec.mode === "DEMO") return parseFixture(bytes, { questionId: spec.id, scale: spec.scale });
-  if (spec.source.name === "BCRP") {
-    return parseBcrp(bytes, { localDate: localDateOf(spec.observationStart, spec.timezone), scale: spec.scale, observationStart: spec.observationStart, observationEnd: spec.observationEnd });
+  if (spec.source.name === "BCRP" || isBcrpSeriesUrl(spec.source.url)) {
+    return parseBcrp(bytes, {
+      localDate: localDateOf(spec.observationStart, spec.timezone),
+      periodName: bcrpPeriodName(spec.source.stationOrSeries),
+      scale: spec.scale,
+      observationStart: spec.observationStart,
+      observationEnd: spec.observationEnd,
+    });
   }
   const station = Object.values(PRECIPITATION_STATIONS).find((s) => spec.source.stationOrSeries.startsWith(s.wigos));
   if (spec.source.name === "SENAMHI" && station) return parseSenamhi(bytes, { stationId: station.wigos, variable: station.variable, scale: spec.scale });

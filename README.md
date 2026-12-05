@@ -299,6 +299,8 @@ npm run ops:daily                                  # reconcilia, resuelve lo ven
 npm run question:fx   -- --date 2026-12-07 --threshold 3.470   # spec de tipo de cambio  → questions/live/
 npm run question:rain -- --date 2026-12-07 --threshold 1       # spec de lluvia (Chulucanas)
 npm run question:create  -- questions/live/<archivo>.json      # publica con su ancla
+npm run question:bulk -- --dry-run                 # valida data/questions/catalogo-2026-12.json (123)
+npm run question:bulk                              # crea el catálogo; omite id o título ya creado
 npm run question:resolve -- <questionId>           # preview, confirmación y firma del resolvedor
 npm run chain:reconcile                            # eventos del contrato → base (cursor real de getEvents)
 npm run demo:seed                                  # ciclo DEMO: pregunta a +15 min con dos tesis selladas
@@ -308,6 +310,8 @@ npm run agent:brief -- <questionId>                # brief de evidencia (requier
 npm run agent:forecast -- <questionId>             # rival de IA; `--fixture` solo en preguntas DEMO
 npm run proposal:review -- list                    # propuestas de takers
 ```
+
+Si el puerto 5432 está bloqueado, `PRAEV_DB_HTTP=1` hace que `db:migrate`, `question:bulk` y `ops:daily` usen `@neondatabase/serverless` por el puerto 443. El detalle está en [06-env](docs/07-engineering/06-env.md) y la carga del catálogo en el [runbook](docs/07-engineering/09-operations.md).
 
 App desplegada: https://praev.vercel.app
 

@@ -147,10 +147,35 @@ describe("adaptador BCRP con la muestra real", () => {
     expect(evaluateRule(rule(1), parseBcrp(bytes, { ...base, localDate: "2026-11-27" })).outcome).toBe("INVALID");
   });
 
-  it("fechas dd.Mmm.yy en español", () => {
+  it("fechas dd.Mmm.yy en español y meses Mmm.yyyy", () => {
     expect(parseBcrpDate("1.Dic.26")).toBe("2026-12-01");
     expect(parseBcrpDate("09.Dic.25")).toBe("2025-12-09");
+    expect(parseBcrpDate("Dic.2026")).toBe("2026-12-01");
+    expect(parseBcrpDate("Set.2026")).toBe("2026-09-01");
     expect(() => parseBcrpDate("1.Xyz.26")).toThrow();
+  });
+
+  it("una serie mensual casa el rótulo Dic.2026 y no el día de la ventana", () => {
+    const monthly = new TextEncoder().encode(
+      JSON.stringify({
+        periods: [
+          { name: "Nov.2026", values: ["1.25"] },
+          { name: "Dic.2026", values: ["0.61"] },
+          { name: "Ene.2027", values: ["n.d."] },
+        ],
+      }),
+    );
+    expect(parseBcrp(monthly, { ...base, localDate: "2027-01-01", periodName: "Dic.2026", scale: 100 })).toEqual([
+      { start: 1, end: 2, value: 61 },
+    ]);
+    expect(parseBcrp(monthly, { ...base, localDate: "2027-01-01", periodName: "Ene.2027", scale: 100 })).toEqual([
+      { start: 1, end: 2, value: null },
+    ]);
+    expect(parseBcrpSeries(monthly, 100)).toEqual([
+      { date: "2026-11-01", value: 125 },
+      { date: "2026-12-01", value: 61 },
+      { date: "2027-01-01", value: null },
+    ]);
   });
 
   it("tolera el aviso HTML de PHP que la API a veces añade tras el JSON, y solo ese", () => {

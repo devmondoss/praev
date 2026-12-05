@@ -44,21 +44,32 @@ const DEMO_STATION = {
   seriesId: "demo-station",
 };
 
+/** Colección WIS2 horaria de SENAMHI: intervalos `[h-1, h)` en UTC, unidad `kg m-2` (= mm). */
+const SENAMHI_HOURLY = {
+  url: "https://wis.senamhi.gob.pe/oapi/collections/urn:wmo:md:pe-senamhi:synop-hourly/items",
+  variable: "total_precipitation_or_total_water_equivalent",
+  /** SENAMHI publica con menos de 1 h de latencia; se da 1 h tras el fin de la ventana. */
+  publishLagSeconds: 3600,
+} as const;
+
 /**
- * Estaciones con GO (HU-05, ADR-023). Los datos son el catálogo WIS2 de SENAMHI:
- * intervalos horarios `[h-1, h)` en UTC, unidad `kg m-2` (= mm).
+ * Estaciones de la misma colección WIS2. Chulucanas es la que tiene GO (ADR-023);
+ * las demás son las que nombra el catálogo, con el mismo identificador, variable y URL.
  */
 export const PRECIPITATION_STATIONS = {
-  chulucanas: {
-    label: "Chulucanas (Piura)",
-    short: "Chulucanas",
-    region: "Piura",
-    wigos: "0-604-1-08602104",
-    url: "https://wis.senamhi.gob.pe/oapi/collections/urn:wmo:md:pe-senamhi:synop-hourly/items",
-    variable: "total_precipitation_or_total_water_equivalent",
-    /** SENAMHI publica con menos de 1 h de latencia; se da 1 h tras el fin de la ventana. */
-    publishLagSeconds: 3600,
+  chulucanas: { label: "Chulucanas (Piura)", short: "Chulucanas", region: "Piura", wigos: "0-604-1-08602104", ...SENAMHI_HOURLY },
+  canchaque: { label: "Canchaque (Piura)", short: "Canchaque", region: "Piura", wigos: "0-604-1-09601402", ...SENAMHI_HOURLY },
+  lancones: { label: "Lancones (Piura)", short: "Lancones", region: "Piura", wigos: "0-604-1-07610101", ...SENAMHI_HOURLY },
+  tinajones: { label: "Tinajones (Lambayeque)", short: "Tinajones", region: "Lambayeque", wigos: "0-604-1-10575101", ...SENAMHI_HOURLY },
+  von_humboldt: {
+    label: "Von Humboldt, La Molina (Lima)",
+    short: "Von Humboldt",
+    region: "Lima",
+    wigos: "0-604-1-15465004",
+    ...SENAMHI_HOURLY,
   },
+  puno: { label: "Puno", short: "Puno", region: "Puno", wigos: "0-604-1-28390302", ...SENAMHI_HOURLY },
+  sicuani: { label: "Sicuani (Cusco)", short: "Sicuani", region: "Cusco", wigos: "0-604-1-26422204", ...SENAMHI_HOURLY },
 } as const;
 
 export type PrecipitationStationId = keyof typeof PRECIPITATION_STATIONS;

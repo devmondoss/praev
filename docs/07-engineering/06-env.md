@@ -1,6 +1,6 @@
 # Variables de entorno y configuración
 
-**Estado:** P0; plantilla no secretos · **Versión:** 1.3 · **Fecha:** 2026-12-01
+**Estado:** P0; plantilla no secretos · **Versión:** 1.4 · **Fecha:** 2026-12-05
 
 Copiar bloque a `.env.example`; valores reales en `.env.local` o gestor del deploy. Validar al arranque con Zod. Scripts cargan env de forma explícita (Next loadEnvConfig o mecanismo equivalente documentado).
 ```dotenv
@@ -27,3 +27,5 @@ No fallback silencioso a mainnet, mock o fixture por falta de env. `demo` es ban
 **Agente de IA (1 dic):** `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` son opcionales para la app y se leen solo en los scripts del operador (`agent:*`); sin ellos el agente solo corre con `--fixture` sobre preguntas DEMO. Nunca se exponen al navegador ni se escriben en logs.
 
 **Pagos (4 dic, ADR-043).** `PRAEV_TREASURY_ADDRESS` es la cuenta pública que recibe el patrocinio. No es un secreto: quien paga firma con su wallet y el servidor no tiene la clave. Sin ella, `POST /payments/prepare` con `purpose: sponsor` responde error y no arma una tx. Si esa cuenta va a recibir USDC, necesita la trustline del emisor de Circle en testnet (`GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`). `STELLAR_HORIZON_URL` es opcional; el único valor admitido es `https://horizon-testnet.stellar.org`. Cualquier otro host, incluido Horizon de mainnet, falla al arrancar.
+
+**Base por el puerto 443 (5 dic).** Los scripts del operador (`db:migrate`, `question:create`, `question:bulk`, `ops:daily` y los que usan `openContext`) abren Postgres con postgres.js. Si `PRAEV_DB_HTTP=1`, o si el puerto 5432 de un host que no es localhost no responde, usan `@neondatabase/serverless` por el puerto 443: un `Client` por WebSocket sobre TLS, porque las migraciones y la reconciliación necesitan una transacción en la misma sesión y el driver HTTPS de una sola consulta no la sostiene. `db:migrate` aplica cada archivo de `db/migrations` en orden, incluido `003_payments.sql`, con el mismo plan en los dos drivers: el SQL del archivo va en una sola consulta sin parámetros, así las varias sentencias de la migración entran en la transacción. La app de Next sigue con postgres.js. La URL no se imprime.

@@ -7,16 +7,16 @@
 import { readFileSync } from "node:fs";
 
 import { loadEnvConfig } from "@next/env";
-import postgres from "postgres";
 
 import { parseServerEnv } from "@/lib/env";
 import { hashQuestionSpec } from "@/domain/questions/spec";
 import { DEPLOYMENT, explorerTxUrl } from "@/lib/stellar/deployment";
 import { ensureDeployment } from "@/server/db/deployments";
-import { postgresDb } from "@/server/db/sql";
 import { planAnchor, persistAnchor } from "@/server/questions/anchor";
 import { createQuestion } from "@/server/questions/create";
 import { keystoreQuestionChain } from "@/server/stellar/question-chain";
+
+import { openOperatorDb } from "./lib/operator-db";
 
 async function main() {
   loadEnvConfig(process.cwd());
@@ -32,10 +32,9 @@ async function main() {
   }
 
   const spec: unknown = JSON.parse(readFileSync(file, "utf8"));
-  const local = ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
-  const sql = postgres(url, { max: 1, ssl: local ? false : "require", onnotice: () => {} });
+  const handle = await openOperatorDb(url);
   try {
-    const db = postgresDb(sql);
+    const db = handle.db;
     const deploymentId = await ensureDeployment(db, DEPLOYMENT);
     // El ancla se calcula ANTES de publicar: sin ella (fuente caída) no se crea la pregunta.
     const parsed = await hashQuestionSpec(spec);
@@ -79,7 +78,7 @@ async function main() {
       ),
     );
   } finally {
-    await sql.end();
+    await handle.end();
   }
 }
 

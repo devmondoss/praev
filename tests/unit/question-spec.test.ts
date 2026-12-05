@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { enabledAggregation, isCategoryEnabled } from "@/domain/questions/categories";
+import { CATEGORY_IDS, enabledAggregation, enabledAggregations, isCategoryEnabled } from "@/domain/questions/categories";
 import {
   QuestionSpecError,
   hashQuestionSpec,
@@ -83,9 +83,9 @@ describe("QuestionSpec v2 rechazada (HU-07)", () => {
   });
 
   it("categoría o subcategoría no habilitada", () => {
-    rejects({ ...fx(), category: "health", subcategory: "alerts" }, "category");
+    rejects({ ...fx(), category: "health", subcategory: "alerts" }, "subcategory");
     rejects({ ...fx(), category: "sports" }, "category");
-    rejects({ ...fx(), subcategory: "policy_rate" }, "subcategory");
+    rejects({ ...fx(), category: "climate_environment", subcategory: "temperature" }, "subcategory");
     rejects({ ...fx(), subcategory: "precipitation" }, "subcategory");
     rejects({ ...fx(), aggregation: "sum", missingPolicy: "invalidate" }, "aggregation");
   });
@@ -112,15 +112,27 @@ describe("QuestionSpec v2 rechazada (HU-07)", () => {
 });
 
 describe("catálogo de categorías", () => {
-  it("habilita solo las macros con fuente GO", () => {
-    expect(isCategoryEnabled("economy_finance")).toBe(true);
-    expect(isCategoryEnabled("climate_environment")).toBe(true);
-    for (const off of ["commodities_energy", "agri_food", "health", "tech_networks", "__proto__"]) {
-      expect(isCategoryEnabled(off)).toBe(false);
-    }
+  it("admite las macros del catálogo y deja apagado el resto del mapa", () => {
+    for (const id of CATEGORY_IDS) expect(isCategoryEnabled(id), id).toBe(true);
+    expect(isCategoryEnabled("__proto__")).toBe(false);
     expect(enabledAggregation("economy_finance", "fx_daily")).toBe("single");
+    expect(enabledAggregation("economy_finance", "policy_rate")).toBe("single");
     expect(enabledAggregation("climate_environment", "precipitation")).toBe("sum");
-    expect(enabledAggregation("climate_environment", "temperature")).toBeNull();
+    expect(enabledAggregation("natural_hazards", "earthquakes")).toBe("sum");
+    expect(enabledAggregation("logistics_trade", "air_traffic")).toBe("sum");
+    expect(enabledAggregations("tech_networks", "stellar_network")).toEqual(["single", "sum"]);
+    expect(enabledAggregation("tech_networks", "stellar_network")).toBeNull();
+    for (const [category, subcategory] of [
+      ["climate_environment", "temperature"],
+      ["health", "alerts"],
+      ["natural_hazards", "volcanic"],
+      ["tech_networks", "connectivity"],
+      ["agri_food", "harvest"],
+      ["fisheries", "landings"],
+      ["logistics_trade", "port_status"],
+    ] as const) {
+      expect(enabledAggregation(category, subcategory), subcategory).toBeNull();
+    }
     expect(enabledAggregation("economy_finance", "toString")).toBeNull();
   });
 
