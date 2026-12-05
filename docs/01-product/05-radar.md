@@ -1,6 +1,6 @@
 # Pantalla Radar
 
-**Estado:** P0; recorrido móvil de exploración y demostración (ADR-045) · **Versión:** 1.9 · **Fecha:** 2026-12-04
+**Estado:** P0; recorrido móvil de exploración y demostración (ADR-045) · **Versión:** 2.0 · **Fecha:** 2026-12-04
 
 Objetivo: entender en menos de 20 segundos qué futuro merece atención. Encabezado: “Anticipa lo que importa” + subtítulo sobre consecuencias y pruebas; banner testnet. Filtros `LIVE / DEMO / todos`, estado (abierta/resuelta), dominio clima/abastecimiento. 1–3 tarjetas reales si están validadas, más fixture identificado; no rellenar catálogo con falsos datos.
 
@@ -55,3 +55,7 @@ La tarjeta lleva un borde lateral del color del tema y un icono de evento en un 
 - El estado permanece a la vista; el filtro por tema se pliega y muestra el tema activo en su título. Los enlaces conservan los filtros en la URL.
 - Se muestran tres preguntas por grupo antes de **Ver N más**. El control sigue disponible abierto para poder plegar la lista.
 - Las tarjetas conservan pregunta, categoría, estado, hora de cierre y señal. Los bordes son redondeados y el título ocupa el área táctil completa.
+
+## Explorar el catálogo por evento (4 dic, ADR-045)
+
+Con el catálogo amplio, el Radar añade búsqueda por texto y filtros en dos niveles para que una persona encuentre un evento sin recorrer la lista completa. La búsqueda ignora mayúsculas y tildes y consulta título, categoría, subcategoría, país, región, fuente, beneficiarios y contexto de decisión. Los filtros de estado, categoría y evento siguen en la URL y funcionan sin JavaScript. El conteo de cada categoría y evento responde al estado y modo elegidos, mientras la búsqueda solo reduce los resultados.

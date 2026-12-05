@@ -3,12 +3,19 @@
  * base ni la red. Nunca inventa una probabilidad: antes del cierre solo se
  * muestra cuántas tesis hay selladas; el consenso llega con el revelado.
  */
-import { CATEGORIES, type CategoryId } from "@/domain/questions/categories";
+import { CATEGORIES, isKnownSubcategory, type CategoryId } from "@/domain/questions/categories";
+import { subcategoryShort } from "@/lib/category-style";
 import type { QuestionSpec } from "@/domain/questions/spec";
 
 export type RadarMode = "all" | "LIVE" | "DEMO";
 export type RadarState = "open" | "closed" | "resolved" | "all";
-export type RadarFilters = { mode: RadarMode; state: RadarState; category: CategoryId | "all" };
+export type RadarFilters = {
+  mode: RadarMode;
+  state: RadarState;
+  category: CategoryId | "all";
+  subcategory?: string;
+  query?: string;
+};
 
 export type Phase = "open" | "awaiting_resolution" | "resolved" | "invalid" | "cancelled";
 
@@ -35,12 +42,46 @@ function one(params: Params, key: string): string | undefined {
 export function parseRadarFilters(params: Params): RadarFilters {
   const mode = one(params, "modo");
   const state = one(params, "estado");
-  const category = one(params, "categoria");
-  return {
+  const rawCategory = one(params, "categoria");
+  const category = rawCategory !== undefined && Object.hasOwn(CATEGORIES, rawCategory) ? (rawCategory as CategoryId) : "all";
+  const rawSubcategory = one(params, "subcategoria");
+  const query = one(params, "q")?.trim().slice(0, 120);
+  const filters: RadarFilters = {
     mode: MODES.includes(mode as RadarMode) ? (mode as RadarMode) : "all",
     state: STATES.includes(state as RadarState) ? (state as RadarState) : "open",
-    category: category !== undefined && Object.hasOwn(CATEGORIES, category) ? (category as CategoryId) : "all",
+    category,
   };
+  if (category !== "all" && rawSubcategory && isKnownSubcategory(category, rawSubcategory)) {
+    filters.subcategory = rawSubcategory;
+  }
+  if (query) filters.query = query;
+  return filters;
+}
+
+function normalizeSearchText(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
+}
+
+function questionSearchText(q: RadarQuestion): string {
+  return normalizeSearchText(
+    [
+      q.spec.title,
+      categoryLabel(q.spec.category),
+      q.spec.category,
+      subcategoryShort(q.spec.subcategory) ?? q.spec.subcategory,
+      q.spec.subcategory,
+      q.spec.country,
+      countryName(q.spec.country),
+      q.spec.region ?? "",
+      q.spec.decisionContext,
+      q.spec.humanImpact,
+      q.spec.economicImpact,
+      ...q.spec.beneficiaries,
+      q.spec.source.name,
+      q.spec.source.dataset,
+      q.spec.source.stationOrSeries,
+    ].join(" "),
+  );
 }
 
 export function phaseOf(q: Pick<RadarQuestion, "status" | "spec">, now: number): Phase {
@@ -62,10 +103,13 @@ function matchesState(phase: Phase, state: RadarState): boolean {
  * cierre más próximo, alta relevancia primero y el id como desempate estable.
  */
 export function selectRadar(questions: RadarQuestion[], filters: RadarFilters, now: number): RadarQuestion[] {
+  const query = normalizeSearchText(filters.query ?? "");
   return questions
     .filter((q) => filters.mode === "all" || q.spec.mode === filters.mode)
     .filter((q) => filters.category === "all" || q.spec.category === filters.category)
+    .filter((q) => !filters.subcategory || q.spec.subcategory === filters.subcategory)
     .filter((q) => matchesState(phaseOf(q, now), filters.state))
+    .filter((q) => !query || questionSearchText(q).includes(query))
     .sort(
       (a, b) =>
         Number(a.spec.mode === "DEMO") - Number(b.spec.mode === "DEMO") ||
@@ -150,6 +194,16 @@ export function countByCategory(questions: RadarQuestion[]): Map<string, number>
   return counts;
 }
 
+/** Preguntas por evento dentro de su categoría, para los filtros del Radar. */
+export function countBySubcategory(questions: RadarQuestion[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const q of questions) {
+    const key = `${q.spec.category}:${q.spec.subcategory}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
+
 export const PHASE_LABEL: Record<Phase, string> = {
   open: "Abierta",
   awaiting_resolution: "Por resolver",
@@ -179,8 +233,11 @@ export function radarHref(filters: RadarFilters): string {
   if (filters.mode !== "all") params.set("modo", filters.mode);
   if (filters.state !== "open") params.set("estado", filters.state);
   if (filters.category !== "all") params.set("categoria", filters.category);
-  const query = params.toString();
-  return query ? `/?${query}` : "/";
+  if (filters.category !== "all" && filters.subcategory) params.set("subcategoria", filters.subcategory);
+  const query = filters.query?.trim().slice(0, 120);
+  if (query) params.set("q", query);
+  const search = params.toString();
+  return search ? `/?${search}` : "/";
 }
 
 /**

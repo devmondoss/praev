@@ -1,6 +1,6 @@
 # Sistema visual y responsive
 
-**Estado:** P0; lectura y acciones guiadas por tarea (ADR-045) · **Versión:** 2.7 · **Fecha:** 2026-12-04
+**Estado:** P0; lectura y acciones guiadas por tarea (ADR-045) · **Versión:** 2.8 · **Fecha:** 2026-12-04
 
 Identidad editorial, analítica, sobria. No tarjetas de apuestas, porcentajes verdes/rojos como BUY/SELL ni gráficos decorativos de precios. Tipografía (ADR-034): JetBrains Mono para todo; números tabulares. Tokens con nombres shadcn en dos temas (ADR-033; valores en `src/app/globals.css`). Oscuro: background #0F100D, card #1A1B17, foreground #F2F4EA, primary #E4FB52 (lima) con texto #12130D. Claro: background #F3F4EE, card #FFFFFF, foreground #14150F, primary #171A10 (tinta) con texto lima #E4FB52. Extras: `link` (texto de acento: lima en oscuro, #455800 en claro), warning y warning-soft. Verificar contraste WCAG AA; no depender solo de color.
 
@@ -103,4 +103,5 @@ Esta es la guía visual vigente para los cambios de lectura; las secciones anter
 - **Jerarquía:** una acción principal y el contexto necesario aparecen primero. Ayuda de detalle se presenta en controles desplegables; la información de prueba y las limitaciones permanecen visibles cuando afectan a la decisión.
 - **Formas:** las tarjetas y los grupos de información usan radios suaves (`--radius: 0.75rem`) y títulos en caja normal. Se quitan los adornos de terminal como `//` y las mayúsculas con tracking cuando no aportan significado.
 - **Móvil primero:** el marco, las pestañas inferiores y los objetivos táctiles de 44 px se conservan. Los controles plegables mantienen una acción visible para abrir y cerrar su contenido.
+- **Catálogo amplio:** búsqueda por título, evento, categoría, país, fuente y contexto; la categoría abre eventos con conteos. Búsqueda y filtros son controles GET que conservan el estado en la URL y funcionan sin JavaScript.
 - **Contraste y estado:** no cambian tokens, significado LIVE/DEMO ni las etiquetas de estado. El color no sustituye el texto.

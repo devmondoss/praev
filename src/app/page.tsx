@@ -12,6 +12,7 @@ import { RadarSummary } from "@/components/radar/radar-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   countByCategory,
+  countBySubcategory,
   parseRadarFilters,
   phaseOf,
   type RadarQuestion,
@@ -59,7 +60,7 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
     return (
       <>
         <h2 className="text-lg font-bold">Radar de preguntas</h2>
-        <RadarFilters filters={filters} counts={new Map()} />
+        <RadarFilters filters={filters} counts={new Map()} subcategoryCounts={new Map()} />
         <Notice title="Radar no disponible" body={result.message} />
       </>
     );
@@ -67,7 +68,9 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
 
   const summary = radarSummary(result.questions, now);
   // Los conteos de los mosaicos siguen estado y modo, no la categoría elegida.
-  const categoryCounts = countByCategory(selectRadar(result.questions, { ...filters, category: "all" }, now));
+  const facets = selectRadar(result.questions, { mode: filters.mode, state: filters.state, category: "all" }, now);
+  const categoryCounts = countByCategory(facets);
+  const subcategoryCounts = countBySubcategory(facets);
   const selected = selectRadar(result.questions, filters, now);
   const live = selected.filter((q) => q.spec.mode === "LIVE");
   const demo = selected.filter((q) => q.spec.mode === "DEMO");
@@ -104,14 +107,16 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
         </Link>
       ) : null}
       <div id="preguntas" className="flex scroll-mt-20 flex-col gap-4">
-        <RadarFilters filters={filters} counts={categoryCounts} />
+        <RadarFilters filters={filters} counts={categoryCounts} subcategoryCounts={subcategoryCounts} />
         {selected.length === 0 ? (
           <Notice
             title={result.questions.length === 0 ? "No hay preguntas publicadas todavía" : "Ninguna pregunta coincide con estos filtros"}
             body={
               result.questions.length === 0
                 ? "Las primeras preguntas LIVE llegan pronto."
-                : "Prueba con otro estado o quita una etiqueta."
+                : filters.query
+                  ? "Prueba otra palabra o quita un filtro."
+                  : "Prueba con otro estado o quita una etiqueta."
             }
           />
         ) : null}
