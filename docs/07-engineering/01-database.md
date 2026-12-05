@@ -1,6 +1,6 @@
 # Esquema SQL inicial
 
-**Estado:** P0; `001_initial.sql` aplicada en Neon (HU-18) · **Versión:** 1.2 · **Fecha:** 2026-11-28
+**Estado:** P0; migraciones 001–004 aplicadas en Supabase (ADR-054) · **Versión:** 1.3 · **Fecha:** 2026-12-05
 
 La base es una proyección de la red y almacén de contenido, no autoridad de forecasts. Un deployment separa resets. Propuesta original (v1.1); la versión aplicada es [`db/migrations/001_initial.sql`](../../db/migrations/001_initial.sql), con los cambios de la sección final:
 ```sql
@@ -139,3 +139,15 @@ Tests en `tests/unit/db.test.ts` contra PGlite 0.5.16 (Postgres 18 en Wasm, sin 
 ## Migración 003 (4 dic, ADR-043)
 
 `003_payments.sql` amplía `tx_intents.action` con `payment` y crea `payments`: un recibo por transacción, no un saldo. `tx_hash` e `intent_id` son únicos, así que la misma tx no se acredita dos veces. El precio está clavado en un `CHECK` (patrocinio 10 XLM o 1 USDC; propina 1 XLM o 1 USDC). USDC solo entra con el emisor de Circle en testnet. `memo_hash` tiene que ser `SHA-256` del `memo_preimage`. Una fila `confirmed` exige ledger y no admite `failure_reason`. Los pagos no tienen tabla de score ni entran en el perfil.
+
+## Migración a Supabase y 004 (5 dic, ADR-054)
+
+La base pasó de Neon a Supabase (PostgreSQL 17, región `iad1`, conectada a Vercel por Marketplace). Pasos, todos con evidencia en la sesión del operador:
+
+1. `npm run db:migrate` contra la URL de sesión de Supabase aplicó `001`–`004` sobre una base vacía.
+2. Copia de los datos de las 15 tablas en una sola transacción, en orden de claves foráneas, y comparación con Neon: mismo número de filas y misma huella `md5` del contenido en cada tabla (154 preguntas, 193 eventos de la cadena, 31 pronósticos, 8 resoluciones). `sync_state` solo difiere en el cursor del indexador, que cada lado avanza por su cuenta.
+3. Las variables `DATABASE_URL`/`DATABASE_URL_UNPOOLED` siguen mandando; si faltan, la app lee `POSTGRES_URL` (Supavisor, 6543, modo transacción) y `POSTGRES_URL_NON_POOLING` (Supavisor, 5432, modo sesión), que crea la integración.
+
+`004_row_level_security.sql` activa RLS, sin políticas, en todas las tablas. Supabase publica el esquema `public` por su Data API con una clave anónima; praev no usa esa API, y sin políticas los roles `anon` y `authenticated` no ven ni escriben nada. La app entra con el rol dueño de las tablas, al que RLS no se aplica. Un test comprueba que cada `CREATE TABLE` de las migraciones tiene su `ENABLE ROW LEVEL SECURITY`.
+
+La base de Neon queda sin uso y sin borrar, como respaldo, hasta que el titular decida eliminarla.

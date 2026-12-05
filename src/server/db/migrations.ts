@@ -39,7 +39,7 @@ export function planMigrations(files: MigrationFile[], applied: AppliedMigration
   return pending.map((f) => ({ ...f, checksum: checksum(f.sql) }));
 }
 
-/** Lo que `db:migrate` necesita, tanto con postgres.js como con el driver de Neon. */
+/** Lo que `db:migrate` necesita de la conexión del operador (postgres.js). */
 export interface MigrationDb {
   query<T extends object>(text: string, params?: readonly unknown[]): Promise<T[]>;
   /** SQL sin parámetros: puede traer varias sentencias. */
@@ -55,15 +55,19 @@ const SCHEMA_MIGRATIONS = `create table if not exists schema_migrations (
       applied_at timestamptz not null default now()
     )`;
 
+/** Cierra la tabla a la Data API de Supabase (ADR-054); es idempotente. */
+const SCHEMA_MIGRATIONS_RLS = `alter table schema_migrations enable row level security`;
+
 /**
  * Aplica en orden las migraciones que faltan. Cada archivo va entero en una
  * transacción, con una sola consulta sin parámetros, así `003_payments.sql`
- * (varias sentencias) corre igual si la conexión es postgres.js o Neon por el 443.
+ * (varias sentencias) entra completo en la transacción.
  */
 export async function applyMigrations(db: MigrationDb, files: MigrationFile[]): Promise<{ applied: number; ran: string[] }> {
   await db.query(`select pg_advisory_lock($1)`, [LOCK_ID]);
   try {
     await db.exec(SCHEMA_MIGRATIONS);
+    await db.exec(SCHEMA_MIGRATIONS_RLS);
     const applied = await db.query<{ name: string; checksum: string }>(`select name, checksum from schema_migrations`);
     const pending = planMigrations(files, applied);
     const ran: string[] = [];

@@ -39,7 +39,7 @@ describe("planMigrations", () => {
 });
 
 describe("applyMigrations con los archivos reales", () => {
-  it("aplica 003_payments.sql entero, también cuando el driver es el de Neon (exec sin parámetros)", async () => {
+  it("aplica 003_payments.sql entero, como un archivo de varias sentencias (exec sin parámetros)", async () => {
     const dir = path.resolve(__dirname, "../../db/migrations");
     const names = (await readdir(dir)).filter((name) => MIGRATION_FILE.test(name));
     const files = await Promise.all(names.map(async (name) => ({ name, sql: await readFile(path.join(dir, name), "utf8") })));
@@ -60,7 +60,7 @@ describe("applyMigrations con los archivos reales", () => {
     };
 
     const first = await applyMigrations(db, files);
-    expect(first.ran).toEqual(["001_initial.sql", "002_json_objects.sql", "003_payments.sql"]);
+    expect(first.ran).toEqual(["001_initial.sql", "002_json_objects.sql", "003_payments.sql", "004_row_level_security.sql"]);
     const payments = executed.filter((call) => call.sql.includes("CREATE TABLE payments"));
     expect(payments).toHaveLength(1);
     expect(payments[0]!.params).toBeUndefined();
@@ -72,5 +72,17 @@ describe("applyMigrations con los archivos reales", () => {
     const second = await applyMigrations(db, files);
     expect(second.ran).toEqual([]);
     expect(executed.some((call) => call.sql.includes("CREATE TABLE payments"))).toBe(false);
+  });
+
+  it("activa RLS en cada tabla que crean las migraciones (ADR-054)", async () => {
+    const dir = path.resolve(__dirname, "../../db/migrations");
+    const names = (await readdir(dir)).filter((name) => MIGRATION_FILE.test(name));
+    const sql = (await Promise.all(names.map((name) => readFile(path.join(dir, name), "utf8")))).join("\n");
+    const created = [...sql.matchAll(/CREATE TABLE (\w+)/gi)].map((m) => m[1]!.toLowerCase());
+    const secured = new Set([...sql.matchAll(/ALTER TABLE (\w+) ENABLE ROW LEVEL SECURITY/gi)].map((m) => m[1]!.toLowerCase()));
+    expect(created.length).toBeGreaterThan(10);
+    expect(created.filter((table) => !secured.has(table))).toEqual([]);
+    const runner = await readFile(path.resolve(__dirname, "../../src/server/db/migrations.ts"), "utf8");
+    expect(runner).toContain("alter table schema_migrations enable row level security");
   });
 });

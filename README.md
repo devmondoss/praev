@@ -257,7 +257,7 @@ Los casos con más historial de fuente son el tipo de cambio diario del BCRP y l
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind · PostgreSQL (Neon) · Rust/Soroban en Stellar Testnet · `@stellar/stellar-sdk` y Stellar Wallets Kit · OpenRouter para el agente de IA, con salida estructurada validada con Zod · Vitest y `cargo test` · despliegue en Vercel.
+Next.js (App Router) + TypeScript + Tailwind · PostgreSQL (Supabase) · Rust/Soroban en Stellar Testnet · `@stellar/stellar-sdk` y Stellar Wallets Kit · OpenRouter para el agente de IA, con salida estructurada validada con Zod · Vitest y `cargo test` · despliegue en Vercel.
 
 Las versiones fijadas están en [docs/03-architecture/01-stack.md](docs/03-architecture/01-stack.md).
 
@@ -267,7 +267,7 @@ Requisitos: Node ≥ 22.12, Rust ≥ 1.91 con el target `wasm32v1-none` y stella
 
 ```bash
 npm ci
-cp .env.example .env.local      # completar DATABASE_URL (Neon o Docker con compose.yaml)
+cp .env.example .env.local      # completar DATABASE_URL (Supabase o Docker con compose.yaml)
 npm run db:migrate
 npm run dev                     # http://localhost:3000 · health en /api/v1/health
 npm run lint && npm run typecheck && npm test
@@ -295,7 +295,7 @@ npm run agent:forecast -- <questionId>             # rival de IA; `--fixture` so
 npm run proposal:review -- list                    # propuestas de preguntas
 ```
 
-Si el puerto 5432 está bloqueado, `PRAEV_DB_HTTP=1` hace que `db:migrate`, `question:bulk` y `ops:daily` usen `@neondatabase/serverless` por el puerto 443. El detalle está en [06-env](docs/07-engineering/06-env.md) y la carga del catálogo en el [runbook](docs/07-engineering/09-operations.md).
+La base es Supabase (PostgreSQL): la app usa la URL *pooled* (puerto 6543) y los scripts del operador la de sesión (puerto 5432); RLS está activado en todas las tablas (ADR-054). El detalle está en [06-env](docs/07-engineering/06-env.md) y la carga del catálogo en el [runbook](docs/07-engineering/09-operations.md).
 
 App desplegada: https://praev.vercel.app
 

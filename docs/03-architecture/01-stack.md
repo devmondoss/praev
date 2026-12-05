@@ -13,7 +13,7 @@
 | Wallet | `@creit.tech/stellar-wallets-kit` v2, probar Varial (antes Freighter) | Adapter único, firma no custodial |
 | IA | OpenRouter vía SDK `openai` (`baseURL` `https://openrouter.ai/api/v1`), Responses con `json_schema` estricto + Zod, modelo configurable (ADR-021) | Una sola integración y libertad para cambiar de modelo; salida explícita, sin framework de agentes |
 | Tests | Vitest, Playwright, `cargo test` con testutils | Unitarias, E2E y contrato |
-| Deploy | Vercel + Neon Postgres (ADR-019) | Sin worker permanente obligatorio; usar la URL *pooled* de Neon con Postgres.js |
+| Deploy | Vercel + Supabase Postgres (ADR-054, reemplaza la base de ADR-019) | Sin worker permanente obligatorio; la app usa la URL *pooled* de Supavisor (6543, modo transacción) con Postgres.js y `prepare: false` |
 
 No ORM, Redis, colas, Kubernetes, LangChain, Supabase Auth, Graph DB o vector store en P0. No instalar versiones supuestamente últimas sin probar. Usar releases estables compatibles y registrar `node -v`, `npm ls`, `rustc --version`, `stellar --version`, `Cargo.lock` y `package-lock.json`. Rust mínimo 1.91 (`rust_version` de soroban-sdk 30 en crates.io) y target `wasm32v1-none`. No se ejecutaron instalaciones en este paquete.
 
@@ -46,6 +46,6 @@ Comprobadas con `npm ci`, `cargo test` y `stellar contract build`. Fijadas sin `
 | tailwindcss / @tailwindcss/turbopack | 4.3.3 / 4.3.3 |
 | zod / postgres / server-only | 4.6.7 / 4.1.1 / 0.0.1 |
 | vitest / tsx | 5.1.0 / 4.23.15 |
-| Base de datos | Neon Postgres (plan free) vía Vercel Marketplace; `compose.yaml` queda como alternativa local con Docker |
+| Base de datos | Supabase Postgres 17 (plan free, `iad1`) vía Vercel Marketplace (ADR-054). Solo se usa como PostgreSQL: RLS activado en todas las tablas y sin la Data API. `compose.yaml` queda como alternativa local con Docker |
 
 Los paquetes de Stellar en JS, Wallets Kit y el SDK `openai` se instalan en el sprint que los usa, con la misma regla: versión exacta publicada hace al menos dos semanas.

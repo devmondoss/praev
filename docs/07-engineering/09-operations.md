@@ -27,7 +27,7 @@ npm run question:bulk -- --only <uuid>      # una, o varias separadas por coma
 npm run question:bulk -- --limit 5          # las primeras 5 del archivo (después de --only)
 ```
 
-Si la red bloquea el puerto 5432, exportar `PRAEV_DB_HTTP=1` antes (mismo efecto en `db:migrate` y `ops:daily`). El dry-run tiene que imprimir `valid: 123` e `invalid: 0`.
+Los scripts usan la URL de sesión de Supabase (puerto 5432, ADR-054). El dry-run tiene que imprimir `valid: 123` e `invalid: 0`.
 
 De esas 123, 61 se resuelven solas con la API de series del BCRP y 11 con SENAMHI. Las otras 51 no tienen adaptador: se crean con ancla de control (5000 bps, muestra 0) y las cierra el operador. Si la unidad es `evento (1=sí, 0=no)`:
 

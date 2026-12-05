@@ -17,7 +17,7 @@ export function isLocalDatabase(url: string): boolean {
 }
 
 /**
- * Shared Postgres.js client. The pooled Neon URL runs through PgBouncer in
+ * Shared Postgres.js client. The pooled Supabase URL runs through Supavisor in
  * transaction mode, so prepared statements are disabled.
  */
 export function getDb(): postgres.Sql {

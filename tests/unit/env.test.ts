@@ -14,6 +14,15 @@ describe("parseServerEnv", () => {
     expect(parseServerEnv({ DATABASE_URL: "", STELLAR_RPC_URL: "" }).DATABASE_URL).toBeUndefined();
   });
 
+  it("falls back to the Supabase integration variables (ADR-054)", () => {
+    const supabase = parseServerEnv({ POSTGRES_URL: "postgres://pooled", POSTGRES_URL_NON_POOLING: "postgres://session" });
+    expect(supabase.DATABASE_URL).toBe("postgres://pooled");
+    expect(supabase.DATABASE_URL_UNPOOLED).toBe("postgres://session");
+    const explicit = parseServerEnv({ DATABASE_URL: "postgres://own", POSTGRES_URL: "postgres://pooled", POSTGRES_URL_NON_POOLING: "" });
+    expect(explicit.DATABASE_URL).toBe("postgres://own");
+    expect(explicit.DATABASE_URL_UNPOOLED).toBeUndefined();
+  });
+
   it("defaults Horizon to official testnet and rejects mainnet", () => {
     expect(parseServerEnv({}).STELLAR_HORIZON_URL).toBe(HORIZON_TESTNET);
     expect(parseServerEnv({ STELLAR_HORIZON_URL: "" }).STELLAR_HORIZON_URL).toBe(HORIZON_TESTNET);

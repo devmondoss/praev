@@ -39,10 +39,18 @@ export const serverEnvSchema = z.object({
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
-/** Empty strings (e.g. copied from .env.example) count as unset. */
+/**
+ * Empty strings (e.g. copied from .env.example) count as unset.
+ * DATABASE_URL wins; if it is missing, the names the Supabase integration of
+ * Vercel creates are used (ADR-054): POSTGRES_URL is the pooled URL (Supavisor,
+ * transaction mode) and POSTGRES_URL_NON_POOLING the session URL for scripts.
+ */
 export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
-  const cleaned = Object.fromEntries(
-    Object.entries(source).filter(([, value]) => value !== undefined && value !== ""),
+  const cleaned: Record<string, string> = Object.fromEntries(
+    Object.entries(source).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""),
   );
-  return serverEnvSchema.parse(cleaned);
+  const { POSTGRES_URL, POSTGRES_URL_NON_POOLING, ...rest } = cleaned;
+  rest.DATABASE_URL ??= POSTGRES_URL;
+  rest.DATABASE_URL_UNPOOLED ??= POSTGRES_URL_NON_POOLING;
+  return serverEnvSchema.parse(Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined)));
 }

@@ -14,7 +14,7 @@ import { openOperatorDb } from "./operator-db";
 
 export type ScriptContext = {
   env: ServerEnv;
-  /** Cierra la conexión, sea postgres.js o el driver de Neon por el puerto 443. */
+  /** Cierra la conexión postgres.js. */
   sql: { end(): Promise<void> };
   db: Db;
   deploymentId: string;
