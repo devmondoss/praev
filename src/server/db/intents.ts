@@ -9,7 +9,7 @@ export type IntentState = "prepared" | "submitted" | "confirmed" | "failed" | "u
 export type Intent = {
   id: string;
   deploymentId: string;
-  action: "create" | "forecast" | "resolve" | "invalidate" | "cancel";
+  action: "create" | "forecast" | "resolve" | "invalidate" | "cancel" | "payment";
   requestHash: string;
   expected: Record<string, unknown>;
   txHash: string | null;

@@ -21,7 +21,11 @@ export type ApiErrorCode =
   | "PAYLOAD_TOO_LARGE"
   | "INVALID_SIGNATURE"
   | "RATE_LIMITED"
+  | "TRUSTLINE_REQUIRED"
+  | "ALREADY_PAID"
+  | "PAYMENT_NOT_FOUND"
   | "RPC_UNAVAILABLE"
+  | "HORIZON_UNAVAILABLE"
   | "DB_UNAVAILABLE"
   | "INTEGRITY_ERROR"
   | "INTERNAL_ERROR";
@@ -42,7 +46,11 @@ const STATUS: Record<ApiErrorCode, { status: number; retryable: boolean }> = {
   PAYLOAD_TOO_LARGE: { status: 413, retryable: false },
   INVALID_SIGNATURE: { status: 400, retryable: false },
   RATE_LIMITED: { status: 429, retryable: true },
+  TRUSTLINE_REQUIRED: { status: 400, retryable: false },
+  ALREADY_PAID: { status: 409, retryable: false },
+  PAYMENT_NOT_FOUND: { status: 404, retryable: false },
   RPC_UNAVAILABLE: { status: 503, retryable: true },
+  HORIZON_UNAVAILABLE: { status: 503, retryable: true },
   QUESTION_NOT_FOUND: { status: 404, retryable: false },
   PROOF_NOT_FOUND: { status: 404, retryable: false },
   DB_UNAVAILABLE: { status: 503, retryable: true },

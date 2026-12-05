@@ -15,6 +15,8 @@ OPENROUTER_MODEL=
 PRAEV_CURATOR_ADDRESS=
 PRAEV_RESOLVER_ADDRESS=
 PRAEV_AGENT_ADDRESS=
+PRAEV_TREASURY_ADDRESS=
+STELLAR_HORIZON_URL=https://horizon-testnet.stellar.org
 ```
 RPC URL pública solo si no contiene API key; si requiere credencial, proxy server con allowlist y límites. Public env solo network, contract ID y RPC no secreto. Secret operativo de CLI se guarda en keystore local de Stellar, no en deployment web ni DB. El runner firma usando una cuenta testnet separada vía mecanismo local explícito; si requiere env temporal `PRAEV_AGENT_SECRET`, no incluir en env pública, logs ni CI, borrar al terminar. No llaves de mainnet. DB conexión TLS según proveedor y pool pequeño (p.ej. max 5 inicial, medir). Validar `NEXT_PUBLIC` contract/chain contra server config. **Implementado (28 nov):** el contract ID sale de `deployment.json`, versionado; `NEXT_PUBLIC_PRAEV_CONTRACT_ID` es opcional y, si se define con otro valor, `resolveContractId` lanza error en vez de leer otro contrato.
 
@@ -23,3 +25,5 @@ No fallback silencioso a mainnet, mock o fixture por falta de env. `demo` es ban
 **Direcciones operativas (28 nov).** `PRAEV_CURATOR_ADDRESS`, `PRAEV_RESOLVER_ADDRESS` y `PRAEV_AGENT_ADDRESS` se validan como StrKey `G…` en `src/lib/env.ts`. Son públicas; las claves siguen solo en el keystore de stellar-cli. `question:create` exige `PRAEV_RESOLVER_ADDRESS` y, si está definido, que `PRAEV_CURATOR_ADDRESS` sea el curador de `deployment.json`. `PRAEV_CURATOR_KEY` (opcional, por defecto `curator`) es el **nombre** de la identidad en el keystore, nunca un secreto.
 
 **Agente de IA (1 dic):** `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` son opcionales para la app y se leen solo en los scripts del operador (`agent:*`); sin ellos el agente solo corre con `--fixture` sobre preguntas DEMO. Nunca se exponen al navegador ni se escriben en logs.
+
+**Pagos (4 dic, ADR-043).** `PRAEV_TREASURY_ADDRESS` es la cuenta pública que recibe el patrocinio. No es un secreto: quien paga firma con su wallet y el servidor no tiene la clave. Sin ella, `POST /payments/prepare` con `purpose: sponsor` responde error y no arma una tx. Si esa cuenta va a recibir USDC, necesita la trustline del emisor de Circle en testnet (`GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`). `STELLAR_HORIZON_URL` es opcional; el único valor admitido es `https://horizon-testnet.stellar.org`. Cualquier otro host, incluido Horizon de mainnet, falla al arrancar.
