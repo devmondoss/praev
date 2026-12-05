@@ -142,13 +142,13 @@ describe("preparePayment", () => {
     expect(chain.submits).toBe(0);
   });
 
-  it("sin tesorería configurada no prepara un patrocinio", async () => {
+  it("sin tesorería configurada no prepara un patrocinio y responde 503, no 500", async () => {
     await expect(preparePayment(ports({ treasury: null }), {
       purpose: "sponsor",
       asset: "XLM",
       payer: payer.publicKey(),
       reference: { type: "question", id: QUESTION },
-    })).rejects.toMatchObject({ code: "INTEGRITY_ERROR" });
+    })).rejects.toMatchObject({ code: "PAYMENTS_UNAVAILABLE" });
   });
 
   it("exige línea de confianza y saldo antes de armar la tx, con un error claro", async () => {

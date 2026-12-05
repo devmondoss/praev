@@ -24,6 +24,7 @@ export type ApiErrorCode =
   | "TRUSTLINE_REQUIRED"
   | "ALREADY_PAID"
   | "PAYMENT_NOT_FOUND"
+  | "PAYMENTS_UNAVAILABLE"
   | "RPC_UNAVAILABLE"
   | "HORIZON_UNAVAILABLE"
   | "DB_UNAVAILABLE"
@@ -49,6 +50,7 @@ const STATUS: Record<ApiErrorCode, { status: number; retryable: boolean }> = {
   TRUSTLINE_REQUIRED: { status: 400, retryable: false },
   ALREADY_PAID: { status: 409, retryable: false },
   PAYMENT_NOT_FOUND: { status: 404, retryable: false },
+  PAYMENTS_UNAVAILABLE: { status: 503, retryable: false },
   RPC_UNAVAILABLE: { status: 503, retryable: true },
   HORIZON_UNAVAILABLE: { status: 503, retryable: true },
   QUESTION_NOT_FOUND: { status: 404, retryable: false },

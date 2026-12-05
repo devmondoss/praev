@@ -282,7 +282,7 @@ function parseRequest(input: unknown): PaymentRequest {
 async function resolveDestination(ports: PaymentPorts, request: PaymentRequest): Promise<string> {
   if (request.purpose === "tip") return request.destination;
   if (!ports.treasury) {
-    throw new ApiError("INTEGRITY_ERROR", "Los pagos de patrocinio no están configurados: falta PRAEV_TREASURY_ADDRESS.");
+    throw new ApiError("PAYMENTS_UNAVAILABLE", "Los patrocinios todavía no están habilitados en este entorno.");
   }
   return ports.treasury;
 }
