@@ -26,7 +26,7 @@ Leer y verificar no requiere wallet.
 3. Mira un ciclo completo con pronósticos revelados, etiquetado [DEMO](https://praev.vercel.app/q/ebbc4982-f6a8-4d82-9caf-97a41ef44fae), y el [historial](https://praev.vercel.app/makers?modo=DEMO) que deja.
 4. Para firmar un pronóstico necesitas una wallet de Stellar en **Testnet** (Freighter, hoy llamada Varial, xBull, LOBSTR…); la app ofrece XLM de prueba si tu cuenta no tiene. La firma con wallet real aún figura como no probada de punta a punta (ver [Limitaciones](#limitaciones-a-la-fecha-de-entrega)).
 
-**Video demo (≤ 3 min):** pendiente. El titular debe reemplazar esta línea por el enlace público (YouTube no listado, Google Drive o Loom con acceso abierto) antes de entregar.
+**Video demo (≤ 3 min):** [youtube.com/shorts/8jf1m5SwVTQ](https://youtube.com/shorts/8jf1m5SwVTQ)
 
 **Premios y financiación previos:** ninguno. praev no ha ganado premios en hackatones o buildathons anteriores ni ha recibido financiación del Stellar Community Fund (SCF) ni un Instaward; es la primera vez que se presenta.
 
