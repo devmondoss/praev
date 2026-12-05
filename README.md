@@ -28,7 +28,7 @@ Leer y verificar no requiere wallet.
 
 **Video demo (≤ 3 min):** pendiente. El titular debe reemplazar esta línea por el enlace público (YouTube no listado, Google Drive o Loom con acceso abierto) antes de entregar.
 
-**Premios y financiación previos:** pendiente de confirmación del titular. Esta línea declara que el proyecto no ha ganado premios de hackatones anteriores ni ha recibido financiación del Stellar Community Fund (SCF) ni Instaward. Si no es cierto, hay que quitarla: las bases descalifican a ganadores previos y a proyectos con SCF o Instaward.
+**Premios y financiación previos:** ninguno. praev no ha ganado premios en hackatones o buildathons anteriores ni ha recibido financiación del Stellar Community Fund (SCF) ni un Instaward; es la primera vez que se presenta.
 
 ## Problema
 
