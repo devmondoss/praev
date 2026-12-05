@@ -69,3 +69,13 @@ Errores nuevos: `TRUSTLINE_REQUIRED` (400), `ALREADY_PAID` (409), `PAYMENT_NOT_F
 `npm run payment:e2e` crea dos cuentas, las fondea con Friendbot, paga 10 XLM y 1 USDC de Circle y relee Horizon. No imprime semillas ni usa las llaves del operador. El 4 dic 2026 el faucet público de Circle (`POST /api/faucet`) respondió 404: la página exige captcha y no hay API abierta. El script, en ese caso, compra 2 USDC en el DEX de testnet (path payment) solo para tener saldo, y el pago que se verifica sigue siendo un `payment` clásico de 1 USDC.
 
 La fila de la base solo existe cuando alguien llama a la API contra Postgres. El script de evidencia no escribe en la base del operador.
+
+## Interfaz (4 dic, ADR-047)
+
+- **Patrocinio:** sección «Respaldar la pregunta» en la pestaña Decisión de `/q/[id]`. **Propina:** desplegable «Agradecer a esta persona» en cada pronóstico humano ya revelado (nunca antes del revelado ni a la IA).
+- Componente `src/components/payments/pay-button.tsx`; textos y precios en `src/lib/pay-copy.ts` (los montos salen de `PAYMENT_PRICES`; la interfaz solo elige el activo).
+- Flujo: `prepare` → firma en la wallet → `submit` → sondeo de `GET /api/v1/payments/{hash}` hasta `confirmed` o `failed` (~45 s). No hay confirmación simulada.
+- Sin `PRAEV_TREASURY_ADDRESS`, el patrocinio responde 503 `PAYMENTS_UNAVAILABLE`; la propina no depende de la tesorería.
+- Redacción: ningún texto habla de ganar, premios, cuotas ni rendimientos; siempre «monto fijo» y «no depende de si acertó».
+- **Pendiente de verificar a mano:** el ciclo con una wallet real en un teléfono (la interfaz se comprobó en navegador hasta el botón «Conectar wallet», no la firma).
+
