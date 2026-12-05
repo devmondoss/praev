@@ -53,8 +53,9 @@ describe("sensitiveReason", () => {
 describe("proposalSchema", () => {
   it("acepta una propuesta válida y rechaza subcategorías sin fuente, países inválidos y campos extra", () => {
     expect(parseProposal(base()).category).toBe("economy_finance");
-    expect(() => parseProposal(base({ subcategory: "policy_rate" }))).toThrow(/GO/);
-    expect(() => parseProposal(base({ category: "health", subcategory: "epidemiology" }))).toThrow(ProposalError);
+    expect(parseProposal(base({ subcategory: "policy_rate" })).subcategory).toBe("policy_rate");
+    expect(() => parseProposal(base({ category: "climate_environment", subcategory: "temperature" }))).toThrow(/GO/);
+    expect(() => parseProposal(base({ category: "health", subcategory: "alerts" }))).toThrow(ProposalError);
     expect(() => parseProposal(base({ country: "ZZ" }))).toThrow(/país/);
     expect(() => parseProposal({ ...base(), monto: 100 })).toThrow();
     expect(() => parseProposal(base({ decisionContext: "pierdo $20000" }))).toThrow(/montos/);

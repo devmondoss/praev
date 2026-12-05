@@ -16,6 +16,7 @@
     "contract:info": "tsx --conditions=react-server scripts/contract-info.ts",
     "question:fx": "tsx scripts/question-fx.ts",
     "question:create": "tsx --conditions=react-server scripts/question-create.ts",
+    "question:bulk": "tsx --conditions=react-server scripts/question-bulk.ts",
     "chain:reconcile": "tsx --conditions=react-server scripts/chain-reconcile.ts",
     "demo:seed": "tsx --conditions=react-server scripts/demo-seed.ts",
     "question:resolve": "tsx --conditions=react-server scripts/question-resolve.ts",
@@ -29,6 +30,7 @@
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",
+    "@neondatabase/serverless": "1.2.2",
     "@stellar/stellar-sdk": "17.4.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

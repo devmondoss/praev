@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { fxDailySpec } from "@/domain/questions/templates/fx-daily";
 import { precipitationSpec } from "@/domain/questions/templates/precipitation";
-import { hashQuestionSpec, type QuestionSpec } from "@/domain/questions/spec";
+import { hashQuestionSpec, parseQuestionSpec, type QuestionSpec } from "@/domain/questions/spec";
 import { chainIdFromUuid, sha256Hex } from "@/lib/hash";
 import { DEPLOYMENT } from "@/lib/stellar/deployment";
 import { ensureDeployment } from "@/server/db/deployments";
@@ -179,5 +179,39 @@ describe("lote de preguntas vencidas", () => {
     );
     expect(await listResolvable(db, await ensureDeployment(db, DEPLOYMENT), a.resolveAfter, "fx_daily")).toEqual([]);
     expect(await chainIdFromUuid(ID)).toHaveLength(64);
+  });
+});
+
+describe("pregunta binaria sin adaptador", () => {
+  const catalog = JSON.parse(readFileSync(path.resolve(__dirname, "../../data/questions/catalogo-2026-12.json"), "utf8")) as { unit: string }[];
+
+  it("1 es SÍ y 0 es NO, y no sustituye a una fuente con adaptador", async () => {
+    const raw = catalog.find((spec) => spec.unit.startsWith("evento (1=sí"));
+    const spec = await open(parseQuestionSpec({ ...raw, id: ID }));
+    const evidence = new TextEncoder().encode("comunicado oficial archivado por el operador");
+    const chain = new FakeChain(spec.resolveAfter + 60);
+    const yes = await prepareResolution(
+      { db, chain, fetch: { now: () => 1, manual: { value: 1, bytes: evidence, mime: "text/plain" } } },
+      ID,
+    );
+    expect(yes.result).toMatchObject({ outcome: "YES", total: 1 });
+    expect(yes.evidence[0]?.label).toMatch(/sí \(1\)/);
+
+    db = await migratedDb();
+    await open(spec);
+    const no = await prepareResolution(
+      { db, chain: new FakeChain(spec.resolveAfter + 60), fetch: { now: () => 1, manual: { value: 0, bytes: evidence, mime: "text/plain" } } },
+      ID,
+    );
+    expect(no.result).toMatchObject({ outcome: "NO", total: 0 });
+
+    db = await migratedDb();
+    const fx = await open(fx25("3.485"));
+    await expect(
+      prepareResolution(
+        { ...ports(new FakeChain(fx.resolveAfter + 60)), fetch: { now: () => 1, manual: { value: 1, bytes: evidence, mime: "text/plain" } } },
+        ID,
+      ),
+    ).rejects.toThrow(/adaptador automático/);
   });
 });

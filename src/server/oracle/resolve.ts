@@ -7,7 +7,7 @@ import { getQuestion, type StoredQuestion } from "@/server/db/questions";
 import { insertResolutionEvidence, insertResolutionPayload } from "@/server/db/resolution";
 import type { Db } from "@/server/db/sql";
 
-import { type FetchContext, fetcherFor } from "./fetchers";
+import { type FetchContext, fetcherFor, liveAdapter, manualBinaryFetched } from "./fetchers";
 
 export interface ResolutionChain {
   /** Cierre del último ledger (Unix, s): el reloj de la cadena. */
@@ -61,11 +61,20 @@ export async function prepareResolution(ports: ResolvePorts, questionId: string)
     return { ...base, ...empty, readiness: "already_resolved", note: "la cadena ya tiene una resolución; ejecuta chain:reconcile" };
   }
   const { spec } = question;
+  if (ports.fetch.manual && liveAdapter(spec)) {
+    throw new Error("esta pregunta tiene adaptador automático; no se sustituye la fuente con --observed");
+  }
   if (ledgerTime < spec.resolveAfter) {
     return { ...base, ...empty, readiness: "too_early", note: `faltan ${spec.resolveAfter - ledgerTime} s para resolveAfter (reloj del ledger)` };
   }
 
-  const fetched = await fetcherFor(spec)(spec, ports.fetch);
+  let fetched;
+  try {
+    fetched = await fetcherFor(spec)(spec, ports.fetch);
+  } catch (error) {
+    if (!ports.fetch.manual || !(error instanceof Error) || !error.message.startsWith("sin adaptador")) throw error;
+    fetched = manualBinaryFetched(spec, ports.fetch.manual, ports.fetch.now());
+  }
   const rule = evaluateRule(spec, fetched.observations);
   const expired = ledgerTime > spec.resolveBy;
 

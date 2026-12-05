@@ -2,7 +2,7 @@
  * Del formulario de «Proponer» a una `praev.proposal.v1` válida. Puro y probado: los errores
  * salen en español, uno por campo, y nunca se envía algo que el servidor vaya a rechazar.
  */
-import { CATEGORIES, enabledAggregation, isCategoryEnabled, type CategoryId } from "@/domain/questions/categories";
+import { CATEGORIES, enabledAggregations, isCategoryEnabled, type CategoryId } from "@/domain/questions/categories";
 import { type Proposal, ProposalError, parseProposal } from "@/domain/questions/proposal";
 import { percentToBps } from "@/lib/thesis-form";
 
@@ -20,15 +20,52 @@ export type ProposalValues = {
   decideBy: string;
 };
 
-/** Subcategorías con fuente habilitada, para ofrecerlas en el formulario. */
+/** Subcategorías admitidas, para ofrecerlas en el formulario. */
 export function enabledSubcategories(category: CategoryId): { id: string; label: string }[] {
   const labels: Record<string, string> = {
     fx_daily: "Tipo de cambio diario",
     inflation_monthly: "Inflación mensual",
+    policy_rate: "Tasa de referencia",
+    sovereign_spread: "Riesgo país",
+    reserves: "Reservas internacionales",
+    markets: "Mercados",
+    activity: "Actividad económica",
+    public_spending: "Gasto público",
+    crypto_price: "Precio de criptoactivos",
+    credit: "Crédito",
+    credit_quality: "Calidad de cartera",
+    lending_rates: "Tasas de interés",
+    tax_revenue: "Recaudación",
+    public_procurement: "Contratación pública",
+    construction: "Construcción",
+    consumption: "Consumo",
+    business_confidence: "Confianza empresarial",
+    real_exchange_rate: "Tipo de cambio real",
+    metals: "Metales",
+    oil_gas: "Petróleo y gas",
+    power_demand: "Demanda eléctrica",
+    power_tariffs: "Tarifas eléctricas",
     precipitation: "Lluvia acumulada",
+    wholesale_prices: "Precios mayoristas",
+    coffee: "Café",
+    season: "Temporada de pesca",
+    fishmeal: "Harina de pescado",
+    stock_assessment: "Evaluación de stock",
+    exports: "Exportaciones",
+    freight: "Carga y fletes",
+    tourism: "Turismo",
+    air_traffic: "Tráfico aéreo",
+    earthquakes: "Sismos",
+    enso: "El Niño y La Niña",
+    epidemiology: "Epidemiología",
+    rules: "Normas",
+    rates_fees: "Tarifas y remuneraciones",
+    social_conflicts: "Conflictos sociales",
+    employment: "Empleo",
+    stellar_network: "Red Stellar",
   };
   return Object.keys(CATEGORIES[category].subcategories)
-    .filter((sub) => enabledAggregation(category, sub) !== null)
+    .filter((sub) => enabledAggregations(category, sub) !== null)
     .map((id) => ({ id, label: labels[id] ?? id }));
 }
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { defaultRainFixture } from "@/domain/oracle/adapters/fixture";
-import { parseBcrp } from "@/domain/oracle/adapters/bcrp";
+import { bcrpQuery, isBcrpSeriesUrl, parseBcrp } from "@/domain/oracle/adapters/bcrp";
 import { parseSenamhi } from "@/domain/oracle/adapters/senamhi";
 import { PRECIPITATION_SCALE, PRECIPITATION_STATIONS } from "@/domain/questions/templates/precipitation";
 import { parseFixture } from "@/domain/oracle/adapters/fixture";
@@ -18,10 +18,39 @@ export type FetchContext = {
   /** Valores del fixture DEMO (mm, texto decimal); por defecto 12 y 16. */
   demoValues?: string[];
   fetchBytes?: (url: string) => Promise<{ bytes: Uint8Array; mime: string }>;
+  /**
+   * Registro del operador para una pregunta binaria sin adaptador.
+   * 1 = el hecho ocurrió, 0 = no. No sustituye a BCRP ni a SENAMHI.
+   */
+  manual?: { value: 0 | 1; bytes: Uint8Array; mime: string };
 };
 
-/** Solo estas fuentes pueden consultarse: HTTPS y host exacto (ADR-015, 05-data-sources). */
-export const ALLOWED_HOSTS = new Set(["estadisticas.bcrp.gob.pe", "wis.senamhi.gob.pe"]);
+/**
+ * Solo estas fuentes pueden consultarse: HTTPS y host exacto (ADR-015, 05-data-sources).
+ * El catálogo de diciembre 2026 nombra el resto; estar aquí no crea un adaptador.
+ */
+export const ALLOWED_HOSTS = new Set([
+  "api.coingecko.com",
+  "busquedas.elperuano.pe",
+  "cdn.www.gob.pe",
+  "comunicaciones.congreso.gob.pe",
+  "datosabiertos.mef.gob.pe",
+  "enfen.imarpe.gob.pe",
+  "estadisticas.bcrp.gob.pe",
+  "fred.stlouisfed.org",
+  "horizon.stellar.org",
+  "serviciosdigitales.ositran.gob.pe",
+  "ultimosismo.igp.gob.pe",
+  "wis.senamhi.gob.pe",
+  "www.asocem.org.pe",
+  "www.coes.org.pe",
+  "www.congreso.gob.pe",
+  "www.cpc.ncep.noaa.gov",
+  "www.defensoria.gob.pe",
+  "www.facilito.gob.pe",
+  "www.gob.pe",
+  "www.sunat.gob.pe",
+]);
 const MAX_BYTES = 2 * 1024 * 1024;
 
 /** La API del BCRP a veces responde con una página HTML de barrera (≈289 B) en vez del JSON; es transitorio. */
@@ -60,13 +89,13 @@ export function localDate(unix: number, timezone: string): string {
 }
 
 async function fetchBcrp(spec: QuestionSpec, ctx: FetchContext): Promise<Fetched> {
-  const date = localDate(spec.observationStart, spec.timezone);
-  const url = `${spec.source.url.replace(/\/$/, "")}/${date}/${date}`;
-  const { bytes, mime } = await (ctx.fetchBytes ?? fetchAllowlisted)(url);
+  const query = bcrpQuery(spec);
+  const { bytes, mime } = await (ctx.fetchBytes ?? fetchAllowlisted)(query.url);
   return {
-    evidence: [{ url, bytes, mime, retrievedAt: ctx.now(), label: `${spec.source.name} · ${spec.source.stationOrSeries}` }],
+    evidence: [{ url: query.url, bytes, mime, retrievedAt: ctx.now(), label: `${spec.source.name} · ${spec.source.stationOrSeries}` }],
     observations: parseBcrp(bytes, {
-      localDate: date,
+      localDate: query.localDate,
+      periodName: query.periodName,
       scale: spec.scale,
       observationStart: spec.observationStart,
       observationEnd: spec.observationEnd,
@@ -100,17 +129,67 @@ async function fetchFixture(spec: QuestionSpec, ctx: FetchContext): Promise<Fetc
   };
 }
 
+/** Adaptador automático, o null si la pregunta queda para el operador. */
+export function liveAdapter(spec: QuestionSpec): "bcrp" | "senamhi" | null {
+  if (spec.mode !== "LIVE") return null;
+  if (isBcrpSeriesUrl(spec.source.url)) return "bcrp";
+  if (spec.subcategory === "precipitation" && spec.source.name === "SENAMHI") {
+    const station = Object.values(PRECIPITATION_STATIONS).find((s) => spec.source.stationOrSeries.startsWith(s.wigos));
+    if (station) return "senamhi";
+  }
+  return null;
+}
+
+/**
+ * Pregunta binaria de hecho: escala 1, umbral 0 y unidad `evento (1=sí, 0=no)`.
+ * El operador registra 1 si ocurrió y 0 si no; `gt` da SÍ solo con 1.
+ */
+export function isBinaryEventQuestion(spec: QuestionSpec): boolean {
+  return (
+    spec.aggregation === "single" &&
+    spec.scale === 1 &&
+    spec.thresholdScaled === 0 &&
+    spec.missingPolicy === "invalidate" &&
+    spec.unit.startsWith("evento (1=sí")
+  );
+}
+
+/** Observación 0/1 que aporta el operador, con el archivo que guardó como evidencia. */
+export function manualBinaryFetched(
+  spec: QuestionSpec,
+  manual: { value: 0 | 1; bytes: Uint8Array; mime: string },
+  now: number,
+): Fetched {
+  if (!isBinaryEventQuestion(spec)) {
+    throw new Error("el registro manual 0/1 solo vale para una pregunta binaria de hecho (umbral 0, escala 1)");
+  }
+  return {
+    evidence: [
+      {
+        url: spec.source.url,
+        bytes: manual.bytes,
+        mime: manual.mime,
+        retrievedAt: now,
+        label: `Registro del operador · ${manual.value === 1 ? "sí (1)" : "no (0)"}`,
+      },
+    ],
+    observations: [{ start: spec.observationStart, end: spec.observationEnd, value: manual.value }],
+  };
+}
+
 /**
  * Elige el adaptador por la spec: una pregunta DEMO siempre usa su fixture
- * etiquetado; una LIVE solo se resuelve con la fuente declarada y con GO.
- * Sin adaptador no se improvisa otra fuente: se falla.
+ * etiquetado; una LIVE de la API de series del BCRP usa ese adaptador, sea
+ * cual sea la subcategoría; la lluvia SENAMHI de una estación conocida, el suyo.
+ * Sin adaptador no se improvisa otra fuente: se falla y queda el registro manual.
  */
 export function fetcherFor(spec: QuestionSpec): (spec: QuestionSpec, ctx: FetchContext) => Promise<Fetched> {
   if (spec.mode === "DEMO") {
     if (spec.subcategory === "precipitation") return fetchFixture;
     throw new Error(`no hay fixture DEMO para ${spec.subcategory}`);
   }
-  if (spec.subcategory === "fx_daily" && spec.country === "PE") return fetchBcrp;
-  if (spec.subcategory === "precipitation" && spec.source.name === "SENAMHI") return fetchSenamhi;
+  const adapter = liveAdapter(spec);
+  if (adapter === "bcrp") return fetchBcrp;
+  if (adapter === "senamhi") return fetchSenamhi;
   throw new Error(`sin adaptador de fuente para ${spec.category}/${spec.subcategory} (${spec.country}) en modo LIVE`);
 }

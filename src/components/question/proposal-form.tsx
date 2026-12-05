@@ -117,7 +117,7 @@ export function ProposalForm() {
           ))}
         </div>
         {subs.length > 1 ? (
-          <div className="grid grid-flow-col gap-px border bg-border">
+          <div className="grid grid-cols-2 gap-px border bg-border sm:grid-cols-3">
             {subs.map((s) => (
               <label key={s.id} className="flex min-h-11 cursor-pointer items-center justify-center bg-background px-2 text-center text-xs font-semibold has-[:checked]:bg-secondary has-[:checked]:text-secondary-foreground">
                 <input type="radio" name={`${uid}-sub`} className="sr-only" checked={values.subcategory === s.id} onChange={() => patch({ subcategory: s.id })} />

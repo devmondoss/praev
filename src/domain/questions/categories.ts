@@ -1,16 +1,18 @@
 /**
- * Catálogo de categorías (docs/04-domain/12-categories.md, ADR-028).
+ * Catálogo de categorías (docs/04-domain/12-categories.md, ADR-028, ADR-043).
  *
  * Es un dato, no un esquema: habilitar una subcategoría no exige migrar la
- * base, solo una fuente de resolución con spike GO. Una macro está habilitada
- * si al menos una de sus subcategorías lo está.
+ * base. Una macro está habilitada si al menos una de sus subcategorías lo está.
+ * `null` sigue siendo mapa, sin admisión. La admisión deja crear la pregunta;
+ * la resolución automática es otra cosa (BCRP y SENAMHI) y el resto lo cierra
+ * el operador.
  */
 
 export type Aggregation = "sum" | "single";
 
 type Subcategory = {
-  /** null = mapa de crecimiento, sin fuente con GO todavía. */
-  aggregation: Aggregation | null;
+  /** null = mapa, sin admisión. Una lista admite cada agregación que trae el catálogo. */
+  aggregation: Aggregation | readonly Aggregation[] | null;
 };
 
 export const CATEGORIES = {
@@ -19,13 +21,32 @@ export const CATEGORIES = {
     subcategories: {
       fx_daily: { aggregation: "single" },
       inflation_monthly: { aggregation: "single" },
-      policy_rate: { aggregation: null },
-      sovereign_spread: { aggregation: null },
+      policy_rate: { aggregation: "single" },
+      sovereign_spread: { aggregation: "single" },
+      reserves: { aggregation: "single" },
+      markets: { aggregation: "single" },
+      activity: { aggregation: "single" },
+      public_spending: { aggregation: "single" },
+      crypto_price: { aggregation: "single" },
+      credit: { aggregation: "single" },
+      credit_quality: { aggregation: "single" },
+      lending_rates: { aggregation: "single" },
+      tax_revenue: { aggregation: "single" },
+      public_procurement: { aggregation: "single" },
+      construction: { aggregation: "single" },
+      consumption: { aggregation: "single" },
+      business_confidence: { aggregation: "single" },
+      real_exchange_rate: { aggregation: "single" },
     },
   },
   commodities_energy: {
     label: "Materias primas y energía",
-    subcategories: { metals: { aggregation: null }, oil_gas: { aggregation: null }, power_demand: { aggregation: null } },
+    subcategories: {
+      metals: { aggregation: "single" },
+      oil_gas: { aggregation: "single" },
+      power_demand: { aggregation: "single" },
+      power_tariffs: { aggregation: "single" },
+    },
   },
   climate_environment: {
     label: "Clima y ambiente",
@@ -38,35 +59,58 @@ export const CATEGORIES = {
   },
   agri_food: {
     label: "Agro y alimentos",
-    subcategories: { wholesale_prices: { aggregation: null }, harvest: { aggregation: null }, supply: { aggregation: null } },
+    subcategories: {
+      wholesale_prices: { aggregation: "single" },
+      coffee: { aggregation: "single" },
+      harvest: { aggregation: null },
+      supply: { aggregation: null },
+    },
   },
   fisheries: {
     label: "Pesca",
-    subcategories: { season: { aggregation: null }, landings: { aggregation: null } },
+    subcategories: {
+      season: { aggregation: "single" },
+      fishmeal: { aggregation: "single" },
+      stock_assessment: { aggregation: "single" },
+      landings: { aggregation: null },
+    },
   },
   logistics_trade: {
     label: "Logística y comercio exterior",
-    subcategories: { port_status: { aggregation: null }, exports: { aggregation: null }, freight: { aggregation: null } },
+    subcategories: {
+      port_status: { aggregation: null },
+      exports: { aggregation: "single" },
+      freight: { aggregation: "single" },
+      tourism: { aggregation: "single" },
+      air_traffic: { aggregation: "sum" },
+    },
   },
   natural_hazards: {
     label: "Riesgos naturales",
-    subcategories: { earthquakes: { aggregation: null }, enso: { aggregation: null }, volcanic: { aggregation: null } },
+    subcategories: {
+      earthquakes: { aggregation: "sum" },
+      enso: { aggregation: "single" },
+      volcanic: { aggregation: null },
+    },
   },
   health: {
     label: "Salud",
-    subcategories: { epidemiology: { aggregation: null }, alerts: { aggregation: null } },
+    subcategories: { epidemiology: { aggregation: "single" }, alerts: { aggregation: null } },
   },
   regulation: {
     label: "Regulación",
-    subcategories: { rules: { aggregation: null }, rates_fees: { aggregation: null } },
+    subcategories: { rules: { aggregation: "single" }, rates_fees: { aggregation: "single" } },
   },
   society: {
     label: "Sociedad y conflictividad",
-    subcategories: { social_conflicts: { aggregation: null }, employment: { aggregation: null } },
+    subcategories: { social_conflicts: { aggregation: "single" }, employment: { aggregation: "single" } },
   },
   tech_networks: {
     label: "Tecnología y redes",
-    subcategories: { stellar_network: { aggregation: null }, connectivity: { aggregation: null } },
+    subcategories: {
+      stellar_network: { aggregation: ["single", "sum"] },
+      connectivity: { aggregation: null },
+    },
   },
 } as const satisfies Record<string, { label: string; subcategories: Record<string, Subcategory> }>;
 
@@ -80,11 +124,19 @@ function subcategoriesOf(category: string): Record<string, Subcategory> | undefi
     : undefined;
 }
 
-/** Agregación permitida si la subcategoría está habilitada; si no, null. */
-export function enabledAggregation(category: string, subcategory: string): Aggregation | null {
+/** Agregaciones admitidas, o null si la subcategoría no está habilitada. */
+export function enabledAggregations(category: string, subcategory: string): readonly Aggregation[] | null {
   const subs = subcategoriesOf(category);
   if (!subs || !Object.hasOwn(subs, subcategory)) return null;
-  return subs[subcategory].aggregation;
+  const aggregation = subs[subcategory]!.aggregation;
+  if (aggregation === null) return null;
+  return typeof aggregation === "string" ? [aggregation] : aggregation;
+}
+
+/** Agregación única si solo hay una; null si está apagada o admite más de una. */
+export function enabledAggregation(category: string, subcategory: string): Aggregation | null {
+  const list = enabledAggregations(category, subcategory);
+  return list?.length === 1 ? list[0]! : null;
 }
 
 export function isCategoryEnabled(category: string): boolean {
