@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   countByCategory,
   countBySubcategory,
+  featuredQuestions,
   parseRadarFilters,
   phaseOf,
   type RadarQuestion,
@@ -72,7 +73,10 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
   const categoryCounts = countByCategory(facets);
   const subcategoryCounts = countBySubcategory(facets);
   const selected = selectRadar(result.questions, filters, now);
-  const live = selected.filter((q) => q.spec.mode === "LIVE");
+  const defaultView = filters.state === "open" && filters.mode !== "DEMO" && filters.category === "all" && !filters.subcategory && !filters.query;
+  const featured = defaultView ? featuredQuestions(selected, now) : [];
+  const featuredIds = new Set(featured.map((q) => q.id));
+  const live = selected.filter((q) => q.spec.mode === "LIVE" && !featuredIds.has(q.id));
   const demo = selected.filter((q) => q.spec.mode === "DEMO");
   const resolved = result.questions.filter((q) => q.status === "RESOLVED");
   const resolvedExample =
@@ -80,33 +84,45 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
     resolved.find((q) => q.spec.mode === "LIVE") ??
     resolved[0] ??
     null;
+  // La comprobación enseña un resultado real (LIVE) siempre que exista; el caso de arriba puede ser DEMO por tener pronósticos.
+  const verifyExample = resolved.find((q) => q.spec.mode === "LIVE") ?? resolvedExample;
 
   return (
     <>
       <RadarSummary open={summary.open} nextClosesAt={summary.nextClosesAt} now={now} />
       {resolvedExample ? (
-        <Link
-          id="caso-resuelto"
-          href={`/q/${resolvedExample.id}`}
-          className="group flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-foreground"
-        >
-          <span className="flex min-w-0 flex-col gap-1">
-            <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-              Ver un caso resuelto
-              <Badge variant={resolvedExample.spec.mode === "DEMO" ? "outline" : "secondary"}>
-                {resolvedExample.spec.mode}
-              </Badge>
+        <div id="caso-resuelto" className="flex flex-col gap-1">
+          <Link
+            href={`/q/${resolvedExample.id}`}
+            className="group flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-foreground"
+          >
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                Ver un caso resuelto
+                <Badge variant={resolvedExample.spec.mode === "DEMO" ? "outline" : "secondary"}>
+                  {resolvedExample.spec.mode}
+                </Badge>
+              </span>
+              <span className="text-xs leading-5 text-muted-foreground">
+                {(resolvedExample.sealedMakers ?? 0) > 0
+                  ? "Compara los pronósticos con el resultado y la prueba."
+                  : "Mira el resultado y comprueba la fuente oficial."}
+              </span>
             </span>
-            <span className="text-xs leading-5 text-muted-foreground">
-              {(resolvedExample.sealedMakers ?? 0) > 0
-                ? "Compara los pronósticos con el resultado y la prueba."
-                : "Mira el resultado y comprueba la fuente oficial."}
-            </span>
-          </span>
-          <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-        </Link>
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          <Link
+            href={`/verify/${verifyExample?.id ?? resolvedExample.id}`}
+            className="inline-flex min-h-11 w-fit items-center gap-1.5 px-1 text-sm font-semibold text-link underline underline-offset-4"
+          >
+            Comprobar un resultado real en tu navegador
+            <ArrowRight aria-hidden="true" className="size-3.5" />
+          </Link>
+        </div>
       ) : null}
-      <div id="preguntas" className="flex scroll-mt-20 flex-col gap-4">
+      {/* Destacadas primero: lo que un recién llegado debería ver antes de buscar o filtrar. */}
+      <div id="preguntas" className="flex scroll-mt-20 flex-col gap-6">
+        {featured.length > 0 ? <Section id="radar-destacadas" title="Destacadas" note={FEATURED_NOTE} questions={featured} now={now} /> : null}
         <RadarFilters filters={filters} counts={categoryCounts} subcategoryCounts={subcategoryCounts} />
         {selected.length === 0 ? (
           <Notice
@@ -121,7 +137,7 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
           />
         ) : null}
       </div>
-      {live.length > 0 ? <Section id="radar-live" title="Preguntas LIVE" questions={live} now={now} /> : null}
+      {live.length > 0 ? <Section id="radar-live" title={featured.length > 0 ? "Más preguntas LIVE" : "Preguntas LIVE"} questions={live} now={now} /> : null}
       {demo.length > 0 ? (
         live.length === 0 || filters.mode === "DEMO" ? (
           <Section id="radar-demo" title="Ejemplos DEMO" note={DEMO_NOTE} questions={demo} now={now} />
@@ -144,6 +160,7 @@ async function RadarResults({ searchParams }: { searchParams: PageProps<"/">["se
   );
 }
 
+const FEATURED_NOTE = "Las de más valor para decidir y con tiempo para pronosticar.";
 const DEMO_NOTE = "Datos de prueba: sirven para ver el ciclo completo y no cuentan en rankings reales.";
 /** Tarjetas a la vista antes de «Ver N más»: la lista corta evita el scroll largo. */
 const VISIBLE = 3;

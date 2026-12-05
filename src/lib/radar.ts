@@ -24,8 +24,10 @@ export type RadarQuestion = {
   spec: QuestionSpec;
   status: "OPEN" | "RESOLVED" | "INVALID" | "CANCELLED";
   createdTx: string | null;
-  /** Makers con al menos una tesis sellada; `null` si el indexador aún no corrió. */
+  /** Makers con al menos un pronóstico sellado; `null` si el indexador aún no corrió. */
   sealedMakers: number | null;
+  /** Resultado oficial de una pregunta terminal; ausente o `null` si aún no hay. */
+  outcome?: "YES" | "NO" | "INVALID" | null;
 };
 
 const MODES: readonly RadarMode[] = ["all", "LIVE", "DEMO"];
@@ -137,18 +139,55 @@ export function formatPet(unixSeconds: number): string {
 /** Texto del bloque de señal: nunca un número de consenso antes del revelado. */
 export function signalLabel(q: RadarQuestion, phase: Phase): string {
   if (phase === "cancelled") return "Cancelada antes del cierre";
-  if (q.sealedMakers === null) return "Conteo de tesis pendiente del indexador";
-  if (q.sealedMakers === 0) return phase === "open" ? "Sin tesis selladas todavía" : "Cerró sin tesis selladas";
-  const n = q.sealedMakers === 1 ? "1 tesis sellada" : `${q.sealedMakers} tesis selladas`;
+  if (q.sealedMakers === null) return "Conteo de pronósticos pendiente del indexador";
+  if (q.sealedMakers === 0) return phase === "open" ? "Sé el primero en pronosticar" : "Cerró sin pronósticos sellados";
+  const n = q.sealedMakers === 1 ? "1 pronóstico sellado" : `${q.sealedMakers} pronósticos sellados`;
   return phase === "open" ? `${n} · el consenso se revela al cierre` : `${n} · consenso pendiente de revelado`;
 }
+
+const OUTCOME_BRIEF = { YES: "Resultado: SÍ", NO: "Resultado: NO", INVALID: "Invalidada" } as const;
 
 /** Versión corta para la tarjeta móvil; el texto largo vive en `signalLabel`. */
 export function signalBrief(q: RadarQuestion, phase: Phase): string {
   if (phase === "cancelled") return "Cancelada";
+  // Una pregunta resuelta enseña lo que importa: qué decidió la fuente oficial.
+  if (q.outcome && (phase === "resolved" || phase === "invalid")) return OUTCOME_BRIEF[q.outcome];
   if (q.sealedMakers === null) return "Conteo pendiente";
-  if (q.sealedMakers === 0) return "Sin tesis aún";
-  return q.sealedMakers === 1 ? "1 tesis sellada" : `${q.sealedMakers} tesis selladas`;
+  if (q.sealedMakers === 0) return "Sé el primero en pronosticar";
+  return q.sealedMakers === 1 ? "1 pronóstico sellado" : `${q.sealedMakers} pronósticos sellados`;
+}
+
+/** Antelación mínima para que una pregunta sea «destacada»: tiempo real para pronosticar. */
+const FEATURED_MIN_HORIZON = 24 * 3600;
+
+/**
+ * Hasta `limit` preguntas LIVE abiertas de alta relevancia con al menos un día por delante, una por
+ * tema (subcategoría) mientras haya variedad. Así la portada no abre con tres preguntas casi
+ * iguales que cierran en horas. La relevancia viene de la propia especificación; nada se inventa.
+ */
+export function featuredQuestions(questions: RadarQuestion[], now: number, limit = 3): RadarQuestion[] {
+  const pool = questions
+    .filter(
+      (q) =>
+        q.spec.mode === "LIVE" &&
+        phaseOf(q, now) === "open" &&
+        q.spec.relevance === "high" &&
+        q.spec.closesAt - now >= FEATURED_MIN_HORIZON,
+    )
+    .sort((a, b) => a.spec.closesAt - b.spec.closesAt || a.id.localeCompare(b.id));
+  const picked: RadarQuestion[] = [];
+  const topics = new Set<string>();
+  for (const q of pool) {
+    if (picked.length >= limit) break;
+    if (topics.has(q.spec.subcategory)) continue;
+    topics.add(q.spec.subcategory);
+    picked.push(q);
+  }
+  for (const q of pool) {
+    if (picked.length >= limit) break;
+    if (!picked.includes(q)) picked.push(q);
+  }
+  return picked;
 }
 
 const SHORT = new Intl.DateTimeFormat("es-PE", {

@@ -9,8 +9,8 @@ const TIME = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", day: "
 const when = (unix: number) => `${TIME.format(new Date(unix * 1000)).replace(/\./g, "")} PET`;
 
 /**
- * Tesis de la pregunta. Antes del cierre solo se ven compromisos (quién, versión, hora,
- * tx): ni probabilidad ni contenido; después, la tesis completa de las reveladas.
+ * Pronósticos de la pregunta. Antes del cierre solo se ven compromisos (quién, versión, hora,
+ * tx): ni probabilidad ni contenido; después, el pronóstico completo de los revelados.
  */
 export function SealedList({ forecasts }: { forecasts: ForecastList }) {
   const n = forecasts.items.length;
@@ -58,7 +58,7 @@ export function SealedList({ forecasts }: { forecasts: ForecastList }) {
                   {item.thesis.changeMyMind ? <p className="text-xs text-muted-foreground">Cambiaría si: {item.thesis.changeMyMind}</p> : null}
                 </div>
               ) : "status" in item ? (
-                <p className="text-xs text-warning">Compromiso sin tesis revelada todavía</p>
+                <p className="text-xs text-warning">Pronóstico sellado, aún sin revelar</p>
               ) : (
                 <p className="font-mono text-[11px] text-muted-foreground">compromiso {item.commitment.slice(0, 16)}…</p>
               )}

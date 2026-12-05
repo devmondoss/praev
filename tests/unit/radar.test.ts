@@ -16,6 +16,7 @@ import {
   radarSummary,
   type RadarQuestion,
   selectRadar,
+  featuredQuestions,
   signalBrief,
   signalLabel,
 } from "@/lib/radar";
@@ -93,11 +94,11 @@ describe("fase y orden", () => {
 
 describe("señal: nunca un consenso inventado", () => {
   it("antes del cierre solo cuenta tesis; sin indexador no dice 0", () => {
-    expect(signalLabel(item({ sealedMakers: null }), "open")).toBe("Conteo de tesis pendiente del indexador");
-    expect(signalLabel(item({ sealedMakers: 0 }), "open")).toBe("Sin tesis selladas todavía");
-    expect(signalLabel(item({ sealedMakers: 1 }), "open")).toBe("1 tesis sellada · el consenso se revela al cierre");
+    expect(signalLabel(item({ sealedMakers: null }), "open")).toBe("Conteo de pronósticos pendiente del indexador");
+    expect(signalLabel(item({ sealedMakers: 0 }), "open")).toBe("Sé el primero en pronosticar");
+    expect(signalLabel(item({ sealedMakers: 1 }), "open")).toBe("1 pronóstico sellado · el consenso se revela al cierre");
     expect(signalLabel(item({ sealedMakers: 3 }), "awaiting_resolution")).toBe(
-      "3 tesis selladas · consenso pendiente de revelado",
+      "3 pronósticos sellados · consenso pendiente de revelado",
     );
   });
 
@@ -113,9 +114,9 @@ describe("señal: nunca un consenso inventado", () => {
 describe("señal breve de la tarjeta móvil", () => {
   it("no inventa números ni porcentajes", () => {
     expect(signalBrief(item({ sealedMakers: null }), "open")).toBe("Conteo pendiente");
-    expect(signalBrief(item({ sealedMakers: 0 }), "open")).toBe("Sin tesis aún");
-    expect(signalBrief(item({ sealedMakers: 1 }), "open")).toBe("1 tesis sellada");
-    expect(signalBrief(item({ sealedMakers: 4 }), "awaiting_resolution")).toBe("4 tesis selladas");
+    expect(signalBrief(item({ sealedMakers: 0 }), "open")).toBe("Sé el primero en pronosticar");
+    expect(signalBrief(item({ sealedMakers: 1 }), "open")).toBe("1 pronóstico sellado");
+    expect(signalBrief(item({ sealedMakers: 4 }), "awaiting_resolution")).toBe("4 pronósticos sellados");
     expect(signalBrief(item({ sealedMakers: 4 }), "cancelled")).toBe("Cancelada");
     for (const sealedMakers of [null, 0, 1, 7]) {
       expect(signalBrief(item({ sealedMakers }), "open")).not.toMatch(/%/);
@@ -271,5 +272,59 @@ describe("título para mostrar", () => {
     );
     expect(displayTitle("entre 2 dic, 16:31:48 PET y 2 dic, 16:33:48 PET")).toBe("entre 2 dic, 16:31:48 PET y 2 dic, 16:33:48 PET");
     expect(displayTitle("¿El tipo de cambio será mayor que 3,470?")).toBe("¿El tipo de cambio será mayor que 3,470?");
+  });
+});
+
+describe("resultado en la tarjeta de una pregunta resuelta", () => {
+  it("enseña lo que decidió la fuente oficial, no el conteo de pronósticos", () => {
+    expect(signalBrief(item({ status: "RESOLVED", outcome: "YES", sealedMakers: 0 }), "resolved")).toBe("Resultado: SÍ");
+    expect(signalBrief(item({ status: "RESOLVED", outcome: "NO", sealedMakers: 3 }), "resolved")).toBe("Resultado: NO");
+    expect(signalBrief(item({ status: "INVALID", outcome: "INVALID" }), "invalid")).toBe("Invalidada");
+  });
+
+  it("sin resultado cargado cae al conteo, y una abierta nunca muestra resultado", () => {
+    expect(signalBrief(item({ status: "RESOLVED", outcome: null, sealedMakers: 2 }), "resolved")).toBe("2 pronósticos sellados");
+    expect(signalBrief(item({ outcome: "YES", sealedMakers: 2 }), "open")).toBe("2 pronósticos sellados");
+  });
+});
+
+describe("preguntas destacadas", () => {
+  const now = Math.floor(Date.UTC(2026, 11, 4, 12) / 1000);
+  const DAY = 86_400;
+  const q = (n: number, over: { sub?: string; closesIn?: number; relevance?: "high" | "standard"; mode?: "LIVE" | "DEMO"; status?: RadarQuestion["status"] }) => {
+    const spec = {
+      ...rain(),
+      id: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+      mode: over.mode ?? "LIVE",
+      relevance: over.relevance ?? "high",
+      subcategory: over.sub ?? "rain_threshold",
+      closesAt: now + (over.closesIn ?? 3 * DAY),
+    } as RadarQuestion["spec"];
+    return item({ id: spec.id, spec, status: over.status ?? "OPEN" });
+  };
+
+  it("solo LIVE abiertas, de alta relevancia y con más de un día por delante", () => {
+    const all = [
+      q(1, { closesIn: 2 * 3600 }), // cierra en horas: no hay tiempo para pronosticar
+      q(2, { relevance: "standard" }),
+      q(3, { mode: "DEMO" }),
+      q(4, { status: "RESOLVED" }),
+      q(5, { closesIn: -DAY }), // ya cerró
+      q(6, {}),
+    ];
+    expect(featuredQuestions(all, now).map((x) => x.id.slice(-1))).toEqual(["6"]);
+  });
+
+  it("una por tema mientras haya variedad, las más próximas primero, y completa si faltan temas", () => {
+    const all = [
+      q(1, { sub: "fx_daily", closesIn: 2 * DAY }),
+      q(2, { sub: "fx_daily", closesIn: 3 * DAY }),
+      q(3, { sub: "rain_threshold", closesIn: 4 * DAY }),
+      q(4, { sub: "policy_rate", closesIn: 9 * DAY }),
+    ];
+    expect(featuredQuestions(all, now).map((x) => x.id.slice(-1))).toEqual(["1", "3", "4"]);
+    expect(featuredQuestions(all.slice(0, 2), now).map((x) => x.id.slice(-1))).toEqual(["1", "2"]);
+    expect(featuredQuestions(all, now, 2)).toHaveLength(2);
+    expect(featuredQuestions([], now)).toEqual([]);
   });
 });
