@@ -60,3 +60,7 @@ Un indicador de tres fases deja volver a las anteriores y solo permite ir a una 
 - Si hay resultado, aparece antes de las pestañas. La acción principal lleva a **Comprobar el resultado**; hash, transacción y JSON quedan en «Ver registro técnico».
 - Las pestañas se llaman **Pronosticar / Pronósticos**, **Evidencia**, **Decisión** y **Verificar**. El formulario empieza con la probabilidad y presenta razones y firma en orden.
 - La evidencia, la regla completa y los datos técnicos permanecen accesibles, pero se pliegan cuando no hacen falta para la tarea actual.
+
+## Estimar con claridad (4 dic, ADR-053)
+
+El paso 1 del formulario usa `probability-picker.tsx`: número grande editable con botones −/+ de un punto, el nombre de la banda debajo (`src/lib/probability.ts`: casi imposible ≤ 5 %, muy improbable ≤ 20 %, improbable ≤ 40 %, parejo ≤ 60 %, probable ≤ 80 %, muy probable ≤ 95 %, casi seguro), una barra SÍ/NO proporcional, el deslizador (pulgar de 28 px), cinco atajos con nombre (10 muy bajo, 25 bajo, 50/50, 75 alto, 90 muy alto) y una línea de calibración: «Si dices esto en 10 preguntas parecidas, debería ocurrir en unas N». El texto sigue siendo la fuente de verdad y la validación a bps no cambia. Las frases no hablan de ganar, premio ni dinero (lo comprueba `tests/unit/probability.test.ts`).

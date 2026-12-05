@@ -14,10 +14,10 @@ import { useWallet, walletSession } from "@/components/wallet/use-wallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
+import { ProbabilityPicker } from "./probability-picker";
 import { SectionRule } from "./stat-grid";
 
 type Phase = "idle" | "preparing" | "signing" | "submitting" | "confirming" | "confirmed" | "failed";
@@ -261,57 +261,7 @@ export function ThesisForm({
           <p className="text-sm leading-5 text-muted-foreground">{FORM_STEPS[step].hint}</p>
         </div>
 
-        {step === 0 ? (
-          <div className="flex flex-col gap-3">
-            <Label htmlFor={`${uid}-p`} className="sr-only">
-              Probabilidad de SÍ (%)
-            </Label>
-            <div className="flex items-end gap-3">
-              <Input
-                id={`${uid}-p`}
-                inputMode="decimal"
-                value={values.probability}
-                onChange={(e) => patch({ probability: e.target.value })}
-                aria-invalid={probabilityBps === null}
-                aria-describedby={`${uid}-p-hint`}
-                className="h-14 w-28 text-center text-3xl font-bold"
-              />
-              <span aria-hidden="true" className="pb-2 text-2xl font-bold text-muted-foreground">
-                %
-              </span>
-              <span className="pb-2.5 text-xs text-muted-foreground">de que sea SÍ</span>
-            </div>
-            <Slider
-              aria-label="Probabilidad de SÍ"
-              min={0}
-              max={1000}
-              step={5}
-              value={[probabilityBps === null ? 500 : probabilityBps / 10]}
-              onValueChange={([v]) => patch({ probability: bpsToPercent((v ?? 500) * 10) })}
-            />
-            <div aria-hidden="true" className="flex justify-between text-xs text-muted-foreground">
-              <span>0 % · no ocurrirá</span>
-              <span>100 % · ocurrirá</span>
-            </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Valores rápidos">
-              {[10, 25, 50, 75, 90].map((v) => (
-                <Button
-                  key={v}
-                  type="button"
-                  variant={percentToBps(values.probability) === v * 100 ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => patch({ probability: String(v) })}
-                  className="min-w-14 flex-1"
-                >
-                  {v} %
-                </Button>
-              ))}
-            </div>
-            <p id={`${uid}-p-hint`} className={cn("text-xs text-destructive", probabilityBps !== null && "sr-only")}>
-              {probabilityBps === null ? "Escribe un porcentaje de 0 a 100 (un decimal como máximo)." : "Probabilidad de que la respuesta sea SÍ."}
-            </p>
-          </div>
-        ) : null}
+        {step === 0 ? <ProbabilityPicker id={`${uid}-p`} value={values.probability} bps={probabilityBps} onChange={(next) => patch({ probability: next })} /> : null}
 
         {step === 1 ? (
           <div className="flex flex-col gap-5">
