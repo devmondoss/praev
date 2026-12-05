@@ -90,3 +90,7 @@ En la vista por defecto de la portada, justo antes de los filtros, una lista de 
 - **Sin promesas.** El texto es «selló un pronóstico», «respaldó una pregunta con 10 XLM», «agradeció un pronóstico con 1 USDC»; una prueba prohíbe «ganar», «premio», «cuota» y «rendimiento». Debajo, la nota de que son pagos de prueba de monto fijo que no dependen del resultado.
 - **Si falla, el Radar sigue.** La lectura va aparte; un error devuelve la lista vacía.
 - **Código:** modelo puro en `src/lib/activity.ts`, lectura en `src/server/activity.ts`, vista en `src/components/radar/recent-activity.tsx`; pruebas en `tests/unit/activity.test.ts`.
+
+## Tarjeta nueva (4 dic, ADR-052; reemplaza la presentación de ADR-039)
+
+Tema en una píldora con el color de su categoría y plazo arriba (resaltado si faltan menos de 24 h; la fecha exacta queda en `title`), la pregunta sola en el centro y abajo el estado con una acción: «Pronosticar», «Ver» o «Ver prueba». Una resuelta enseña el resultado en grande. Sin borde lateral, franja gris ni etiqueta LIVE (la sección ya lo dice); **DEMO** sigue visible antes del título. Toda la tarjeta sigue siendo un único enlace. Una pregunta cerrada sin pronósticos ya no invita a pronosticar.

@@ -1,15 +1,13 @@
 import Link from "next/link";
-import { ChevronRight, Clock, Users } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { CategoryTag } from "@/components/ui/category-tag";
-import { EventIcon } from "@/components/ui/event-icon";
-import { categoryStyle, TONE_ACCENT } from "@/lib/category-style";
+import { categoryStyle, eventStyle, subcategoryShort, TONE_CLASS } from "@/lib/category-style";
 import {
+  categoryLabel,
   displayTitle,
   distanceLabel,
   formatPetShort,
-  categoryLabel,
   PHASE_LABEL,
   type Phase,
   type RadarQuestion,
@@ -17,71 +15,90 @@ import {
 } from "@/lib/radar";
 import { cn } from "@/lib/utils";
 
-/** Cierre en una línea: «Cierra en 5 h» / «Cerró hace 2 d» según la fase. */
+/** Cierre en pocas palabras: «Cierra en 5 h» / «Cerró hace 2 d» según la fase. */
 function closingText(phase: Phase, closesAt: number, now: number): string {
   if (phase === "open") return `Cierra en ${distanceLabel(now, closesAt)}`;
   if (phase === "cancelled") return "Cancelada";
   return `Cerró hace ${distanceLabel(closesAt, now)}`;
 }
 
+const ACTION: Record<Phase, string> = {
+  open: "Pronosticar",
+  awaiting_resolution: "Ver",
+  resolved: "Ver prueba",
+  invalid: "Ver",
+  cancelled: "Ver",
+};
+
+/** Con menos de un día por delante, el plazo se marca. */
+const URGENT = 24 * 3600;
+
 /**
- * Tarjeta del Radar: toda ella es el enlace a la pregunta (el título lo estira).
- * La pregunta es lo que destaca: un icono de evento en un recuadro del color del tema,
- * borde lateral del mismo color y el título grande sobre fondo claro; cierre y tesis
- * quedan en una franja gris debajo, para que no compitan. La etiqueta DEMO va siempre
- * visible y antes del título. La prueba on-chain vive en el detalle, no aquí.
+ * Tarjeta de pregunta (ADR-052): arriba el tema y el plazo, en el centro la pregunta sola y abajo
+ * el estado con una acción clara. Toda la tarjeta es el enlace (el título lo estira); la acción
+ * es visual. La etiqueta DEMO va siempre visible y antes del título.
  */
 export function RadarCard({ question, phase, now }: { question: RadarQuestion; phase: Phase; now: number }) {
   const { spec } = question;
   const demo = spec.mode === "DEMO";
-  const closesIso = new Date(spec.closesAt * 1000).toISOString();
-  const { tone } = categoryStyle(spec.category, categoryLabel(spec.category));
+  const open = phase === "open";
+  const { tone, icon: Icon } = eventStyle(spec.category, spec.subcategory);
+  const topic = subcategoryShort(spec.subcategory) ?? categoryStyle(spec.category, categoryLabel(spec.category)).short;
+  const urgent = open && spec.closesAt - now < URGENT;
+  const outcome = !open && question.outcome ? question.outcome : null;
 
   return (
-    <article
-      className={cn(
-        "relative flex flex-col overflow-hidden rounded-xl border border-l-4 bg-card transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:border-foreground",
-        TONE_ACCENT[tone],
-      )}
-    >
-      <div className="flex flex-col gap-3 p-4">
-        <div className="flex items-center gap-3">
-          <EventIcon category={spec.category} subcategory={spec.subcategory} className="size-11" />
-          <div className="flex flex-wrap items-center gap-1.5">
-            <CategoryTag category={spec.category} subcategory={spec.subcategory} />
-            {demo ? (
-              <Badge variant="outline" className="border-warning/40 bg-warning-soft font-semibold text-warning">
-                DEMO
-              </Badge>
-            ) : (
-              <Badge variant="secondary" className="font-semibold">
-                LIVE
-              </Badge>
-            )}
-            {phase !== "open" ? <Badge variant="outline">{PHASE_LABEL[phase]}</Badge> : null}
-          </div>
+    <article className="group relative flex h-full flex-col gap-4 rounded-2xl border bg-card p-4 shadow-xs transition-[border-color,box-shadow] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:border-foreground/40 hover:shadow-md">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className={cn("inline-flex min-w-0 items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3 text-xs font-semibold", TONE_CLASS[tone])}>
+            <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className="truncate">{topic}</span>
+          </span>
+          {demo ? (
+            <Badge variant="outline" className="rounded-full border-warning/40 bg-warning-soft font-semibold text-warning">
+              DEMO
+            </Badge>
+          ) : null}
         </div>
-        <h3 className="text-[17px] font-bold leading-snug">
-          <Link href={`/q/${question.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
-            {displayTitle(spec.title)}
-            <span className="sr-only">. Abrir la pregunta</span>
-          </Link>
-        </h3>
+        <time
+          dateTime={new Date(spec.closesAt * 1000).toISOString()}
+          title={formatPetShort(spec.closesAt)}
+          className={cn("inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground", urgent && "font-semibold text-warning")}
+        >
+          <Clock aria-hidden="true" className="size-3.5" />
+          {closingText(phase, spec.closesAt, now)}
+        </time>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t bg-muted/60 px-4 py-2.5 text-[13px] text-muted-foreground">
-        <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-          <Clock aria-hidden="true" className="size-3.5 shrink-0" />
-          <span className="font-medium text-foreground">{closingText(phase, spec.closesAt, now)}</span>
-          <time dateTime={closesIso} className="hidden font-mono text-xs sm:inline">
-            {formatPetShort(spec.closesAt)}
-          </time>
+      <h3 className="text-lg font-semibold leading-snug tracking-tight text-pretty">
+        <Link href={`/q/${question.id}`} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
+          {displayTitle(spec.title)}
+          <span className="sr-only">. Abrir la pregunta</span>
+        </Link>
+      </h3>
+
+      <div className="mt-auto flex items-center justify-between gap-3">
+        <p className="min-w-0 text-[13px] leading-5 text-muted-foreground">
+          {outcome ? (
+            <span className="text-base font-bold text-foreground">{signalBrief(question, phase)}</span>
+          ) : (
+            <>
+              {phase !== "open" ? <span className="font-semibold text-foreground">{PHASE_LABEL[phase]} · </span> : null}
+              {signalBrief(question, phase)}
+            </>
+          )}
         </p>
-        <p className="flex shrink-0 items-center gap-1.5">
-          <Users aria-hidden="true" className="size-4" />
-          {signalBrief(question, phase)}
-          <ChevronRight aria-hidden="true" className="size-4" />
-        </p>
+        <span
+          aria-hidden="true"
+          className={cn(
+            "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold",
+            open ? "bg-primary text-primary-foreground" : "border bg-background",
+          )}
+        >
+          {ACTION[phase]}
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
       </div>
     </article>
   );

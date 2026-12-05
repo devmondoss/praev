@@ -153,7 +153,7 @@ export function signalBrief(q: RadarQuestion, phase: Phase): string {
   // Una pregunta resuelta enseña lo que importa: qué decidió la fuente oficial.
   if (q.outcome && (phase === "resolved" || phase === "invalid")) return OUTCOME_BRIEF[q.outcome];
   if (q.sealedMakers === null) return "Conteo pendiente";
-  if (q.sealedMakers === 0) return "Sé el primero en pronosticar";
+  if (q.sealedMakers === 0) return phase === "open" ? "Nadie ha pronosticado aún" : "Sin pronósticos";
   return q.sealedMakers === 1 ? "1 pronóstico sellado" : `${q.sealedMakers} pronósticos sellados`;
 }
 

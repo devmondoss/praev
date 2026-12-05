@@ -114,7 +114,9 @@ describe("señal: nunca un consenso inventado", () => {
 describe("señal breve de la tarjeta móvil", () => {
   it("no inventa números ni porcentajes", () => {
     expect(signalBrief(item({ sealedMakers: null }), "open")).toBe("Conteo pendiente");
-    expect(signalBrief(item({ sealedMakers: 0 }), "open")).toBe("Sé el primero en pronosticar");
+    expect(signalBrief(item({ sealedMakers: 0 }), "open")).toBe("Nadie ha pronosticado aún");
+    // Una pregunta cerrada no invita a pronosticar.
+    expect(signalBrief(item({ sealedMakers: 0 }), "awaiting_resolution")).toBe("Sin pronósticos");
     expect(signalBrief(item({ sealedMakers: 1 }), "open")).toBe("1 pronóstico sellado");
     expect(signalBrief(item({ sealedMakers: 4 }), "awaiting_resolution")).toBe("4 pronósticos sellados");
     expect(signalBrief(item({ sealedMakers: 4 }), "cancelled")).toBe("Cancelada");
