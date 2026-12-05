@@ -19,6 +19,7 @@
     "question:bulk": "tsx --conditions=react-server scripts/question-bulk.ts",
     "chain:reconcile": "tsx --conditions=react-server scripts/chain-reconcile.ts",
     "demo:seed": "tsx --conditions=react-server scripts/demo-seed.ts",
+    "demo:activity": "tsx --conditions=react-server scripts/demo-activity.ts",
     "question:resolve": "tsx --conditions=react-server scripts/question-resolve.ts",
     "wallet:sim": "tsx --conditions=react-server scripts/wallet-sim.ts",
     "question:rain": "tsx scripts/question-rain.ts",
