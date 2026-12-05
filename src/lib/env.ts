@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isStellarAccountId } from "@/lib/schemas/stellar";
+import { HORIZON_TESTNET_URL, isOfficialTestnetHorizon } from "@/lib/stellar/network";
 
 export const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
 export const DEFAULT_TESTNET_RPC_URL = "https://soroban-testnet.stellar.org";
@@ -15,6 +16,10 @@ export const serverEnvSchema = z.object({
   DATABASE_URL: z.string().min(1).optional(),
   DATABASE_URL_UNPOOLED: z.string().min(1).optional(),
   STELLAR_RPC_URL: z.url().default(DEFAULT_TESTNET_RPC_URL),
+  STELLAR_HORIZON_URL: z
+    .url()
+    .refine(isOfficialTestnetHorizon, { message: "praev solo usa Horizon de testnet" })
+    .default(HORIZON_TESTNET_URL),
   NEXT_PUBLIC_STELLAR_NETWORK: z
     .literal("testnet", { error: "praev solo opera en Stellar testnet" })
     .default("testnet"),
@@ -23,6 +28,8 @@ export const serverEnvSchema = z.object({
   PRAEV_CURATOR_ADDRESS: account.optional(),
   PRAEV_RESOLVER_ADDRESS: account.optional(),
   PRAEV_AGENT_ADDRESS: account.optional(),
+  // Dirección pública que recibe el patrocinio. No es una clave.
+  PRAEV_TREASURY_ADDRESS: account.optional(),
   // Agente de IA (OpenRouter), solo en el servidor y solo desde los scripts del operador.
   OPENROUTER_API_KEY: z.string().min(1).optional(),
   OPENROUTER_MODEL: z.string().min(1).optional(),

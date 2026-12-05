@@ -4,7 +4,9 @@
  * piden fondos de prueba a Friendbot. praev no guarda nada de esto: es el estado
  * de la red, leído cada vez. Cualquier fallo de red es «desconocido», nunca «sin fondos».
  */
-export const HORIZON_TESTNET = "https://horizon-testnet.stellar.org";
+import { HORIZON_TESTNET_URL } from "@/lib/stellar/network";
+
+export const HORIZON_TESTNET = HORIZON_TESTNET_URL;
 export const FRIENDBOT_URL = "https://friendbot.stellar.org";
 
 export type Funding =

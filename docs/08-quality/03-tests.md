@@ -87,3 +87,7 @@ Comandos corridos en este equipo, sobre el commit `528292f` salvo donde se indic
 | T25 | **NOT RUN** | ciclo real con wallet y dos direcciones: pendiente de una persona con una extensión instalada |
 
 **Límites que no se ocultan:** no hay tests de navegador automatizados (Playwright); la firma con una wallet real no se ha ejecutado; todas las tesis selladas hasta hoy son de cuentas técnicas; la vía automática del rival de IA (OpenRouter) no se ha ejecutado por falta de clave; sí hay una corrida real entregada por el operador (ADR-040) con su validación probada. T25 es el único caso que decide si el ciclo humano funciona de punta a punta.
+
+## Pagos (4 dic, ADR-043)
+
+`tests/unit/payment-domain.test.ts` (precio fijo, memo, rechazo de monto elegido por el cliente), `payment-tx.test.ts` (XDR real, USDC solo del emisor de Circle, fee-bump), `payment-horizon.test.ts` (Horizon simulado: trustline, `tx_bad_seq` que relee, 404 pendiente) y `payments.test.ts` (PGlite: un solo crédito por hash, patrocinio no repetido, propina repetible como otra tx, trustline, saldo, fila alterada que no se envía). `vitest.config.ts` sube `hookTimeout` y `testTimeout` a 120 s: con 10 s, PGlite fallaba en una máquina cargada sin que el test estuviera mal. `npm run payment:e2e` es manual y no corre en `npm test`. El 4 dic, `npx vitest run --maxWorkers=2`: 45 archivos, 440 passed; `npm run lint` y `npm run typecheck` sin errores.

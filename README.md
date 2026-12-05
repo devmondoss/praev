@@ -16,6 +16,10 @@ Es un mercado de anticipación con dos lados. Los **takers** (quienes tienen que
 
 > La anticipación no debería ser un privilegio. No pronosticamos todo: pronosticamos lo que importa.
 
+**Video demo (≤ 3 min):** pendiente. El titular debe reemplazar esta línea por el enlace público (YouTube no listado, Google Drive o Loom con acceso abierto) antes de entregar.
+
+**Premios y financiación previos:** pendiente de confirmación del titular. Esta línea declara que el proyecto no ha ganado premios de hackatones anteriores ni ha recibido financiación del Stellar Community Fund (SCF) ni Instaward. Si no es cierto, hay que quitarla: las bases descalifican a ganadores previos y a proyectos con SCF o Instaward.
+
 ---
 
 ## Lean Canvas
@@ -148,7 +152,7 @@ La pregunta que guía el diseño es **"¿seguiría existiendo praev sin Stellar?
 | **Perfil del maker** | Eventos tipados (`#[contractevent]`) con cada pregunta, compromiso y resolución | Tras cada resolución | Brier, acierto, calibración y P&L de decisión se recalculan off-chain desde registros públicos; no existe una tabla de reputación editable por un administrador |
 | **Verificación pública** | RPC y exploradores públicos (Stellar Expert, Stellar Lab) | En cualquier momento, sin cuenta | Un tercero descarga la evidencia, recalcula los hashes y compara con la cadena: coincide, no coincide o no disponible |
 | **Rival de IA** | El agente sella su tesis con su propia cuenta; el payload incluye modelo, proveedor, versión del prompt y fecha de corte | Cuando el agente pronostica | Humanos e IA compiten bajo las mismas reglas y el mismo sellado; el historial de un modelo es auditable y una versión nueva no hereda el previo |
-| **Pagos (P1)** | USDC nativo vía Stellar Asset Contract; una transacción del taker con un pago directo a cada maker, repartido por reputación previa | Al pagar una pregunta | Sin custodia, sin pool y sin pagos condicionados al resultado: se paga por información, no se apuesta. Micropagos a makers de cualquier país sin banco de por medio |
+| **Pagos (ADR-043)** | Pago clásico en testnet de XLM o USDC de Circle. El servidor arma la tx, la wallet del pagador la firma y Horizon confirma monto, activo, destino y memo. Patrocinio a una cuenta pública, o propina directa a un maker | Al patrocinar una pregunta o agradecer una tesis ya sellada | Precio fijo, sin custodia y sin depender del resultado. El reparto por reputación previa sigue pendiente |
 | **Acceso desde Latinoamérica (futuro)** | Anchors y SEP-24 para entrar y salir de moneda local; costos por transacción de fracciones de centavo | Al escalar la capa comercial y los pagos | Hace viable cobrar y pagar montos pequeños en la región sin la fricción de la banca tradicional |
 
 ### Lo que Stellar no prueba
@@ -184,6 +188,34 @@ Estos datos vienen de la investigación de `research/` y se verifican antes de u
 | Curador | Revisa las propuestas y publica la pregunta con su especificación |
 | Resolvedor | Aplica la regla a la evidencia oficial y firma el resultado |
 
+## Arquitectura
+
+Monolito modular en Next.js. `src/domain` no toca la red ni la base. `src/server` prepara las transacciones, las envía solo si la firma coincide con el hash que calculó, y proyecta los eventos del contrato a PostgreSQL. El navegador firma con la wallet. praev no ve esa clave ni la de las cuentas operativas (esas viven en el keystore de stellar-cli, en la máquina de quien opera).
+
+```mermaid
+flowchart LR
+  U[Navegador] --> W[Next.js UI y API]
+  U --> K[Wallet]
+  K --> R[Soroban RPC testnet]
+  K --> H[Horizon testnet]
+  W --> P[(PostgreSQL)]
+  W --> R
+  W --> H
+  R --> C[Contrato PraevRegistry]
+  H --> Pay[Pagos XLM y USDC]
+  O[CLI del operador] --> R
+  O --> S[Fuentes oficiales]
+```
+
+| Capa | Qué guarda |
+|---|---|
+| Contrato Soroban | Hash de la pregunta, compromiso de la tesis, resultado y hash de la evidencia. No guarda la probabilidad ni fondos |
+| Horizon | El pago en sí: XLM o USDC, de la cuenta del usuario a la tesorería o al maker, con un memo que apunta a la pregunta o al maker |
+| PostgreSQL | Texto de la pregunta, tesis hasta el cierre, bytes de la fuente, recibos e intents. Los pagos confirmados, con hash y estado, sin saldos custodios |
+| Navegador | La firma y, en el taker, el registro de decisión local |
+
+La lectura es pública. La escritura humana se firma. Una transacción se da por confirmada solo después de `SUCCESS` en la red y de comprobar el evento o el pago esperado.
+
 ## MVP — Stellar Codember Perú 2026
 
 El MVP demuestra el mercado completo en Stellar Testnet con dos categorías de partida, elegidas porque tienen fuentes oficiales que respondieron en vivo:
@@ -195,7 +227,7 @@ Son casos de prueba, no un límite: la [taxonomía](docs/04-domain/12-categories
 
 | Incluido (P0) | Más adelante (P1) |
 |---|---|
-| Contrato Soroban `PraevRegistry` en testnet con tesis selladas | Pago del taker repartido entre makers por reputación previa (USDC) |
+| Contrato Soroban `PraevRegistry` en testnet con tesis selladas, y pagos de patrocinio y propina en XLM y USDC de Circle (testnet, sin custodia ni pozo) | Reparto de ese pago entre makers según la reputación previa |
 | Preguntas LIVE de tipo de cambio y lluvia, y un escenario DEMO etiquetado | Más categorías de la taxonomía |
 | Tesis estructurada con wallet, recibo de sellado y revelado al cierre | Varios agentes makers |
 | Rival de IA y brief de evidencia vía LLM (pipeline y validación construidos; hay una corrida real con `claude-sonnet-5-5` entregada por el operador, ADR-040; la vía automática con OpenRouter sigue sin probarse porque falta la clave) | Consenso ponderado por reputación |
@@ -273,6 +305,7 @@ npm run question:resolve -- <questionId>           # preview, confirmación y fi
 npm run chain:reconcile                            # eventos del contrato → base (cursor real de getEvents)
 npm run demo:seed                                  # ciclo DEMO: pregunta a +15 min con dos tesis selladas
 npm run wallet:sim -- <questionId> <identidad>     # simula una wallet: prepare → firma → submit
+npm run payment:e2e                                # dos pagos reales en testnet (cuentas nuevas; no usa llaves del operador)
 npm run agent:brief -- <questionId>                # brief de evidencia (requiere OPENROUTER_API_KEY)
 npm run agent:forecast -- <questionId>             # rival de IA; `--fixture` solo en preguntas DEMO
 npm run proposal:review -- list                    # propuestas de takers
@@ -312,9 +345,82 @@ O abre https://praev.vercel.app/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae: tu 
 
 **Estado del proyecto:** [docs/09-execution/08-status.md](docs/09-execution/08-status.md). **Guía para makers:** [docs/01-product/11-maker-guide.md](docs/01-product/11-maker-guide.md).
 
+## Integración con Stellar / Cómo verificar
+
+praev usa Stellar de dos maneras, las dos en **testnet** (no hay mainnet ni tokens propios):
+
+1. **Registro.** El contrato Soroban guarda preguntas, compromisos de tesis y resoluciones.
+2. **Pagos.** Una transferencia clásica de XLM o de USDC de Circle, firmada por quien paga. No es una apuesta: el precio es fijo y no depende del resultado. praev no custodia los fondos.
+
+El detalle de los pagos (precios, memo, trustline, rutas) está en [docs/06-stellar/07-payments.md](docs/06-stellar/07-payments.md). La auditoría de la integración, con las 35 transacciones del contrato, está en [docs/evidencias-stellar.md](docs/evidencias-stellar.md).
+
+### Qué hay en la cadena y qué no
+
+| En la cadena | Fuera de la cadena (PostgreSQL) |
+|---|---|
+| Pregunta: hash de la especificación, resolvedor, modo y tiempos (`create_question`) | Texto de la pregunta, regla y bytes de la especificación |
+| Tesis: solo el compromiso `SHA-256(tesis + sal)`, firmado por el maker (`submit_forecast`) | La tesis, oculta hasta el cierre |
+| Resolución: SÍ/NO/INVÁLIDA + `evidence_hash` (`resolve` / `invalidate`) | Bytes de la fuente oficial y el manifest |
+| Pago: monto, activo (XLM nativo o USDC de Circle), origen, destino y memo hash que cita la pregunta, la propuesta o el maker | El recibo (`payments`): estado, ledger y el texto cuyo hash es el memo. No hay saldo custodio |
+| Eventos del contrato, reloj del ledger, autorización por rol | Reputación (Brier, skill…), recalculable desde los datos públicos. Los pagos no entran al score |
+
+USDC de testnet, emisor de Circle verificado el 4 dic 2026: `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. No es el USDC de mainnet. No tiene valor real. Hace falta una línea de confianza en quien paga y en quien recibe.
+
+### Contrato y cuentas
+
+- **Contrato `PraevRegistry`:** [`CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X) (`contracts/praev-registry/src/lib.rs`).
+- **Wasm:** `6d63f17913cdba2677cc2fc508b5563a2f32f96296ab111f80e713fd6020bab0` (`deployment.json`).
+- **Subida y despliegue (28 nov 2026):** [`b9e71322…`](https://stellar.expert/explorer/testnet/tx/b9e71322984323ac894fd31d5289f176a63913cdbc8c66b955e2afdf8f322dd) y [`46f0bfde…`](https://stellar.expert/explorer/testnet/tx/46f0bfdedd7cbfcb822c9df78b1d1b1f71d1a4355090180cf955f60aa1f35ef9).
+- **Cuentas operativas:** curador `GBM6H4HBGNXGNKM4BX32CC3TCH6ALKDTAFRTNMBNSHB34ZSQL4QGBUPU`, resolvedor `GAN5CFF43LTYGVV46YBFD3ICYVWWCXDS2GLI3J3AHF3FQC3ZCR52257G`, agente `GCJ3KM7QAMN3XOYDIMBRAXSFHFBUPSGVA2KQGDPDX4UP7NY7LDQ36CEK`. La tesorería de los patrocinios es `PRAEV_TREASURY_ADDRESS` (pública, no va en el repo).
+
+### Transacciones clave del registro
+
+| Qué | Transacción |
+|---|---|
+| Pregunta DEMO creada (1 dic) | [`98939d72…`](https://stellar.expert/explorer/testnet/tx/98939d7232f6593c32b13e3b57ab9abc63e3c370aa5ca4d3be80607dd262ab0a) |
+| Tesis sellada (cuenta técnica) | [`0bdca58e…`](https://stellar.expert/explorer/testnet/tx/0bdca58ea0506cfc5a95b21d4a88e7ce8c57ff03d0b5eab9b5ae9be9fe025676) |
+| Tesis del agente de IA | [`afd121cb…`](https://stellar.expert/explorer/testnet/tx/afd121cb003f7d08134b8af0d2f620790fd84bfa27ea192ec3097b3bfcfe0259) |
+| Resolución DEMO (SÍ) | [`4f15be46…`](https://stellar.expert/explorer/testnet/tx/4f15be4626069f868b816e4d2a8bfb3b16d313cc22a8967c4acca73c03f740c2) |
+| Resolución LIVE con SENAMHI (lluvia en Chulucanas, SÍ) | [`ef294b79…`](https://stellar.expert/explorer/testnet/tx/ef294b79045bc68a633d579898ba3f7b57fd4914fff1bfb511a5e2ba0a80c7c9) |
+| Tesis del agente en una pregunta LIVE abierta | [`6aff7a60…`](https://stellar.expert/explorer/testnet/tx/6aff7a60f4afad9aa38831477744cd75455b65a91d313639de01a79085a2c4bf) |
+
+Los pagos de evidencia (cuentas generadas para la prueba, 10 XLM y 1 USDC) se listan en [docs/evidencias-stellar.md](docs/evidencias-stellar.md), al final. No están en la base de producción: el script no usa las llaves ni Postgres del operador.
+
+### Cómo verificarlo sin confiar en praev
+
+```bash
+CID=CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X
+
+# 1) Eventos del contrato, leídos de la red
+curl -s "https://api.stellar.expert/explorer/testnet/contract/$CID/events?limit=200" | jq '._embedded.records | length'
+
+# 2) Una transacción del registro: éxito, firmante y hora (resolución DEMO)
+curl -s https://horizon-testnet.stellar.org/transactions/4f15be4626069f868b816e4d2a8bfb3b16d313cc22a8967c4acca73c03f740c2 \
+  | jq '{successful, ledger, created_at, source_account}'
+
+# 3) La prueba de praev y su hash de evidencia
+curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq '.receipts.resolution, .specHash'
+curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq -r .manifestBytesB64 | base64 -d | shasum -a 256
+#    → 6f2e314347540f7f8d5e9a95bb62c333a591d45c3cc154aac14c9112a1e178f7
+
+# 4) Un pago: éxito, activo, monto, destino y memo (sustituye el hash de evidencias-stellar.md)
+curl -s https://horizon-testnet.stellar.org/transactions/<HASH> | jq '{successful, memo_type, memo, source_account}'
+curl -s https://horizon-testnet.stellar.org/transactions/<HASH>/operations | jq '._embedded.records[] | {type, asset_type, asset_code, asset_issuer, amount, from, to}'
+
+# 5) El emisor de USDC de Circle en testnet existe
+curl -s "https://horizon-testnet.stellar.org/assets?asset_code=USDC&asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" | jq '._embedded.records | length'
+
+# 6) Wasm y pruebas del contrato
+stellar contract fetch --id $CID --network testnet --out-file praev.wasm && shasum -a 256 praev.wasm
+#    → 6d63f17913cdba2677cc2fc508b5563a2f32f96296ab111f80e713fd6020bab0
+cargo test --locked --manifest-path contracts/Cargo.toml
+```
+
+También puedes abrir <https://praev.vercel.app/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae>: el navegador consulta el contrato en el RPC público y recalcula la especificación, los compromisos y los hashes, sin wallet.
+
 ## Limitaciones (a la fecha de entrega)
 
-- **Solo testnet.** No hay mainnet, ni tokens propios, ni apuestas, ni custodia: no se mueve dinero.
+- **Solo testnet.** No hay mainnet, ni tokens propios, ni apuestas, ni custodia. Hay pagos de prueba en XLM y USDC de Circle (patrocinio y propina, precio fijo, sin valor real y sin depender del resultado). El reparto entre makers según la reputación previa todavía no está.
 - **La firma con una wallet real aún no se ha probado de punta a punta.** El flujo preparar → firmar → enviar → confirmar está probado con una wallet simulada en testnet; la prueba con una extensión es el caso T25 de la [matriz de pruebas](docs/08-quality/03-tests.md) y figura como NOT RUN hasta que se ejecute.
 - **Las tesis selladas hasta ahora son de cuentas técnicas del equipo**, no de personas reales; el perfil y el consenso solo cobran sentido con makers reales (se invitan con la [guía](docs/01-product/11-maker-guide.md)). Los casos DEMO están etiquetados y no cuentan en rankings reales.
 - **El rival de IA real está pendiente de la clave del modelo.** El pipeline y la validación (ids de evidencia admitidos, corte temporal, abstención) están probados con un modelo falso; el rival de los DEMO es ficticio y está etiquetado.
@@ -337,4 +443,4 @@ No hay código previo: todo se escribe durante el periodo oficial de la buildath
 
 ## Licencia
 
-Por definir antes de publicar código. Las bases recomiendan MIT, pero todavía no se ha concedido ninguna licencia.
+[MIT](LICENSE). Copyright (c) 2026 devmondoss.

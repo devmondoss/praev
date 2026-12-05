@@ -135,3 +135,7 @@ Repositorios en `src/server/db/` con placeholders `$n` y valores aparte (nunca i
 Tests en `tests/unit/db.test.ts` contra PGlite 0.5.16 (Postgres 18 en Wasm, sin red): esquema sin tabla de score, CHECK de hash y de `chain_id`, idempotencia, rechazo de bytes no canónicos o alterados, y la regla de revelado un segundo antes y en el cierre exacto. Quitando el filtro de `listRevealedTheses` el test falla (comprobado).
 
 **Migración 002 (28 nov).** `002_json_objects.sql` añade `CHECK (jsonb_typeof(...) = 'object')` a `questions.spec`, `question_proposals.proposal`, `chain_events.payload` y `evidence.metadata`. Motivo: postgres.js serializa con `JSON.stringify` los parámetros `jsonb`, así que un texto JSON se guardaba como *string* JSON. PGlite no lo reproduce, por eso pasó los tests; apareció en la primera publicación real contra Neon. La fila afectada era una DRAFT sin tx y sin pregunta on-chain, y se borró. Desde entonces el repositorio pasa el objeto y la base rechaza cualquier otra cosa.
+
+## Migración 003 (4 dic, ADR-043)
+
+`003_payments.sql` amplía `tx_intents.action` con `payment` y crea `payments`: un recibo por transacción, no un saldo. `tx_hash` e `intent_id` son únicos, así que la misma tx no se acredita dos veces. El precio está clavado en un `CHECK` (patrocinio 10 XLM o 1 USDC; propina 1 XLM o 1 USDC). USDC solo entra con el emisor de Circle en testnet. `memo_hash` tiene que ser `SHA-256` del `memo_preimage`. Una fila `confirmed` exige ledger y no admite `failure_reason`. Los pagos no tienen tabla de score ni entran en el perfil.

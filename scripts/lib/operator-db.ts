@@ -102,6 +102,7 @@ function wrapNeon(client: Client): ScriptDb {
   return {
     query,
     async exec(sqlText) {
+      // Sin lista de parámetros: protocolo simple, así un archivo con varias sentencias (003_payments.sql) se aplica entero.
       await client.query(sqlText);
     },
     async transaction(fn) {

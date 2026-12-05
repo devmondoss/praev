@@ -15,6 +15,8 @@ OPENROUTER_MODEL=
 PRAEV_CURATOR_ADDRESS=
 PRAEV_RESOLVER_ADDRESS=
 PRAEV_AGENT_ADDRESS=
+PRAEV_TREASURY_ADDRESS=
+STELLAR_HORIZON_URL=https://horizon-testnet.stellar.org
 ```
 RPC URL pública solo si no contiene API key; si requiere credencial, proxy server con allowlist y límites. Public env solo network, contract ID y RPC no secreto. Secret operativo de CLI se guarda en keystore local de Stellar, no en deployment web ni DB. El runner firma usando una cuenta testnet separada vía mecanismo local explícito; si requiere env temporal `PRAEV_AGENT_SECRET`, no incluir en env pública, logs ni CI, borrar al terminar. No llaves de mainnet. DB conexión TLS según proveedor y pool pequeño (p.ej. max 5 inicial, medir). Validar `NEXT_PUBLIC` contract/chain contra server config. **Implementado (28 nov):** el contract ID sale de `deployment.json`, versionado; `NEXT_PUBLIC_PRAEV_CONTRACT_ID` es opcional y, si se define con otro valor, `resolveContractId` lanza error en vez de leer otro contrato.
 
@@ -24,4 +26,6 @@ No fallback silencioso a mainnet, mock o fixture por falta de env. `demo` es ban
 
 **Agente de IA (1 dic):** `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` son opcionales para la app y se leen solo en los scripts del operador (`agent:*`); sin ellos el agente solo corre con `--fixture` sobre preguntas DEMO. Nunca se exponen al navegador ni se escriben en logs.
 
-**Base por el puerto 443 (5 dic).** Los scripts del operador (`db:migrate`, `question:create`, `question:bulk`, `ops:daily` y los que usan `openContext`) abren Postgres con postgres.js. Si `PRAEV_DB_HTTP=1`, o si el puerto 5432 de un host que no es localhost no responde, usan `@neondatabase/serverless` por el puerto 443: un `Client` por WebSocket sobre TLS, porque las migraciones y la reconciliación necesitan una transacción en la misma sesión y el driver HTTPS de una sola consulta no la sostiene. La app de Next sigue con postgres.js. La URL no se imprime.
+**Pagos (4 dic, ADR-043).** `PRAEV_TREASURY_ADDRESS` es la cuenta pública que recibe el patrocinio. No es un secreto: quien paga firma con su wallet y el servidor no tiene la clave. Sin ella, `POST /payments/prepare` con `purpose: sponsor` responde error y no arma una tx. Si esa cuenta va a recibir USDC, necesita la trustline del emisor de Circle en testnet (`GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`). `STELLAR_HORIZON_URL` es opcional; el único valor admitido es `https://horizon-testnet.stellar.org`. Cualquier otro host, incluido Horizon de mainnet, falla al arrancar.
+
+**Base por el puerto 443 (5 dic).** Los scripts del operador (`db:migrate`, `question:create`, `question:bulk`, `ops:daily` y los que usan `openContext`) abren Postgres con postgres.js. Si `PRAEV_DB_HTTP=1`, o si el puerto 5432 de un host que no es localhost no responde, usan `@neondatabase/serverless` por el puerto 443: un `Client` por WebSocket sobre TLS, porque las migraciones y la reconciliación necesitan una transacción en la misma sesión y el driver HTTPS de una sola consulta no la sostiene. `db:migrate` aplica cada archivo de `db/migrations` en orden, incluido `003_payments.sql`, con el mismo plan en los dos drivers: el SQL del archivo va en una sola consulta sin parámetros, así las varias sentencias de la migración entran en la transacción. La app de Next sigue con postgres.js. La URL no se imprime.

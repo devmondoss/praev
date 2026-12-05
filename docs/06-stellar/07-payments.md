@@ -1,9 +1,71 @@
 # praev Pay, pagos no custodiales
 
-**Estado:** P1 opcional, fuera de P0 · **Versión:** 1.2 · **Fecha:** 2026-11-26
+**Estado:** riel en testnet (ADR-043); el reparto por reputación previa sigue pendiente · **Versión:** 1.3 · **Fecha:** 2026-12-04
 
-Visión: pago fijo por informe o financiación de pregunta, sin depender de outcome. Transferencia USDC de wallet comprador a destinatario identificado mediante transacción autorizada; praev no mantiene saldo, claves ni permiso unilateral. Modelo previsto (ADR-030): precio fijo por pregunta que paga el taker y se reparte entre los makers según la reputación que **ya tenían** al comprar, nunca según si aciertan esa pregunta; una sola transacción del taker con un pago por destinatario. Si se agrega split futuro, atomicidad, asset/issuer allowlist y receipt idempotente; no escrow especulativo. Revisión legal antes de producción; contrato por sí solo no demuestra no custodia.
+Visión: pago fijo por patrocinar una pregunta o por agradecer a un maker, sin depender del resultado. La wallet del pagador firma una transferencia al destinatario; praev no mantiene saldo, claves ni permiso unilateral. El reparto previsto en ADR-030 (un precio fijo que se reparte según la reputación que los makers **ya tenían**, nunca según si aciertan esa pregunta) no está en esta entrega: el riel de abajo es el que lo permitirá, sin custodia y sin pozo.
 
-P0 no checkout, recarga, balance ni token. Si P0 cerrado y se aprueba P1: testnet, verificar asset y dirección oficial Circle, trustline, fee, amount en stroops/unidades según asset, confirmar receipt, etiqueta “sin valor real”. Si activo de prueba distinto, no llamarlo USDC. USDC testnet verificado el 26 nov: emisor `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` ([Circle](https://developers.circle.com/stablecoins/usdc-contract-addresses)); SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` (calculado con `Asset.contractId`, activo en testnet, no publicado por Circle). Trustline obligatoria en cuentas G. Faucet: 20 USDC cada 2 h. Alternativa: activo propio `TESTUSD` con `stellar contract asset deploy`, nunca llamado USDC. Onramp futuro directamente a wallet del usuario, tercero responsable del flujo. No usar claves reales.
+No es una apuesta, ni un pozo de premios, ni un checkout. Los activos de testnet no tienen valor real.
 
-Criterio P1: pago fijo sin pool ni outcome, autorización del usuario, tx verificable y no pago duplicado. La prueba tecnológica principal no depende de dinero. No implementar por cumplir cuota de Stellar: forecast/resolution son núcleo.
+## Qué hay
+
+| | |
+|---|---|
+| Patrocinio `sponsor` | Precio fijo a `PRAEV_TREASURY_ADDRESS` por una pregunta pública o una propuesta abierta. La misma cuenta no lo paga dos veces. |
+| Propina `tip` | Precio fijo, directo al maker que ya tiene una tesis sellada. Otra propina es otra transacción; la misma tx no se acredita dos veces. |
+| XLM | Activo nativo. Patrocinio `10.0000000`, propina `1.0000000`. |
+| USDC | Solo el de Circle en testnet, emisor `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` ([Circle](https://developers.circle.com/stablecoins/usdc-contract-addresses), verificado el 4 dic 2026). Patrocinio y propina: `1.0000000`. El emisor de mainnet (`GA5ZSE…`) se rechaza. |
+| Fuera | Reparto, escrow, path payment, SEP-24/SEP-6, SAC como camino de pago, monto elegido por el cliente, mainnet. |
+
+La trustline de USDC es obligatoria en la cuenta que paga y en la que recibe. Si falta, la API responde `400 TRUSTLINE_REQUIRED` y dice cuál cuenta y cuál emisor. Sin eso Stellar rechaza el pago con `op_no_trust`.
+
+## Cómo se ata a praev
+
+El memo de la transacción es un hash (32 bytes), no un texto. Es `SHA-256` UTF-8 de estas líneas, sin línea vacía al final:
+
+```text
+praev.pay.v1
+purpose:sponsor
+asset:XLM
+issuer:-
+amount:10.0000000
+payer:G…
+destination:G…
+reference:question:<uuid>
+question:<uuid>
+```
+
+`issuer` es `-` en XLM y el emisor de Circle en USDC. `question` es `-` si la propina no cita una pregunta. La referencia es `question:<uuid>`, `proposal:<uuid>` o `maker:<G…>`.
+
+La base guarda ese texto y exige `memo_hash = SHA-256(texto)`. Al confirmar, Horizon tiene que devolver el mismo hash, el mismo monto, el mismo activo, el mismo destino y la misma cuenta de origen. Si no coincide, no se acredita.
+
+## API
+
+Mismo cuidado que las tesis: el servidor arma la tx, el usuario la firma, y solo se envía si el hash del sobre (sin firmas) es el que se guardó. No hay fee-bump. Repetir el mismo sobre devuelve el recibo. Preparar la misma petición otra vez, mientras no venza (10 minutos), devuelve la misma tx.
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| POST | `/api/v1/payments/prepare` | `intentId`, `unsignedXdr`, `txHash`, `expiresAt`, `networkPassphrase`, `payment` (con el preimage del memo) |
+| POST | `/api/v1/payments/submit` | `{ intentId, signedXdr }` → 200 confirmada o fallida, 202 si aún no hay ledger |
+| GET | `/api/v1/payments/{hash}` | el recibo; si sigue enviada, relee Horizon y no reenvía |
+
+Prepare de patrocinio:
+
+```json
+{"purpose":"sponsor","asset":"XLM","payer":"G…","reference":{"type":"question","id":"<uuid>"}}
+```
+
+Prepare de propina:
+
+```json
+{"purpose":"tip","asset":"USDC","payer":"G…","maker":"G…","questionId":"<uuid opcional>"}
+```
+
+No se envía `amount` ni `destination`. Un cuerpo con campos de más es `400`.
+
+Errores nuevos: `TRUSTLINE_REQUIRED` (400), `ALREADY_PAID` (409), `PAYMENT_NOT_FOUND` (404), `HORIZON_UNAVAILABLE` (503, reintentable). El resto reutiliza los de las tesis (`INTENT_MISMATCH`, `INTENT_EXPIRED`, `INVALID_XDR`, `INTEGRITY_ERROR`).
+
+## Qué comprobar en la red
+
+`npm run payment:e2e` crea dos cuentas, las fondea con Friendbot, paga 10 XLM y 1 USDC de Circle y relee Horizon. No imprime semillas ni usa las llaves del operador. El 4 dic 2026 el faucet público de Circle (`POST /api/faucet`) respondió 404: la página exige captcha y no hay API abierta. El script, en ese caso, compra 2 USDC en el DEX de testnet (path payment) solo para tener saldo, y el pago que se verifica sigue siendo un `payment` clásico de 1 USDC.
+
+La fila de la base solo existe cuando alguien llama a la API contra Postgres. El script de evidencia no escribe en la base del operador.

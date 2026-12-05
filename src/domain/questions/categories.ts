@@ -1,5 +1,5 @@
 /**
- * Catálogo de categorías (docs/04-domain/12-categories.md, ADR-028, ADR-043).
+ * Catálogo de categorías (docs/04-domain/12-categories.md, ADR-028, ADR-044).
  *
  * Es un dato, no un esquema: habilitar una subcategoría no exige migrar la
  * base. Una macro está habilitada si al menos una de sus subcategorías lo está.

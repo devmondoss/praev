@@ -4,7 +4,7 @@
 
 praev no está atado a un país ni a un dominio (ADR-028). Cada pregunta lleva `category` (macro), `subcategory` y `country` (ISO 3166-1 alfa-2, o `XX` si es global). La taxonomía es un catálogo de datos en `src/domain`: habilitar una macro nueva no exige migrar el esquema.
 
-**Admisión y resolución son distintas (ADR-043).** Una subcategoría se admite cuando el catálogo trae preguntas con esa agregación: eso deja crearlas. La resolución automática solo existe para la API de series del BCRP y para las estaciones SENAMHI listadas en `PRECIPITATION_STATIONS`. El resto lo cierra el operador con la fuente declarada. Un spike GO (variable, unidad, frecuencia, latencia, faltantes y licencia; ver [05-data-sources](../07-engineering/05-data-sources.md)) sigue siendo lo que autoriza a tratar una fuente como comprobada. Admitir una subcategoría no declara ese spike.
+**Admisión y resolución son distintas (ADR-044).** Una subcategoría se admite cuando el catálogo trae preguntas con esa agregación: eso deja crearlas. La resolución automática solo existe para la API de series del BCRP y para las estaciones SENAMHI listadas en `PRECIPITATION_STATIONS`. El resto lo cierra el operador con la fuente declarada. Un spike GO (variable, unidad, frecuencia, latencia, faltantes y licencia; ver [05-data-sources](../07-engineering/05-data-sources.md)) sigue siendo lo que autoriza a tratar una fuente como comprobada. Admitir una subcategoría no declara ese spike.
 
 ## Macrocategorías y subcategorías
 
