@@ -66,3 +66,53 @@ describe("móvil primero: reglas que no deben volver atrás", () => {
     expect(read("src/app/layout.tsx")).toContain("<TypingWatch />");
   });
 });
+
+describe("hacer un pick sin ruido (ADR-055)", () => {
+  const page = read("src/app/q/[id]/page.tsx");
+  const form = read("src/components/question/thesis-form.tsx");
+  const picker = read("src/components/question/probability-picker.tsx");
+
+  it("con la pregunta abierta las cifras van en una línea y el estado «Abierta» no se repite", () => {
+    expect(page).toMatch(/\{open \? \(\s*<FactLine/);
+    expect(page).toMatch(/\{open \? null : <Badge/);
+  });
+
+  it("el formulario no apila una segunda fila de pestañas: el progreso es una línea", () => {
+    expect(form).not.toMatch(/aria-label="Pasos del pronóstico"/);
+    expect(form).toMatch(/<StepProgress step=\{step\} \/>/);
+  });
+
+  it("el selector de probabilidad no repite el número con una barra SÍ/NO aparte", () => {
+    expect(picker).not.toMatch(/style=\{\{ width:/);
+    expect(picker).toMatch(/<Slider/);
+  });
+
+  it("el patrocinio queda plegado y su precio sale de la tabla del servidor", () => {
+    expect(page).toMatch(/<details[^>]*>\s*<summary[\s\S]*Respaldar la pregunta[\s\S]*priceRange\("sponsor"\)/);
+  });
+});
+
+describe("se usa como una app, no como una web larga (ADR-057)", () => {
+  it("en escritorio la navegación es lateral y la barra inferior se oculta", () => {
+    expect(read("src/components/ui/bottom-nav.tsx")).toMatch(/lg:hidden/);
+    expect(read("src/components/ui/bottom-nav.tsx")).toMatch(/export function SideNav/);
+    expect(read("src/app/layout.tsx")).toContain("<SideNav />");
+  });
+
+  it("la portada lista filas compactas y deja las tarjetas grandes para el carrusel de destacadas", () => {
+    const home = read("src/app/page.tsx");
+    expect(home).toMatch(/<QuestionRow /);
+    expect(home).toMatch(/snap-x/);
+    expect(home).not.toMatch(/<PickFlow/);
+  });
+
+  it("los temas son chips deslizables, no un desplegable", () => {
+    const filters = read("src/components/radar/radar-filters.tsx");
+    expect(filters).not.toMatch(/<details/);
+    expect(filters).toMatch(/overflow-x-auto/);
+  });
+
+  it("el número grande del selector no se encoge en escritorio", () => {
+    expect(read("src/components/question/probability-picker.tsx")).toMatch(/text-5xl[^"]*md:text-5xl/);
+  });
+});

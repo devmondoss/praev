@@ -1,4 +1,3 @@
-import { OnboardingButton } from "@/components/onboarding/onboarding-link";
 import { FirstVisit } from "@/components/onboarding/onboarding";
 import { HOME_TITLE, TRUST_POINTS } from "@/lib/welcome";
 
@@ -9,13 +8,11 @@ import { HOME_TITLE, TRUST_POINTS } from "@/lib/welcome";
  */
 export function Welcome() {
   return (
-    <section aria-labelledby="bienvenida" className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-3">
-        <h1 id="bienvenida" className="text-2xl font-bold leading-tight">
-          {HOME_TITLE}
-        </h1>
-        <OnboardingButton />
-      </div>
+    <section aria-labelledby="bienvenida" className="flex flex-col gap-0.5">
+      {/* «Cómo funciona» vive en el «?» de la cabecera (ADR-057): aquí no se repite. */}
+      <h1 id="bienvenida" className="text-2xl font-bold leading-tight">
+        {HOME_TITLE}
+      </h1>
       <p className="text-xs text-muted-foreground">{TRUST_POINTS.join(" · ")}</p>
       <FirstVisit />
     </section>

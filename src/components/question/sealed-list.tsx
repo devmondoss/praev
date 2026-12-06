@@ -15,6 +15,14 @@ const when = (unix: number) => `${TIME.format(new Date(unix * 1000)).replace(/\.
  */
 export function SealedList({ forecasts, questionId }: { forecasts: ForecastList; questionId: string }) {
   const n = forecasts.items.length;
+  // Sin pronósticos todavía: una línea, para que el formulario sea lo único que pide atención (ADR-055).
+  if (n === 0 && !forecasts.revealed) {
+    return (
+      <p className="border-t pt-4 text-sm leading-5 text-muted-foreground">
+        Aún no hay pronósticos. Todos quedan ocultos hasta el cierre para que nadie copie a otra persona.
+      </p>
+    );
+  }
   return (
     <section aria-labelledby="tesis" className="flex flex-col gap-3">
       <SectionRule id="tesis" title={forecasts.revealed ? "Pronósticos revelados" : "Pronósticos sellados"} count={String(n)} />
@@ -62,7 +70,7 @@ export function SealedList({ forecasts, questionId }: { forecasts: ForecastList;
                     <details className="mt-1 rounded-lg border">
                       <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold text-link">Agradecer a esta persona</summary>
                       <div className="border-t p-2">
-                        <PayButton target={{ purpose: "tip", maker: item.address, questionId }} className="border-0 p-2" />
+                        <PayButton target={{ purpose: "tip", maker: item.address, questionId }} bare className="border-0 p-2" />
                       </div>
                     </details>
                   ) : null}

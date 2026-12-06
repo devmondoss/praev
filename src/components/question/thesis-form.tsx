@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Coins, Download, LogOut, Pencil, Plus, Wallet, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Coins, Download, LogOut, Pencil, Plus, Wallet, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -239,7 +239,6 @@ export function ThesisForm({
       </h2>
       {demo ? <p className="rounded-lg border border-warning/50 bg-warning-soft px-3 py-2 text-sm text-warning">Ejemplo de prueba: no cuenta en los rankings.</p> : null}
 
-      <Stepper step={step} values={values} onGo={goTo} />
 
       <form
         className="flex flex-col gap-5"
@@ -254,8 +253,8 @@ export function ThesisForm({
         noValidate
       >
         <div className="flex flex-col gap-1">
+          <StepProgress step={step} />
           <h3 ref={stepHeading} tabIndex={-1} className="scroll-mt-28 text-lg font-bold leading-tight outline-none">
-            <span className="text-muted-foreground">{step + 1}. </span>
             {FORM_STEPS[step].title}
           </h3>
           <p className="text-sm leading-5 text-muted-foreground">{FORM_STEPS[step].hint}</p>
@@ -439,32 +438,22 @@ export function ThesisForm({
   );
 }
 
-/** Las tres fases como pestañas de progreso: las anteriores se pueden revisitar, las siguientes esperan a que la actual esté completa. */
-function Stepper({ step, values, onGo }: { step: number; values: FormValues; onGo: (target: number) => void }) {
+/**
+ * Progreso de las tres fases en una línea delgada (ADR-055): no compite con las pestañas de la
+ * pregunta. Para volver atrás están «Anterior» y los «Editar» del resumen.
+ */
+function StepProgress({ step }: { step: number }) {
   return (
-    <ol aria-label="Pasos del pronóstico" className="grid grid-cols-3 gap-px rounded-lg border bg-border text-center text-xs font-medium">
-      {FORM_STEPS.map((item, i) => {
-        const done = i < step && stepMissing(i, values).length === 0;
-        const reachable = stepReachable(i, values);
-        return (
-          <li key={item.id} aria-current={i === step ? "step" : undefined} className="bg-background">
-            <button
-              type="button"
-              disabled={!reachable || i === step}
-              onClick={() => onGo(i)}
-              className={cn(
-              "flex min-h-11 w-full items-center justify-center gap-1 px-1 py-2 disabled:cursor-default",
-                i === step ? "bg-primary text-primary-foreground" : done ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {done ? <Check aria-hidden="true" className="size-3.5 text-link" /> : <span aria-hidden="true">{i + 1}.</span>}
-              {item.short}
-              {done ? <span className="sr-only"> (hecha)</span> : null}
-            </button>
-          </li>
-        );
-      })}
-    </ol>
+    <div className="mb-1 flex flex-col gap-1.5">
+      <p className="text-xs font-medium text-muted-foreground">
+        Paso {step + 1} de {FORM_STEPS.length} · {FORM_STEPS[step].short}
+      </p>
+      <div aria-hidden="true" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${FORM_STEPS.length}, minmax(0, 1fr))` }}>
+        {FORM_STEPS.map((item, i) => (
+          <span key={item.id} className={cn("h-1 rounded-full", i <= step ? "bg-primary" : "bg-border")} />
+        ))}
+      </div>
+    </div>
   );
 }
 

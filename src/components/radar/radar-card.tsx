@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { categoryStyle, eventStyle, subcategoryShort, TONE_CLASS } from "@/lib/category-style";
@@ -23,7 +23,7 @@ function closingText(phase: Phase, closesAt: number, now: number): string {
 }
 
 const ACTION: Record<Phase, string> = {
-  open: "Pronosticar",
+  open: "Hacer mi pick",
   awaiting_resolution: "Ver",
   resolved: "Ver prueba",
   invalid: "Ver",
@@ -101,5 +101,50 @@ export function RadarCard({ question, phase, now }: { question: RadarQuestion; p
         </span>
       </div>
     </article>
+  );
+}
+
+/** Lectura corta de la fila: en una abierta, cuántos picks lleva; si no, el estado o el resultado. */
+function rowBrief(question: RadarQuestion, phase: Phase): string {
+  if (phase !== "open") return signalBrief(question, phase);
+  const n = question.sealedMakers;
+  if (n === null) return "Conteo pendiente";
+  return n === 0 ? "Sin picks aún" : n === 1 ? "1 pick" : `${n} picks`;
+}
+
+/**
+ * Fila de lista (ADR-057): icono del tema, la pregunta en dos líneas como máximo y una línea de
+ * datos (tema, plazo, picks). Densa como una lista de app; toda la fila es el enlace.
+ */
+export function QuestionRow({ question, phase, now }: { question: RadarQuestion; phase: Phase; now: number }) {
+  const { spec } = question;
+  const demo = spec.mode === "DEMO";
+  const open = phase === "open";
+  const { tone, icon: Icon } = eventStyle(spec.category, spec.subcategory);
+  const topic = subcategoryShort(spec.subcategory) ?? categoryStyle(spec.category, categoryLabel(spec.category)).short;
+  const urgent = open && spec.closesAt - now < URGENT;
+
+  return (
+    <li>
+      <Link href={`/q/${question.id}`} className="group flex min-h-16 items-center gap-3 px-3 py-3 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+        <span aria-hidden="true" className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", TONE_CLASS[tone])}>
+          <Icon className="size-5" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="line-clamp-2 text-sm font-semibold leading-snug">{displayTitle(spec.title)}</span>
+          <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+            {demo ? <span className="rounded border border-warning/40 bg-warning-soft px-1 font-semibold text-warning">DEMO</span> : null}
+            <span>{topic}</span>
+            <span aria-hidden="true">·</span>
+            <time dateTime={new Date(spec.closesAt * 1000).toISOString()} className={cn(urgent && "font-semibold text-warning")}>
+              {closingText(phase, spec.closesAt, now)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span className={cn(!open && question.outcome && "font-semibold text-foreground")}>{rowBrief(question, phase)}</span>
+          </span>
+        </span>
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      </Link>
+    </li>
   );
 }

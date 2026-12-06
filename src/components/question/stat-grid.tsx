@@ -20,6 +20,24 @@ export function StatGrid({ cells }: { cells: { label: string; value: string; hin
   );
 }
 
+/**
+ * Las mismas cifras en una sola línea, para cuando lo importante es pronosticar (pregunta abierta):
+ * no empujan el formulario fuera de la pantalla y cada término conserva su «?» del glosario.
+ */
+export function FactLine({ facts }: { facts: { label: string; value: string; help?: GlossaryKey }[] }) {
+  return (
+    <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      {facts.map((fact) => (
+        <div key={fact.label} className="flex items-center gap-1">
+          <dt className="text-muted-foreground">{fact.label}</dt>
+          <dd className="font-mono font-semibold">{fact.value}</dd>
+          {fact.help ? <Hint term={fact.help} className="-my-1" /> : null}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** Encabezado de sección legible, sin adornos que parezcan controles. */
 export function SectionRule({ id, title, count }: { id: string; title: string; count?: string }) {
   return (

@@ -14,10 +14,11 @@ import { DecisionSimulator } from "@/components/question/decision-simulator";
 import { SeriesChart } from "@/components/question/series-chart";
 import { ResolutionBlock } from "@/components/question/resolution-block";
 import { SealedList } from "@/components/question/sealed-list";
-import { SectionRule, StatGrid } from "@/components/question/stat-grid";
+import { FactLine, SectionRule, StatGrid } from "@/components/question/stat-grid";
 import { PayButton } from "@/components/payments/pay-button";
 import { ThesisForm } from "@/components/question/thesis-form";
 import { categoryStyle, TONE_ACCENT } from "@/lib/category-style";
+import { priceRange } from "@/lib/market";
 import { categoryLabel, countryName, displayTitle, distanceLabel, formatPet, formatPetShort } from "@/lib/radar";
 import { ANCHOR_METHOD_LABEL, describeRule, formatBpsPercent, formatScaled, shortAddress } from "@/lib/question-view";
 import { cn } from "@/lib/utils";
@@ -90,9 +91,9 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
                   LIVE
                 </Badge>
               )}
-              <Badge variant="outline">{statusLabel(detail.status, open)}</Badge>
+              {/* «Abierta» ya lo dice la cuenta regresiva; la etiqueta solo aparece cuando el estado cambia. */}
+              {open ? null : <Badge variant="outline">{statusLabel(detail.status, open)}</Badge>}
             </div>
-            <span className="text-xs text-muted-foreground">{countryName(spec.country)}</span>
           </div>
         </div>
         <h1 id="titulo" className="text-xl font-bold leading-snug sm:text-2xl">
@@ -102,6 +103,8 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
           <span className="font-semibold text-foreground">{now < spec.closesAt ? `Cierra en ${distanceLabel(now, spec.closesAt)}` : "Cerró"}</span>
           {" · "}
           <time dateTime={new Date(spec.closesAt * 1000).toISOString()}>{formatPet(spec.closesAt)}</time>
+          {" · "}
+          {countryName(spec.country)}
         </p>
       </header>
 
@@ -111,34 +114,44 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
         </p>
       ) : null}
 
-      <StatGrid
-        cells={[
-          {
-            label: "Referencia",
-            help: "ancla",
-            value: detail.anchor ? formatBpsPercent(detail.anchor.probabilityBps) : "—",
-            hint: detail.anchor ? "Punto de partida, no pronóstico" : "Sin referencia",
-          },
-          {
-            label: detail.revealed ? "Consenso" : "Pronósticos",
-            help: detail.revealed ? "consenso" : "selladas",
-            value: detail.revealed
-              ? detail.consensus
-                ? formatBpsPercent(detail.consensus.medianBps)
-                : "—"
-              : detail.sealedCount === null
-                ? "…"
-                : String(detail.sealedCount),
-            hint: detail.revealed
-              ? detail.consensus
-                ? `Mediana de ${detail.consensus.n}${detail.humanConsensus ? ` · humanos ${formatBpsPercent(detail.humanConsensus.medianBps)}` : ""}`
-                : "Sin pronósticos revelados"
-              : "Se revela al cierre",
-            strong: true,
-          },
-          { label: "Límite", help: "umbral", value: `${formatScaled(spec.thresholdScaled, spec.scale)}`, hint: spec.unit },
-        ]}
-      />
+      {/* Abierta: las cifras van en una línea para que el formulario quede a la vista (ADR-055). */}
+      {open ? (
+        <FactLine
+          facts={[
+            { label: "Referencia", value: detail.anchor ? formatBpsPercent(detail.anchor.probabilityBps) : "—", help: "ancla" },
+            { label: "Límite", value: `${formatScaled(spec.thresholdScaled, spec.scale)} ${spec.unit}`, help: "umbral" },
+          ]}
+        />
+      ) : (
+        <StatGrid
+          cells={[
+            {
+              label: "Referencia",
+              help: "ancla",
+              value: detail.anchor ? formatBpsPercent(detail.anchor.probabilityBps) : "—",
+              hint: detail.anchor ? "Punto de partida, no pronóstico" : "Sin referencia",
+            },
+            {
+              label: detail.revealed ? "Consenso" : "Pronósticos",
+              help: detail.revealed ? "consenso" : "selladas",
+              value: detail.revealed
+                ? detail.consensus
+                  ? formatBpsPercent(detail.consensus.medianBps)
+                  : "—"
+                : detail.sealedCount === null
+                  ? "…"
+                  : String(detail.sealedCount),
+              hint: detail.revealed
+                ? detail.consensus
+                  ? `Mediana de ${detail.consensus.n}${detail.humanConsensus ? ` · humanos ${formatBpsPercent(detail.humanConsensus.medianBps)}` : ""}`
+                  : "Sin pronósticos revelados"
+                : "Se revela al cierre",
+              strong: true,
+            },
+            { label: "Límite", help: "umbral", value: `${formatScaled(spec.thresholdScaled, spec.scale)}`, hint: spec.unit },
+          ]}
+        />
+      )}
 
       {detail.resolution ? (
         <ResolutionBlock
@@ -235,10 +248,13 @@ async function Detail({ params }: { params: PageProps<"/q/[id]">["params"] }) {
                   outcome={detail.resolution?.outcome ?? null}
                 />
                 {/* Precio fijo a la tesorería pública (ADR-043): no cambia la resolución ni reparte nada según el resultado. */}
-                <section aria-labelledby="patrocinar" className="flex flex-col gap-3">
-                  <SectionRule id="patrocinar" title="Respaldar la pregunta" />
-                  <PayButton target={{ purpose: "sponsor", questionId: spec.id }} />
-                </section>
+                <details className="group rounded-xl border bg-card">
+                  <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-2 px-4 py-2 text-sm font-semibold">
+                    <span className="text-link">Respaldar la pregunta</span>
+                    <span className="text-xs font-normal text-muted-foreground">{priceRange("sponsor")} de prueba</span>
+                  </summary>
+                  <PayButton target={{ purpose: "sponsor", questionId: spec.id }} bare className="rounded-t-none border-0 border-t" />
+                </details>
               </>
             ),
           },

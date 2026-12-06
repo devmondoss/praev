@@ -13,10 +13,11 @@ export function RecentActivity({ events, now }: { events: readonly ActivityEvent
   if (events.length === 0) return null;
   return (
     <section aria-labelledby="actividad-reciente" className="flex flex-col gap-2">
-      <h2 id="actividad-reciente" className="text-lg font-bold">
+      <h2 id="actividad-reciente" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         Actividad reciente
       </h2>
-      <ul className="flex flex-col divide-y rounded-xl border bg-card">
+      {/* En el teléfono, los dos últimos; en escritorio, en la columna lateral, todos (ADR-057). */}
+      <ul className="flex flex-col divide-y rounded-2xl border bg-card [&>li:nth-child(n+3)]:hidden lg:[&>li:nth-child(n+3)]:flex">
         {events.map((event) => (
           <li key={event.txHash} className="flex items-start justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 flex-col gap-0.5 text-[13px] leading-5">

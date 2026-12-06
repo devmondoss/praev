@@ -10,7 +10,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="flex h-14 items-center gap-3 px-4">
-        <Link href="/" className="tap-44 flex items-baseline text-xl font-bold tracking-tight text-foreground">
+        <Link href="/" className="tap-44 flex items-baseline lg:hidden text-xl font-bold tracking-tight text-foreground">
           praev
           <span className="sr-only"> · inicio</span>
         </Link>

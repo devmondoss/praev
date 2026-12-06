@@ -19,8 +19,8 @@ const QUICK = [
 ] as const;
 
 /**
- * Paso de probabilidad: un número grande, una barra SÍ/NO que se mueve con él, una frase que lo
- * traduce y atajos. El texto es la fuente de verdad (`value`); `bps` es su lectura válida o `null`.
+ * Paso de probabilidad: un número grande, la frase que lo traduce, el deslizador NO↔SÍ y atajos
+ * (ADR-055: sin la barra SÍ/NO aparte, que repetía lo mismo que el número y el deslizador). El texto es la fuente de verdad (`value`); `bps` es su lectura válida o `null`.
  */
 export function ProbabilityPicker({
   id,
@@ -34,8 +34,7 @@ export function ProbabilityPicker({
   onChange: (next: string) => void;
 }) {
   const shown = bps ?? 5000;
-  const yes = shown / 100;
-  const band = probabilityBand(shown);
+    const band = probabilityBand(shown);
   const step = (delta: number) => onChange(bpsToPercent(Math.min(10_000, Math.max(0, shown + delta))));
 
   return (
@@ -57,7 +56,7 @@ export function ProbabilityPicker({
               onChange={(e) => onChange(e.target.value)}
               aria-invalid={bps === null}
               aria-describedby={`${id}-hint`}
-              className="h-16 w-28 border-0 bg-transparent text-center text-5xl font-bold tracking-tight shadow-none focus-visible:ring-2"
+              className="h-16 w-28 border-0 bg-transparent text-center text-5xl font-bold md:text-5xl tracking-tight shadow-none focus-visible:ring-2"
             />
             <span aria-hidden="true" className="text-3xl font-bold text-muted-foreground">
               %
@@ -68,20 +67,15 @@ export function ProbabilityPicker({
             <span className="sr-only">Subir 1 punto</span>
           </Button>
         </div>
-        <p className="text-sm font-semibold" aria-live="polite">
-          {bps === null ? "Escribe un número de 0 a 100" : band.word}
+        <p className="text-sm" aria-live="polite">
+          {bps === null ? (
+            "Escribe un número de 0 a 100"
+          ) : (
+            <>
+              <span className="font-semibold">{band.word}</span> <span className="text-muted-foreground">· de que sea SÍ</span>
+            </>
+          )}
         </p>
-        <p className="text-xs text-muted-foreground">de que la respuesta sea SÍ</p>
-      </div>
-
-      <div aria-hidden="true" className="flex h-11 overflow-hidden rounded-xl border text-sm font-bold">
-        <div
-          className="flex items-center justify-start whitespace-nowrap bg-primary px-3 text-primary-foreground transition-[width] duration-200 motion-reduce:transition-none"
-          style={{ width: `${yes}%` }}
-        >
-          {yes >= 28 ? `SÍ ${bpsToPercent(shown)} %` : ""}
-        </div>
-        <div className="flex flex-1 items-center justify-end whitespace-nowrap bg-muted px-3 text-foreground">{100 - yes >= 28 ? `NO ${bpsToPercent(10_000 - shown)} %` : ""}</div>
       </div>
 
       <Slider
@@ -92,9 +86,9 @@ export function ProbabilityPicker({
         value={[shown / 10]}
         onValueChange={([v]) => onChange(bpsToPercent((v ?? 500) * 10))}
       />
-      <div aria-hidden="true" className="-mt-2 flex justify-between text-[11px] text-muted-foreground">
-        <span>0 % · no ocurrirá</span>
-        <span>100 % · ocurrirá</span>
+      <div aria-hidden="true" className="-mt-2 flex justify-between text-xs font-semibold text-muted-foreground">
+        <span>NO</span>
+        <span>SÍ</span>
       </div>
 
       <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Valores rápidos">
@@ -107,12 +101,12 @@ export function ProbabilityPicker({
               aria-pressed={active}
               onClick={() => onChange(String(option.value))}
               className={cn(
-                "flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 text-center leading-tight transition-colors",
+                "flex min-h-11 items-center justify-center rounded-lg border px-1 text-sm font-bold transition-colors",
                 active ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted",
               )}
             >
-              <span className="text-sm font-bold">{option.value} %</span>
-              <span className="text-[11px]">{option.label}</span>
+              {option.value}
+              <span className="sr-only"> %, {option.label}</span>
             </button>
           );
         })}

@@ -35,8 +35,9 @@ type Receipt = { state: "confirmed" | "failed" | "submitted" | "prepared"; explo
  * Pago de precio fijo con la wallet de la persona (ADR-043, ADR-047). El monto lo decide el
  * servidor; aquí solo se elige el activo. Nada de esto depende del resultado de una pregunta.
  * No se simula la red: «confirmado» solo aparece cuando el servidor lo comprobó en Horizon.
+ * `bare` omite el título cuando el botón vive dentro de un desplegable que ya lo nombra (ADR-055).
  */
-export function PayButton({ target, className }: { target: PayTarget; className?: string }) {
+export function PayButton({ target, className, bare = false }: { target: PayTarget; className?: string; bare?: boolean }) {
   const uid = useId();
   const { address, connecting } = useWallet();
   const [asset, setAsset] = useState<AssetCode>("XLM");
@@ -134,7 +135,7 @@ export function PayButton({ target, className }: { target: PayTarget; className?
   return (
     <div className={cn("flex flex-col gap-3 rounded-xl border bg-card p-4", className)}>
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold">{copy.title}</p>
+        {bare ? null : <p className="text-sm font-semibold">{copy.title}</p>}
         <p className="text-[13px] leading-5 text-muted-foreground">{copy.lead}</p>
       </div>
 
