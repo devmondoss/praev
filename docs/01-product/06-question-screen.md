@@ -1,6 +1,6 @@
 # Pantalla Decision Forecast
 
-**Estado:** P0; detalle ordenado por tarea (ADR-045) · **Versión:** 1.7 · **Fecha:** 2026-12-04
+**Estado:** P0; detalle ordenado por tarea (ADR-045) · **Versión:** 1.8 · **Fecha:** 2026-12-05
 
 Detalle de arriba a abajo: título, categoría, país y estado; antes del cierre "N tesis selladas de M makers" y cuenta regresiva al revelado, después consenso + mediana humana + n + hora de corte; ancla histórica; gráfico de la serie oficial hasta el último dato publicado; brief de evidencia; quién la propuso (`requester`) y umbral de referencia; por qué importa (humano/económico), decisión potencial, regla de resolución expandible, tesis con autor, tipo, versión, hora y estado (selladas sin contenido antes del cierre; reveladas con probabilidad, factores, evidencia y señal de cambio después), formulario de tesis, simulador de decisión, resultado y pruebas. Mostrar fuente de resolución exacta e independiente de fuentes predictivas.
 
@@ -64,3 +64,12 @@ Un indicador de tres fases deja volver a las anteriores y solo permite ir a una 
 ## Estimar con claridad (4 dic, ADR-053)
 
 El paso 1 del formulario usa `probability-picker.tsx`: número grande editable con botones −/+ de un punto, el nombre de la banda debajo (`src/lib/probability.ts`: casi imposible ≤ 5 %, muy improbable ≤ 20 %, improbable ≤ 40 %, parejo ≤ 60 %, probable ≤ 80 %, muy probable ≤ 95 %, casi seguro), una barra SÍ/NO proporcional, el deslizador (pulgar de 28 px), cinco atajos con nombre (10 muy bajo, 25 bajo, 50/50, 75 alto, 90 muy alto) y una línea de calibración: «Si dices esto en 10 preguntas parecidas, debería ocurrir en unas N». El texto sigue siendo la fuente de verdad y la validación a bps no cambia. Las frases no hablan de ganar, premio ni dinero (lo comprueba `tests/unit/probability.test.ts`).
+
+## Pick con menos ruido (5 dic, ADR-055)
+
+- **Pregunta abierta:** cabecera sin la etiqueta «Abierta» (la cuenta regresiva ya lo dice) y con el país en la línea del cierre; debajo, una línea `FactLine` («Referencia 50,0 % ? · Límite 6 °C ?») en lugar de las tres celdas. El conteo de pronósticos va en la pestaña. Cerrada o resuelta, vuelve la rejilla con consenso.
+- **Formulario:** sin indicador de pasos en pestañas; arriba de cada paso, «Paso N de 3 · Probabilidad/Razones/Revisar» y una barra de tres segmentos. Volver: «Anterior» o «Editar» en el resumen.
+- **Probabilidad:** número grande con −/+, «Banda · de que sea SÍ», deslizador con NO y SÍ en los extremos, atajos 10/25/50/75/90 en una línea (su nombre queda para lectores de pantalla) y la línea de calibración. Se quita la barra SÍ/NO aparte.
+- **Lista vacía:** «Aún no hay pronósticos. Todos quedan ocultos hasta el cierre…» en una línea.
+- **Pagos:** «Respaldar la pregunta» plegado en la pestaña Decisión, con el precio de `priceLabel`; dentro del desplegable el botón no repite el título (`PayButton bare`). No hay compra de picks (ADR-047).
+

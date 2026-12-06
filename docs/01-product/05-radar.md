@@ -1,6 +1,6 @@
 # Pantalla Radar
 
-**Estado:** P0; recorrido móvil de exploración y demostración (ADR-045) · **Versión:** 2.0 · **Fecha:** 2026-12-04
+**Estado:** P0; recorrido móvil de exploración y demostración (ADR-045) · **Versión:** 2.1 · **Fecha:** 2026-12-05
 
 Objetivo: entender en menos de 20 segundos qué futuro merece atención. Encabezado: “Anticipa lo que importa” + subtítulo sobre consecuencias y pruebas; banner testnet. Filtros `LIVE / DEMO / todos`, estado (abierta/resuelta), dominio clima/abastecimiento. 1–3 tarjetas reales si están validadas, más fixture identificado; no rellenar catálogo con falsos datos.
 
@@ -94,3 +94,9 @@ En la vista por defecto de la portada, justo antes de los filtros, una lista de 
 ## Tarjeta nueva (4 dic, ADR-052; reemplaza la presentación de ADR-039)
 
 Tema en una píldora con el color de su categoría y plazo arriba (resaltado si faltan menos de 24 h; la fecha exacta queda en `title`), la pregunta sola en el centro y abajo el estado con una acción: «Pronosticar», «Ver» o «Ver prueba». Una resuelta enseña el resultado en grande. Sin borde lateral, franja gris ni etiqueta LIVE (la sección ya lo dice); **DEMO** sigue visible antes del título. Toda la tarjeta sigue siendo un único enlace. Una pregunta cerrada sin pronósticos ya no invita a pronosticar.
+
+## Portada de app: acciones, carrusel y lista densa (5 dic, ADR-056 y ADR-057)
+
+Orden en el teléfono: «¿Qué va a pasar?» y franja de confianza → **acciones rápidas** lado a lado (`src/components/radar/market-doors.tsx`, textos en `src/lib/market.ts`): «Hacer un pick · Pronostica y suma reputación» (a `#preguntas`) y «Pedir un pick · Propón la pregunta de tu decisión» (a `/proponer`), con el recorrido «1 Se pide · 2 Se sella · 3 Se revela · 4 Se resuelve» en una fila → **Destacadas** en carrusel horizontal (`RadarCard`) → **Preguntas**: búsqueda, estado segmentado (Abiertas, Por resolver, Resueltas), temas como chips deslizables y, con un tema elegido, sus eventos en una segunda fila → lista de filas `QuestionRow` (6 a la vista y «Ver N más») → ejemplos DEMO plegados → «¿Funciona de verdad?» y los dos últimos eventos de actividad.
+
+En escritorio (`lg`): navegación lateral fija a la izquierda, contenido en el centro y, a la derecha, una columna pegajosa de 280 px con «¿Funciona de verdad?» y cuatro eventos de actividad. Ningún texto habla de comprar, vender ni ganar dinero (`tests/unit/market.test.ts`).
