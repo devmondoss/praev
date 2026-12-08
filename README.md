@@ -1,13 +1,13 @@
 # praev
 
-**Anticipa lo que importa.**
-Pronósticos que se sellan antes y se comprueban después.
+**Anticipa lo que importa** · *Anticipate what matters.*
+Forecasts that are sealed before and checked after.
 
-praev convierte hechos con consecuencias reales en preguntas que se responden con sí o no. Antes de que ocurran, personas (con un agente de IA como rival) dicen qué tan probable lo ven y por qué. Cada pronóstico queda sellado, una fuente pactada de antemano decide quién acertó, y con el tiempo se ve **a quién creerle y en qué**.
+praev turns events with real consequences into yes/no questions. Before they happen, people (with an AI agent as a rival) say how likely they think the event is, and why. Each forecast is sealed, a source agreed in advance decides who was right, and over time you can see **whom to believe, and about what**.
 
-| 1. Antes | 2. Al cierre | 3. Después |
+| 1. Before | 2. At the close | 3. After |
 |---|---|---|
-| Eliges una pregunta con regla, fuente y fecha congeladas. Sellas tu probabilidad y tus razones en Stellar | Los pronósticos se revelan a la vez. Nadie pudo copiar ni cambiar el suyo | La fuente oficial resuelve. Cualquiera lo comprueba desde su navegador y el historial de cada quien se actualiza |
+| You pick a question whose rule, source and date are frozen. You seal your probability and your reasons on Stellar | All forecasts are revealed at once. Nobody could copy or change theirs | The official source resolves. Anyone can check it from their browser, and everyone's history is updated |
 
 <p align="center">
   <a href="https://youtube.com/shorts/8jf1m5SwVTQ">
@@ -17,255 +17,268 @@ praev convierte hechos con consecuencias reales en preguntas que se responden co
   <b>▶ Watch the demo (under 3 minutes)</b> · <a href="https://youtube.com/shorts/8jf1m5SwVTQ">youtube.com/shorts/8jf1m5SwVTQ</a>
 </p>
 
-**El primer caso (MVP):** ¿Subirá el dólar? ¿Lloverá en Piura? ¿Seguirá la alerta de El Niño Costero? Preguntas sobre el Perú que resuelven fuentes como el BCRP, SENAMHI y ENFEN.
+**First case (MVP):** Will the dollar go up? Will it rain in Piura? Will the El Niño Costero alert continue? Questions about Peru, resolved by sources such as the BCRP (Peru's central bank), SENAMHI (the national weather service) and ENFEN (the El Niño monitoring commission).
 
-**Para quién:** para quien tiene que decidir antes de que algo ocurra (por ejemplo, alguien que debe pagar en dólares la próxima semana) y para quien sabe anticipar y quiere demostrarlo. Leer y verificar es gratis y sin cuenta.
+**Who it is for:** people who have to decide before something happens (for example, someone who must pay in dollars next week), and people who are good at anticipating and want to prove it. Reading and verifying is free and needs no account.
 
-**App:** [praev.vercel.app](https://praev.vercel.app) · **Contrato en testnet:** [`CD6NNKKS…KY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X)
+**App:** [praev.vercel.app](https://praev.vercel.app) · **Testnet contract:** [`CD6NNKKS…KY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X)
 
-> **Sin apuestas.** (1) Nadie pone dinero sobre un resultado. (2) Los pagos de prueba (patrocinar una pregunta, agradecer un pronóstico) tienen precio fijo y no dependen de quién acierte. (3) praev no custodia fondos y todo corre en Stellar Testnet.
+> **No betting.** (1) Nobody stakes money on an outcome. (2) Test payments (sponsoring a question, thanking a forecaster) have a fixed price and never depend on who is right. (3) praev holds no funds, and everything runs on Stellar Testnet.
 
-## Pruébalo en 2 minutos
+## Table of contents
 
-Leer y verificar no requiere wallet.
+1. [Try it in 2 minutes](#try-it-in-2-minutes)
+2. [Problem](#problem)
+3. [Solution](#solution)
+4. [How it works](#how-it-works)
+5. [Why Stellar](#why-stellar)
+6. [Stellar integration and how to verify](#stellar-integration-and-how-to-verify)
+7. [Verifiable evidence (Stellar Testnet)](#verifiable-evidence-stellar-testnet)
+8. [Architecture](#architecture)
+9. [MVP: Stellar Codember Peru 2026](#mvp-stellar-codember-peru-2026)
+10. [Limitations (as of the submission date)](#limitations-as-of-the-submission-date)
+11. [What praev is not](#what-praev-is-not)
+12. [Business model and FAQ](#business-model-and-faq)
+13. [Stack](#stack)
+14. [Run locally](#run-locally)
+15. [Documentation](#documentation)
+16. [Team](#team)
+17. [Use of AI](#use-of-ai)
+18. [Prior and third-party code](#prior-and-third-party-code)
+19. [License](#license)
 
-1. Abre [praev.vercel.app](https://praev.vercel.app), pasa o salta la introducción de tres pasos y elige una pregunta de «Destacadas».
-2. Comprueba un resultado real sin confiar en nosotros: [`/verify`](https://praev.vercel.app/verify/023c01c3-9a87-4e4d-a7ff-6d72d2dc3e9a) recalcula los hashes en tu navegador y los compara con el contrato (tipo de cambio del BCRP).
-3. Mira un ciclo completo con pronósticos revelados, etiquetado [DEMO](https://praev.vercel.app/q/ebbc4982-f6a8-4d82-9caf-97a41ef44fae), y el [historial](https://praev.vercel.app/makers?modo=DEMO) que deja.
-4. Para firmar un pronóstico necesitas una wallet de Stellar en **Testnet** (Freighter, hoy llamada Varial, xBull, LOBSTR…); la app ofrece XLM de prueba si tu cuenta no tiene. La firma con wallet real aún figura como no probada de punta a punta (ver [Limitaciones](#limitaciones-a-la-fecha-de-entrega)).
+## Try it in 2 minutes
 
-**Video demo (≤ 3 min):** [youtube.com/shorts/8jf1m5SwVTQ](https://youtube.com/shorts/8jf1m5SwVTQ)
+Reading and verifying needs no wallet. The app interface and the question texts are in Spanish (the MVP is about Peru); the [English reviewer guide](docs/reviewer-guide-en.md) explains each screen and has a glossary.
 
-**Premios y financiación previos:** ninguno. praev no ha ganado premios en hackatones o buildathons anteriores ni ha recibido financiación del Stellar Community Fund (SCF) ni un Instaward; es la primera vez que se presenta.
+1. Open [praev.vercel.app](https://praev.vercel.app), skip the three-step introduction and pick a question from "Featured" (*Destacadas*).
+2. Check a real result without trusting us: [`/verify`](https://praev.vercel.app/verify/023c01c3-9a87-4e4d-a7ff-6d72d2dc3e9a) recomputes the hashes in your browser and compares them with the contract (BCRP exchange rate).
+3. See a full cycle with revealed forecasts, labeled [DEMO](https://praev.vercel.app/q/ebbc4982-f6a8-4d82-9caf-97a41ef44fae), and the [history](https://praev.vercel.app/makers?modo=DEMO) it leaves behind.
+4. To sign a forecast you need a Stellar wallet on **Testnet** (Freighter, now called Varial, xBull, LOBSTR…); the app offers test XLM if your account has none. Signing with a real wallet is still listed as not tested end to end (see [Limitations](#limitations-as-of-the-submission-date)).
 
-## Problema
+**Demo video (≤ 3 min):** [youtube.com/shorts/8jf1m5SwVTQ](https://youtube.com/shorts/8jf1m5SwVTQ)
 
-1. **Nadie rinde cuentas.** Alguien dice "riesgo alto" y meses después nadie comprueba si acertó.
-2. **Quien sí sabe anticipar no puede demostrarlo.** Los aciertos se recuerdan y los errores se olvidan; no hay un historial que nadie pueda reescribir.
-3. **La probabilidad no llega a la decisión.** "Alto, medio o bajo" no dice cuándo actuar, y casi nadie registra qué decidió con qué información.
+**Prior awards and funding:** none. praev has not won prizes in earlier hackathons or buildathons, and has not received funding from the Stellar Community Fund (SCF) or an Instaward; this is its first submission.
 
-## Solución
+## Problem
 
-| Qué hace praev | Cómo |
+1. **Nobody is held accountable.** Someone says "high risk" and months later nobody checks whether they were right.
+2. **People who do anticipate well cannot prove it.** Hits are remembered and misses are forgotten; there is no history that nobody can rewrite.
+3. **The probability does not reach the decision.** "High, medium or low" does not say when to act, and almost nobody records what they decided with what information.
+
+## Solution
+
+| What praev does | How |
 |---|---|
-| Preguntas que se pueden resolver | Regla, fuente y fecha congeladas antes de que nadie responda |
-| Pronósticos sellados | Probabilidad, razones y qué haría cambiar de opinión; ocultos hasta el cierre |
-| Historial verificable | Error (Brier), aciertos y comparación con la frecuencia histórica y con la IA, recalculables por cualquiera |
-| Apoyo para decidir | Consenso al cierre, umbral de acción y registro de lo que se decidió |
+| Questions that can be resolved | Rule, source and date are frozen before anyone answers |
+| Sealed forecasts | Probability, reasons and what would change their mind; hidden until the close |
+| Verifiable history | Error (Brier), hits, and comparison with the historical frequency and with the AI, recomputable by anyone |
+| Decision support | Consensus at the close, action threshold and a record of what was decided |
 
-El detalle del modelo de negocio, segmentos e hipótesis por validar está en el [Lean Canvas](docs/00-foundation/08-lean-canvas.md).
+The business model, segments and hypotheses still to validate are in the [Lean Canvas](docs/00-foundation/08-lean-canvas.md) and in the [business FAQ](#business-model-and-faq) below.
 
-## Cómo funciona
+## How it works
 
 ```text
- QUIEN DECIDE              QUIENES PRONOSTICAN                praev / Stellar              FUENTE OFICIAL
- propone la pregunta ──▶   probabilidad y razones      ──▶    sella el compromiso   ──▶    resuelve con la
- (decisión en juego)       (personas y un rival IA)           (oculto hasta el cierre)     regla pactada
-        ◀──── consenso al cierre ◀──── pronósticos revelados ◀──── resultado y puntaje ◀────┘
+ DECISION-MAKER            FORECASTERS                        praev / Stellar              OFFICIAL SOURCE
+ proposes the question ──▶ probability and reasons      ──▶   seals the commitment   ──▶   resolves with the
+ (a decision at stake)     (people and an AI rival)           (hidden until the close)     agreed rule
+        ◀──── consensus at the close ◀──── revealed forecasts ◀──── result and score ◀────┘
 ```
 
-| Rol | Qué hace |
+| Role | What they do |
 |---|---|
-| Visitante | Lee preguntas, pronósticos revelados, historiales, evidencia y verificador sin cuenta |
-| Quien decide | Propone una pregunta con su contexto, firmada con su wallet; recibe el consenso al cierre y registra su decisión |
-| Quien pronostica | Arma su pronóstico, lo sella con su wallet y puede actualizarlo hasta el cierre; construye su historial |
-| Rival de IA | Sella su propio pronóstico con su cuenta, como vara de medir; también resume evidencia, sin sugerir probabilidades |
-| Curador | Revisa las propuestas y publica la pregunta con su especificación |
-| Resolvedor | Aplica la regla a la evidencia oficial y firma el resultado |
+| Visitor | Reads questions, revealed forecasts, histories, evidence and the verifier, with no account |
+| Decision-maker | Proposes a question with their context, signed with their wallet; receives the consensus at the close and records their decision |
+| Forecaster | Builds a forecast, seals it with their wallet and can update it until the close; builds a history |
+| AI rival | Seals its own forecast from its own account, as a yardstick; also summarizes evidence, without suggesting probabilities |
+| Curator | Reviews proposals and publishes the question with its specification |
+| Resolver | Applies the rule to the official evidence and signs the result |
 
-En el código y en la documentación técnica, **tesis** es un pronóstico con sus fundamentos, **maker** es quien pronostica y **taker** es quien decide.
+In the code and in the technical documentation, a **thesis** (*tesis*) is a forecast with its reasons, a **maker** is a forecaster and a **taker** is a decision-maker.
 
-## Por qué Stellar
+## Why Stellar
 
-La pregunta que guía el diseño es **"¿seguiría existiendo praev sin Stellar?"**. Como SaaS cerrado bastaría una base de datos con firmas. Pero praev promete que **cualquiera puede verificar el historial de quien pronostica sin confiar en praev**, que nadie (ni praev) puede cambiar un pronóstico después de sellarlo, y que ese historial pertenece a su autor. Eso exige un registro neutral, público, barato y rápido. Ahí Stellar no es decoración: es la capa de confianza.
+The question that guides the design is **"would praev still exist without Stellar?"**. As a closed SaaS, a database with signatures would be enough. But praev promises that **anyone can verify a forecaster's history without trusting praev**, that nobody (praev included) can change a forecast after it is sealed, and that the history belongs to its author. That requires a neutral, public, cheap and fast record. There Stellar is not decoration: it is the trust layer.
 
-### Función por función
+### Function by function
 
-| Función | Qué aporta Stellar / Soroban | Cuándo ocurre | Por qué encaja |
+| Function | What Stellar / Soroban provides | When it happens | Why it fits |
 |---|---|---|---|
-| **Identidad (praev ID)** | Cuenta Stellar como identidad técnica; `require_auth` garantiza que solo el titular firma | Al conectar la wallet y en cada acción de escritura | Nadie puede publicar a nombre de otro; la reputación sigue a la dirección y no a una cuenta en nuestra base de datos |
-| **Publicar la pregunta** | `create_question` registra el hash de la especificación, los tiempos estructurados (cierre, ventana de observación, resolución), el resolvedor y el modo LIVE/DEMO | Cuando el curador abre la pregunta | Las reglas quedan congeladas y fechadas antes de que nadie pronostique; el verificador compara la especificación publicada con la cadena |
-| **Pronóstico sellado** | `submit_forecast` guarda solo el **compromiso** del pronóstico (hash con sal de probabilidad y fundamentos), con versiones (`seq`) solo hacia adelante | Desde la apertura hasta el cierre | Prueba qué creía cada persona **antes** del resultado sin revelarlo antes del cierre: nadie copia y nadie edita. Con un ledger cada ≈5 s y fees mínimos, actualizar un pronóstico cuesta casi nada |
-| **Cierre y revelado** | El timestamp del ledger es el reloj autoritativo; el contrato rechaza compromisos en `t ≥ closesAt` | Automático, sin keeper | Nadie, ni siquiera praev, puede colar un pronóstico tarde. Al cierre cada pronóstico revelado se compara con su compromiso; como el número de compromisos es público, uno ocultado se nota |
-| **Resolución** | `resolve` exige la firma del resolvedor asignado, solo dentro de su ventana, y guarda resultado + hash de evidencia; el estado terminal es inmutable. El contrato impide que el resolvedor pronostique | Tras la ventana de observación | Separa a quien pronostica de quien decide la verdad y deja constancia pública de qué evidencia se usó |
-| **Historial** | Eventos tipados (`#[contractevent]`) con cada pregunta, compromiso y resolución | Tras cada resolución | Brier, acierto, calibración y P&L de decisión se recalculan off-chain desde registros públicos; no existe una tabla de reputación editable por un administrador |
-| **Verificación pública** | RPC y exploradores públicos (Stellar Expert, Stellar Lab) | En cualquier momento, sin cuenta | Un tercero descarga la evidencia, recalcula los hashes y compara con la cadena: coincide, no coincide o no disponible |
-| **Rival de IA** | El agente sella su pronóstico con su propia cuenta; el payload incluye modelo, proveedor, versión del prompt y fecha de corte | Cuando el agente pronostica | Humanos e IA compiten bajo las mismas reglas y el mismo sellado; el historial de un modelo es auditable y una versión nueva no hereda el previo |
-| **Pagos (ADR-043)** | Pago clásico en testnet de XLM o USDC de Circle. El servidor arma la tx, la wallet del pagador la firma y Horizon confirma monto, activo, destino y memo. Patrocinio a una cuenta pública, o propina directa a quien pronosticó | Al patrocinar una pregunta o agradecer un pronóstico ya sellado | Precio fijo, sin custodia y sin depender del resultado. El reparto por reputación previa sigue pendiente |
-| **Acceso desde Latinoamérica (futuro)** | Anchors y SEP-24 para entrar y salir de moneda local; costos por transacción de fracciones de centavo | Al escalar la capa comercial y los pagos | Hace viable cobrar y pagar montos pequeños en la región sin la fricción de la banca tradicional |
+| **Identity (praev ID)** | A Stellar account as the technical identity; `require_auth` guarantees that only the holder signs | When connecting the wallet and on every write action | Nobody can publish on someone else's behalf; reputation follows the address, not an account in our database |
+| **Publishing the question** | `create_question` records the hash of the specification, the structured times (close, observation window, resolution), the resolver and the LIVE/DEMO mode | When the curator opens the question | The rules are frozen and dated before anyone forecasts; the verifier compares the published specification with the chain |
+| **Sealed forecast** | `submit_forecast` stores only the **commitment** to the forecast (a salted hash of probability and reasons), with versions (`seq`) that only move forward | From opening until the close | It proves what each person believed **before** the result without revealing it before the close: nobody copies and nobody edits. With a ledger every ≈5 s and minimal fees, updating a forecast costs almost nothing |
+| **Close and reveal** | The ledger timestamp is the authoritative clock; the contract rejects commitments at `t ≥ closesAt` | Automatic, no keeper | Nobody, not even praev, can slip in a late forecast. At the close each revealed forecast is compared with its commitment; since the number of commitments is public, a hidden one shows |
+| **Resolution** | `resolve` requires the signature of the assigned resolver, only inside its window, and stores the result + evidence hash; the terminal state is immutable. The contract prevents the resolver from forecasting | After the observation window | It separates the person who forecasts from the one who decides the truth, and leaves a public record of which evidence was used |
+| **History** | Typed events (`#[contractevent]`) for each question, commitment and resolution | After each resolution | Brier, hit rate, calibration and decision P&L are recomputed off-chain from public records; there is no reputation table that an administrator can edit |
+| **Public verification** | Public RPC and explorers (Stellar Expert, Stellar Lab) | At any time, with no account | A third party downloads the evidence, recomputes the hashes and compares them with the chain: match, mismatch or unavailable |
+| **AI rival** | The agent seals its forecast from its own account; the payload includes model, provider, prompt version and cutoff date | When the agent forecasts | Humans and AI compete under the same rules and the same sealing; a model's history is auditable and a new version does not inherit the previous one |
+| **Payments (ADR-043)** | Classic Testnet payment in XLM or Circle USDC. The server builds the transaction, the payer's wallet signs it and Horizon confirms amount, asset, destination and memo. Sponsorship to a public account, or a direct tip to a forecaster | When sponsoring a question or thanking an already sealed forecast | Fixed price, no custody, and independent of the result. The split by prior reputation is still pending |
+| **Access from Latin America (future)** | Anchors and SEP-24 to move in and out of local currency; transaction costs of fractions of a cent | When scaling the commercial layer and payments | Makes it viable to charge and pay small amounts in the region without the friction of traditional banking |
 
-### Lo que Stellar no prueba
+### What Stellar does not prove
 
-Stellar demuestra **integridad, orden y autorización**: quién publicó qué, cuándo, bajo qué regla y con qué evidencia, sin reescritura silenciosa. **No demuestra que el hecho sea verdadero**: un resolvedor podría mentir, y por eso la resolución declara su fuente y su autoridad, y en el futuro tendrá comités y disputas. Tampoco usamos un oráculo de precios como Reflector (SEP-40) como juez: cada pregunta pacta de antemano una fuente oficial concreta (por ejemplo, el tipo de cambio interbancario que publica un banco central para un día), y muchas preguntas (lluvia, vedas, regulación) ni siquiera son precios. Un oráculo on-chain podría sumarse en el futuro como fuente adicional.
+Stellar proves **integrity, order and authorization**: who published what, when, under which rule and with which evidence, with no silent rewriting. It does **not prove that the event is true**: a resolver could lie, which is why a resolution declares its source and its authority, and in the future will have committees and disputes. We also do not use a price oracle such as Reflector (SEP-40) as the judge: each question agrees in advance on a specific official source (for example, the interbank exchange rate that a central bank publishes for a given day), and many questions (rain, fishing bans, regulation) are not even prices. An on-chain oracle could be added in the future as an additional source.
 
-## Integración con Stellar / Cómo verificar
+## Stellar integration and how to verify
 
-praev usa Stellar de dos maneras, las dos en **testnet** (no hay mainnet ni tokens propios):
+praev uses Stellar in two ways, both on **Testnet** (no mainnet and no tokens of its own):
 
-1. **Registro.** El contrato Soroban guarda preguntas, compromisos de pronósticos y resoluciones.
-2. **Pagos.** Una transferencia clásica de XLM o de USDC de Circle, firmada por quien paga. No es una apuesta: el precio es fijo y no depende del resultado. praev no custodia los fondos.
+1. **Registry.** The Soroban contract stores questions, forecast commitments and resolutions.
+2. **Payments.** A classic transfer of XLM or Circle USDC, signed by the payer. It is not a bet: the price is fixed and does not depend on the result. praev does not hold the funds.
 
-El detalle de los pagos (precios, memo, trustline, rutas) está en [docs/06-stellar/07-payments.md](docs/06-stellar/07-payments.md). La auditoría de la integración, con las 35 transacciones del contrato, está en [docs/evidencias-stellar.md](docs/evidencias-stellar.md).
+Payment details (prices, memo, trustline, routes) are in [docs/06-stellar/07-payments.md](docs/06-stellar/07-payments.md). The integration audit, with the 35 contract transactions, is in [docs/evidencias-stellar.md](docs/evidencias-stellar.md).
 
-### Qué hay en la cadena y qué no
+### What is on-chain and what is not
 
-| En la cadena | Fuera de la cadena (PostgreSQL) |
+| On-chain | Off-chain (PostgreSQL) |
 |---|---|
-| Pregunta: hash de la especificación, resolvedor, modo y tiempos (`create_question`) | Texto de la pregunta, regla y bytes de la especificación |
-| Pronóstico: solo el compromiso `SHA-256(tesis + sal)`, firmado por su autor (`submit_forecast`) | El pronóstico, oculto hasta el cierre |
-| Resolución: SÍ/NO/INVÁLIDA + `evidence_hash` (`resolve` / `invalidate`) | Bytes de la fuente oficial y el manifest |
-| Pago: monto, activo (XLM nativo o USDC de Circle), origen, destino y memo hash que cita la pregunta, la propuesta o la persona | El recibo (`payments`): estado, ledger y el texto cuyo hash es el memo. No hay saldo custodio |
-| Eventos del contrato, reloj del ledger, autorización por rol | Reputación (Brier, skill…), recalculable desde los datos públicos. Los pagos no entran al score |
+| Question: hash of the specification, resolver, mode and times (`create_question`) | Question text, rule and the bytes of the specification |
+| Forecast: only the commitment `SHA-256(thesis + salt)`, signed by its author (`submit_forecast`) | The forecast itself, hidden until the close |
+| Resolution: YES/NO/INVALID + `evidence_hash` (`resolve` / `invalidate`) | Bytes of the official source and the manifest |
+| Payment: amount, asset (native XLM or Circle USDC), source, destination and a memo hash that cites the question, the proposal or the person | The receipt (`payments`): status, ledger and the text whose hash is the memo. There is no custodial balance |
+| Contract events, ledger clock, authorization by role | Reputation (Brier, skill…), recomputable from public data. Payments do not enter the score |
 
-USDC de testnet, emisor de Circle verificado el 4 dic 2026: `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. No es el USDC de mainnet. No tiene valor real. Hace falta una línea de confianza en quien paga y en quien recibe.
+Testnet USDC, Circle issuer verified on 4 Dec 2026: `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. It is not mainnet USDC and has no real value. A trustline is required on both the payer and the recipient.
 
-### Contrato y cuentas
+### Contract and accounts
 
-- **Contrato `PraevRegistry`:** [`CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X) (`contracts/praev-registry/src/lib.rs`).
+- **`PraevRegistry` contract:** [`CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X) (`contracts/praev-registry/src/lib.rs`).
 - **Wasm:** `6d63f17913cdba2677cc2fc508b5563a2f32f96296ab111f80e713fd6020bab0` (`deployment.json`).
-- **Subida y despliegue (28 nov 2026):** [`b9e71322…`](https://stellar.expert/explorer/testnet/tx/b9e71322984323ac894fd31d5289f176a63913cb2bc8c66b955e2afdf8f322dd) y [`46f0bfde…`](https://stellar.expert/explorer/testnet/tx/46f0bfdedd7cbfcb822c9df78b1d1b1f71d1a4355090180cf955f60aa1f35ef9).
-- **Cuentas operativas:** curador `GBM6H4HBGNXGNKM4BX32CC3TCH6ALKDTAFRTNMBNSHB34ZSQL4QGBUPU`, resolvedor `GAN5CFF43LTYGVV46YBFD3ICYVWWCXDS2GLI3J3AHF3FQC3ZCR52257G`, agente `GCJ3KM7QAMN3XOYDIMBRAXSFHFBUPSGVA2KQGDPDX4UP7NY7LDQ36CEK`. La tesorería de los patrocinios es `PRAEV_TREASURY_ADDRESS` (pública, no va en el repo).
+- **Upload and deployment (28 Nov 2026):** [`b9e71322…`](https://stellar.expert/explorer/testnet/tx/b9e71322984323ac894fd31d5289f176a63913cb2bc8c66b955e2afdf8f322dd) and [`46f0bfde…`](https://stellar.expert/explorer/testnet/tx/46f0bfdedd7cbfcb822c9df78b1d1b1f71d1a4355090180cf955f60aa1f35ef9).
+- **Operational accounts:** curator `GBM6H4HBGNXGNKM4BX32CC3TCH6ALKDTAFRTNMBNSHB34ZSQL4QGBUPU`, resolver `GAN5CFF43LTYGVV46YBFD3ICYVWWCXDS2GLI3J3AHF3FQC3ZCR52257G`, agent `GCJ3KM7QAMN3XOYDIMBRAXSFHFBUPSGVA2KQGDPDX4UP7NY7LDQ36CEK`. The sponsorship treasury is `PRAEV_TREASURY_ADDRESS` (public, not in the repo).
 
-### Transacciones clave del registro
+### Key registry transactions
 
-| Qué | Transacción |
+| What | Transaction |
 |---|---|
-| Pregunta DEMO creada (1 dic) | [`98939d72…`](https://stellar.expert/explorer/testnet/tx/98939d7232f6593c32b13e3b57ab9abc63e3c370aa5ca4d3be80607dd262ab0a) |
-| Pronóstico sellado (cuenta técnica) | [`0bdca58e…`](https://stellar.expert/explorer/testnet/tx/0bdca58ea0506cfc5a95b21d4a88e7ce8c57ff03d0b5eab9b5ae9be9fe025676) |
-| Pronóstico del agente de IA | [`afd121cb…`](https://stellar.expert/explorer/testnet/tx/afd121cb003f7d08134b8af0d2f620790fd84bfa27ea192ec3097b3bfcfe0259) |
-| Resolución DEMO (SÍ) | [`4f15be46…`](https://stellar.expert/explorer/testnet/tx/4f15be4626069f868b816e4d2a8bfb3b16d313cc22a8967c4acca73c03f740c2) |
-| Resolución LIVE con SENAMHI (lluvia en Chulucanas, SÍ) | [`ef294b79…`](https://stellar.expert/explorer/testnet/tx/ef294b79045bc68a633d579898ba3f7b57fd4914fff1bfb511a5e2ba0a80c7c9) |
-| Pronóstico del agente en una pregunta LIVE | [`6aff7a60…`](https://stellar.expert/explorer/testnet/tx/6aff7a60f4afad9aa38831477744cd75455b65a91d313639de01a79085a2c4bf) |
+| DEMO question created (1 Dec) | [`98939d72…`](https://stellar.expert/explorer/testnet/tx/98939d7232f6593c32b13e3b57ab9abc63e3c370aa5ca4d3be80607dd262ab0a) |
+| Sealed forecast (technical account) | [`0bdca58e…`](https://stellar.expert/explorer/testnet/tx/0bdca58ea0506cfc5a95b21d4a88e7ce8c57ff03d0b5eab9b5ae9be9fe025676) |
+| AI agent forecast | [`afd121cb…`](https://stellar.expert/explorer/testnet/tx/afd121cb003f7d08134b8af0d2f620790fd84bfa27ea192ec3097b3bfcfe0259) |
+| DEMO resolution (YES) | [`4f15be46…`](https://stellar.expert/explorer/testnet/tx/4f15be4626069f868b816e4d2a8bfb3b16d313cc22a8967c4acca73c03f740c2) |
+| LIVE resolution with SENAMHI (rain in Chulucanas, YES) | [`ef294b79…`](https://stellar.expert/explorer/testnet/tx/ef294b79045bc68a633d579898ba3f7b57fd4914fff1bfb511a5e2ba0a80c7c9) |
+| Agent forecast on a LIVE question | [`6aff7a60…`](https://stellar.expert/explorer/testnet/tx/6aff7a60f4afad9aa38831477744cd75455b65a91d313639de01a79085a2c4bf) |
 
-Los pagos de evidencia (cuentas generadas para la prueba, 10 XLM y 1 USDC) se listan en [docs/evidencias-stellar.md](docs/evidencias-stellar.md), al final. No están en la base de producción: el script no usa las llaves ni Postgres del operador.
+The evidence payments (accounts generated for the test, 10 XLM and 1 USDC) are listed at the end of [docs/evidencias-stellar.md](docs/evidencias-stellar.md). They are not in the production database: the script does not use the operator's keys or Postgres.
 
-### Cómo verificarlo sin confiar en praev
+### Verify it without trusting praev
 
 ```bash
 CID=CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X
 
-# 1) Eventos del contrato, leídos de la red
+# 1) Contract events, read from the network
 curl -s "https://api.stellar.expert/explorer/testnet/contract/$CID/events?limit=200" | jq '._embedded.records | length'
 
-# 2) Una transacción del registro: éxito, firmante y hora (resolución DEMO)
+# 2) A registry transaction: success, signer and time (DEMO resolution)
 curl -s https://horizon-testnet.stellar.org/transactions/4f15be4626069f868b816e4d2a8bfb3b16d313cc22a8967c4acca73c03f740c2 \
   | jq '{successful, ledger, created_at, source_account}'
 
-# 3) La prueba de praev y su hash de evidencia
+# 3) praev's proof and its evidence hash
 curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq '.receipts.resolution, .specHash'
 curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq -r .manifestBytesB64 | base64 -d | shasum -a 256
 #    → 6f2e314347540f7f8d5e9a95bb62c333a591d45c3cc154aac14c9112a1e178f7
 
-# 4) Un pago real de testnet (patrocinio de 10 XLM, 4 dic 2026): éxito, activo, monto, destino y memo
+# 4) A real Testnet payment (10 XLM sponsorship, 4 Dec 2026): success, asset, amount, destination and memo
 curl -s https://horizon-testnet.stellar.org/transactions/ce299fe3c6cd44a51cd0137c625e542b812491ae41aa84c629f348176fc0c189 | jq '{successful, memo_type, memo, source_account}'
 curl -s https://horizon-testnet.stellar.org/transactions/ce299fe3c6cd44a51cd0137c625e542b812491ae41aa84c629f348176fc0c189/operations | jq '._embedded.records[] | {type, asset_type, asset_code, asset_issuer, amount, from, to}'
 
-# 5) El emisor de USDC de Circle en testnet existe
+# 5) The Circle USDC issuer exists on Testnet
 curl -s "https://horizon-testnet.stellar.org/assets?asset_code=USDC&asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" | jq '._embedded.records | length'
 
-# 6) Wasm y pruebas del contrato
+# 6) The contract Wasm and its tests
 stellar contract fetch --id $CID --network testnet --out-file praev.wasm && shasum -a 256 praev.wasm
 #    → 6d63f17913cdba2677cc2fc508b5563a2f32f96296ab111f80e713fd6020bab0
 cargo test --locked --manifest-path contracts/Cargo.toml
 ```
 
-También puedes abrir <https://praev.vercel.app/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae>: el navegador consulta el contrato en el RPC público y recalcula la especificación, los compromisos y los hashes, sin wallet.
+You can also open <https://praev.vercel.app/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae>: the browser queries the contract on the public RPC and recomputes the specification, the commitments and the hashes, with no wallet.
 
-## Evidencia verificable (Stellar Testnet)
+## Verifiable evidence (Stellar Testnet)
 
-Contrato `PraevRegistry`: [`CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X). El ID, el hash del Wasm, las transacciones de subida y despliegue y el commit compilado están en [`deployment.json`](deployment.json).
+`PraevRegistry` contract: [`CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X`](https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X). The ID, the Wasm hash, the upload and deployment transactions and the compiled commit are in [`deployment.json`](deployment.json).
 
-**Ciclo DEMO completo (1 dic 2026)**, pregunta `ebbc4982-f6a8-4d82-9caf-97a41ef44fae` (simulación técnica, etiquetada):
+**Full DEMO cycle (1 Dec 2026)**, question `ebbc4982-f6a8-4d82-9caf-97a41ef44fae` (technical simulation, labeled):
 
-| Paso | Transacción |
+| Step | Transaction |
 |---|---|
-| Pregunta creada | [`98939d72…`](https://stellar.expert/explorer/testnet/tx/98939d7232f6593c32b13e3b57ab9abc63e3c370aa5ca4d3be80607dd262ab0a) |
-| Pronóstico humano (de prueba) sellado | [`0bdca58e…`](https://stellar.expert/explorer/testnet/tx/0bdca58ea0506cfc5a95b21d4a88e7ce8c57ff03d0b5eab9b5ae9be9fe025676) |
-| Pronóstico del rival de referencia (ficticio) sellado | [`afd121cb…`](https://stellar.expert/explorer/testnet/tx/afd121cb003f7d08134b8af0d2f620790fd84bfa27ea192ec3097b3bfcfe0259) |
-| Resolución YES (12 + 16 = 28 mm > 25) | [`4f15be46…`](https://stellar.expert/explorer/testnet/tx/4f15be4626069f868b816e4d2a8bfb3b16d313cc22a8967c4acca73c03f740c2) |
+| Question created | [`98939d72…`](https://stellar.expert/explorer/testnet/tx/98939d7232f6593c32b13e3b57ab9abc63e3c370aa5ca4d3be80607dd262ab0a) |
+| Human (test) forecast sealed | [`0bdca58e…`](https://stellar.expert/explorer/testnet/tx/0bdca58ea0506cfc5a95b21d4a88e7ce8c57ff03d0b5eab9b5ae9be9fe025676) |
+| Reference rival (fictional) forecast sealed | [`afd121cb…`](https://stellar.expert/explorer/testnet/tx/afd121cb003f7d08134b8af0d2f620790fd84bfa27ea192ec3097b3bfcfe0259) |
+| YES resolution (12 + 16 = 28 mm > 25) | [`4f15be46…`](https://stellar.expert/explorer/testnet/tx/4f15be4626069f868b816e4d2a8bfb3b16d313cc22a8967c4acca73c03f740c2) |
 
-Al cierre los pronósticos se revelaron (mediana 6500, humano 7000) y el perfil salió con Brier 0,090 y 0,160, los ejemplos exactos del [documento de reputación](docs/04-domain/10-reputation.md).
+At the close the forecasts were revealed (median 6500, human 7000) and the profile came out with Brier 0.090 and 0.160, the exact examples from the [reputation document](docs/04-domain/10-reputation.md).
 
-**Compruébalo sin confiar en praev:**
+**Check it without trusting praev:** run the commands in [Verify it without trusting praev](#verify-it-without-trusting-praev) (the SHA-256 of the manifest equals the `evidence_hash` anchored on-chain), or open https://praev.vercel.app/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae and your browser recomputes the hashes and compares them with the contract.
 
-```bash
-# La prueba completa: spec, recibos y manifest de resolución
-curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq '.receipts.resolution, .specHash'
-# SHA-256 del manifest = evidence_hash anclado en la cadena
-curl -s https://praev.vercel.app/api/v1/proof/ebbc4982-f6a8-4d82-9caf-97a41ef44fae | jq -r .manifestBytesB64 | base64 -d | shasum -a 256
-```
+**LIVE questions** with official sources (BCRP for the exchange rate, SENAMHI for the rain in Chulucanas) and their historical anchor: see [`/api/v1/questions?mode=LIVE`](https://praev.vercel.app/api/v1/questions?mode=LIVE).
 
-O abre https://praev.vercel.app/verify/ebbc4982-f6a8-4d82-9caf-97a41ef44fae: tu navegador recalcula los hashes y los compara con el contrato.
+**Project status:** [docs/09-execution/08-status.md](docs/09-execution/08-status.md). **Guide for forecasters:** [docs/01-product/11-maker-guide.md](docs/01-product/11-maker-guide.md).
 
-**Preguntas LIVE** con fuentes oficiales (BCRP para el tipo de cambio, SENAMHI para la lluvia de Chulucanas) y su ancla histórica: ver [`/api/v1/questions?mode=LIVE`](https://praev.vercel.app/api/v1/questions?mode=LIVE).
+## Architecture
 
-**Estado del proyecto:** [docs/09-execution/08-status.md](docs/09-execution/08-status.md). **Guía para pronosticar:** [docs/01-product/11-maker-guide.md](docs/01-product/11-maker-guide.md).
-
-## Arquitectura
-
-Monolito modular en Next.js. `src/domain` no toca la red ni la base. `src/server` prepara las transacciones, las envía solo si la firma coincide con el hash que calculó, y proyecta los eventos del contrato a PostgreSQL. El navegador firma con la wallet. praev no ve esa clave ni la de las cuentas operativas (esas viven en el keystore de stellar-cli, en la máquina de quien opera).
+A modular monolith in Next.js. `src/domain` touches neither the network nor the database. `src/server` prepares the transactions, sends them only if the signature matches the hash it computed, and projects the contract events into PostgreSQL. The browser signs with the wallet. praev never sees that key, nor the keys of the operational accounts (those live in the stellar-cli keystore, on the operator's machine).
 
 ```mermaid
 flowchart LR
-  U[Navegador] --> W[Next.js UI y API]
+  U[Browser] --> W[Next.js UI and API]
   U --> K[Wallet]
   K --> R[Soroban RPC testnet]
   K --> H[Horizon testnet]
   W --> P[(PostgreSQL)]
   W --> R
   W --> H
-  R --> C[Contrato PraevRegistry]
-  H --> Pay[Pagos XLM y USDC]
-  O[CLI del operador] --> R
-  O --> S[Fuentes oficiales]
+  R --> C[PraevRegistry contract]
+  H --> Pay[XLM and USDC payments]
+  O[Operator CLI] --> R
+  O --> S[Official sources]
 ```
 
-| Capa | Qué guarda |
+| Layer | What it stores |
 |---|---|
-| Contrato Soroban | Hash de la pregunta, compromiso del pronóstico, resultado y hash de la evidencia. No guarda la probabilidad ni fondos |
-| Horizon | El pago en sí: XLM o USDC, de la cuenta del usuario a la tesorería o a quien pronosticó, con un memo que apunta a la pregunta o a esa persona |
-| PostgreSQL | Texto de la pregunta, pronósticos hasta el cierre, bytes de la fuente, recibos e intents. Los pagos confirmados, con hash y estado, sin saldos custodios |
-| Navegador | La firma y, para quien decide, el registro de decisión local |
+| Soroban contract | Question hash, forecast commitment, result and evidence hash. It does not store the probability or any funds |
+| Horizon | The payment itself: XLM or USDC, from the user's account to the treasury or to a forecaster, with a memo that points to the question or to that person |
+| PostgreSQL | Question text, forecasts until the close, source bytes, receipts and intents. Confirmed payments, with hash and status, with no custodial balances |
+| Browser | The signature and, for decision-makers, the local decision record |
 
-La lectura es pública. La escritura humana se firma. Una transacción se da por confirmada solo después de `SUCCESS` en la red y de comprobar el evento o el pago esperado.
+Reading is public. Human writes are signed. A transaction is considered confirmed only after `SUCCESS` on the network and after checking the expected event or payment.
 
-## MVP — Stellar Codember Perú 2026
+## MVP: Stellar Codember Peru 2026
 
-El MVP demuestra el ciclo completo en Stellar Testnet. El catálogo de producción tenía el 4 dic 2026 **148 preguntas (144 LIVE y 4 DEMO) en las 11 macrocategorías de la [taxonomía](docs/04-domain/12-categories.md)** (economía y finanzas, clima, materias primas y energía, regulación, logística y comercio, peligros naturales, sociedad, agroalimentario, redes y tecnología, pesca y salud), con fuentes oficiales como BCRP, SENAMHI, APN, IGP, ENFEN, SUNAT, MINSA-CDC y NOAA CPC (cifras de la API pública). Solo **5 estaban resueltas** (2 LIVE y 3 DEMO): la resolución la firma un operador con la fuente oficial, y el número exacto a la fecha de entrega se declara en el video y en la evidencia.
+The MVP demonstrates the full cycle on Stellar Testnet. On 4 Dec 2026 the production catalog had **148 questions (144 LIVE and 4 DEMO) across the 11 macro-categories of the [taxonomy](docs/04-domain/12-categories.md)** (economy and finance, climate, commodities and energy, regulation, logistics and trade, natural hazards, society, agrifood, networks and technology, fisheries, and health), with official sources such as BCRP, SENAMHI, APN (the national port authority), IGP (the geophysical institute), ENFEN, SUNAT (the tax authority), MINSA-CDC (the health ministry's disease-control center) and NOAA CPC (figures from the public API). Only **5 were resolved** (2 LIVE and 3 DEMO): an operator signs the resolution with the official source, and the exact number at the submission date is stated in the video and in the evidence.
 
-Los casos con más historial de fuente son el tipo de cambio diario del BCRP y la lluvia horaria de una estación oficial del SENAMHI, porque responden en vivo y resuelven en 1–3 días.
+The cases with the longest source history are the BCRP daily exchange rate and the hourly rain of an official SENAMHI station, because they answer live and resolve in 1–3 days.
 
-| Incluido (P0) | Más adelante (P1) |
+| Included (P0) | Later (P1) |
 |---|---|
-| Contrato Soroban `PraevRegistry` en testnet con pronósticos sellados, y pagos de patrocinio y propina en XLM y USDC de Circle (testnet, sin custodia ni pozo) | Reparto de ese pago entre quienes pronostican según la reputación previa |
-| Catálogo LIVE de 11 categorías con fuente oficial, y un escenario DEMO etiquetado | Resolución automática para todas las fuentes (hoy la firma un operador) |
-| Pronóstico estructurado con wallet, recibo de sellado y revelado al cierre | Varios agentes de IA compitiendo |
-| Rival de IA y brief de evidencia vía LLM (pipeline y validación construidos; hay una corrida real con `claude-sonnet-5-5` entregada por el operador, ADR-040; la vía automática con OpenRouter sigue sin probarse porque falta la clave) | Consenso ponderado por reputación |
-| Historial con métricas y verificador público | Credencial portable |
-| Propuesta de preguntas y registro de decisiones local | Decisiones en servidor con autenticación |
+| `PraevRegistry` Soroban contract on Testnet with sealed forecasts, and sponsorship and tip payments in XLM and Circle USDC (Testnet, no custody and no pot) | Splitting that payment among forecasters by prior reputation |
+| LIVE catalog of 11 categories with official sources, and a labeled DEMO scenario | Automatic resolution for every source (today an operator signs) |
+| Structured forecast with a wallet, sealing receipt and reveal at the close | Several competing AI agents |
+| AI rival and evidence brief via LLM (pipeline and validation built; there is one real run with `claude-sonnet-5-5` supplied by the operator, ADR-040; the automatic path with OpenRouter is still untested because the key is missing) | Reputation-weighted consensus |
+| History with metrics and a public verifier | Portable credential |
+| Question proposals and a local decision record | Server-side decisions with authentication |
 
-## Limitaciones (a la fecha de entrega)
+## Limitations (as of the submission date)
 
-- **Solo testnet.** No hay mainnet, ni tokens propios, ni apuestas, ni custodia. Hay pagos de prueba en XLM y USDC de Circle (patrocinio y propina, precio fijo, sin valor real y sin depender del resultado). El reparto entre quienes pronostican según su historial previo todavía no está.
-- **La firma con una wallet real aún no se ha probado de punta a punta.** El flujo preparar → firmar → enviar → confirmar está probado con una wallet simulada en testnet; la prueba con una extensión es el caso T25 de la [matriz de pruebas](docs/08-quality/03-tests.md) y figura como NOT RUN hasta que se ejecute.
-- **Los pronósticos sellados hasta ahora son de cuentas técnicas del equipo**, no de personas reales; el historial y el consenso solo cobran sentido con gente real (se invitan con la [guía](docs/01-product/11-maker-guide.md)). Los casos DEMO están etiquetados y no cuentan en rankings reales.
-- **La vía automática del rival de IA sigue sin probarse** porque falta la clave de OpenRouter; hay una corrida real con `claude-sonnet-5-5` entregada por el operador y validada igual (ADR-040). El pipeline (ids de evidencia admitidos, corte temporal, abstención) se prueba con un modelo falso, y el rival de los DEMO es ficticio y está etiquetado.
-- **El resolvedor es un operador explícito**, no una red descentralizada: calcula la regla sobre una fuente oficial, guarda los bytes exactos y ancla su hash, y el verificador los recalcula; un operador comprometido podría mentir. Comité y disputas son P1.
-- **La resolución es manual** (un comando local con las llaves del equipo): sin cron, las preguntas que vencen esperan hasta la siguiente corrida.
-- **Sin CSP completa ni límite por IP** (decisión razonada en [seguridad](docs/08-quality/01-security.md)); sin auditoría externa.
-- **Sin pruebas de navegador automatizadas** ni prueba con lector de pantalla en un dispositivo real; el P&L de decisión vive en el navegador de quien decide y no se muestra en el perfil.
-- **Fuentes:** se resuelven con adaptador las series del BCRP y las estaciones del SENAMHI; en las demás el operador lee la fuente oficial. Las fuentes publican con retraso y pueden revisar datos.
+- **Testnet only.** There is no mainnet, no tokens of its own, no betting and no custody. There are test payments in XLM and Circle USDC (sponsorship and tip, fixed price, no real value and independent of the result). The split among forecasters by prior history is not there yet.
+- **Signing with a real wallet has not been tested end to end.** The prepare → sign → send → confirm flow is tested with a simulated wallet on Testnet; the test with a browser extension is case T25 of the [test matrix](docs/08-quality/03-tests.md) and is listed as NOT RUN until it is executed.
+- **The sealed forecasts so far come from the team's technical accounts**, not from real people; the history and the consensus only make sense with real people (they are invited with the [guide](docs/01-product/11-maker-guide.md)). DEMO cases are labeled and do not count in real rankings.
+- **The automatic path of the AI rival is still untested** because the OpenRouter key is missing; there is one real run with `claude-sonnet-5-5` supplied by the operator and validated all the same (ADR-040). The pipeline (admitted evidence ids, time cutoff, abstention) is tested with a fake model, and the DEMO rival is fictional and labeled.
+- **The resolver is an explicit operator**, not a decentralized network: it computes the rule over an official source, stores the exact bytes and anchors their hash, and the verifier recomputes them; a compromised operator could lie. Committee and disputes are P1.
+- **Resolution is manual** (a local command with the team's keys): with no cron, questions that expire wait for the next run.
+- **No full CSP and no per-IP limit** (reasoned decision in [security](docs/08-quality/01-security.md)); no external audit.
+- **No automated browser tests** and no screen-reader test on a real device; the decision P&L lives in the decision-maker's browser and is not shown on the profile.
+- **Sources:** BCRP series and SENAMHI stations are resolved with an adapter; for the rest the operator reads the official source. Sources publish with a delay and may revise data.
 
-## Qué no es
+## What praev is not
 
-- No es un mercado de predicción ni de apuestas, ni Polymarket ni Kalshi: aquí nadie pone dinero sobre el resultado y ningún pago depende de quién acierte.
-- No es un agregador de APIs ni un pronóstico de IA: las fuentes solo resuelven y la IA es una herramienta y un rival; el centro es el juicio de personas reales.
-- No sustituye las alertas oficiales ni la asesoría profesional: informa decisiones, no las toma.
-- No afirma precisión superior ni ahorros medidos. El MVP demuestra que el ciclo es íntegro y verificable.
+- It is not a prediction market or a betting product, nor Polymarket or Kalshi: here nobody stakes money on the outcome and no payment depends on who is right.
+- It is not an API aggregator or an AI forecast: sources only resolve, and the AI is a tool and a rival; the center is the judgment of real people.
+- It does not replace official alerts or professional advice: it informs decisions, it does not make them.
+- It does not claim superior accuracy or measured savings. The MVP shows that the cycle is intact and verifiable.
 
-## Business model and FAQ (in English)
+## Business model and FAQ
 
-*Written in English for reviewers; the rest of this README is in Spanish. Everything marked "hypothesis" has not been validated with users. Details: [docs/00-foundation/09-ideas-modelo-de-negocio.md](docs/00-foundation/09-ideas-modelo-de-negocio.md) and the [Lean Canvas](docs/00-foundation/08-lean-canvas.md).*
+*Everything marked "hypothesis" has not been validated with users. Details: [docs/00-foundation/09-ideas-modelo-de-negocio.md](docs/00-foundation/09-ideas-modelo-de-negocio.md) (in Spanish) and the [Lean Canvas](docs/00-foundation/08-lean-canvas.md).*
 
 **What is praev, really?**
 A public track record of who anticipates well, and about what. A person commits a probability and their reasons before an event; the commitment is sealed on Stellar and hidden until the question closes; an official source agreed in advance decides the outcome; and anyone can recompute who was right and how often. It is predictive reputation on events with socioeconomic consequences, for companies and for individuals.
@@ -320,89 +333,89 @@ Companies in northern Peru that advise or run crop decisions with sensors, satel
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind · PostgreSQL (Supabase) · Rust/Soroban en Stellar Testnet · `@stellar/stellar-sdk` y Stellar Wallets Kit · OpenRouter para el agente de IA, con salida estructurada validada con Zod · Vitest y `cargo test` · despliegue en Vercel.
+Next.js (App Router) + TypeScript + Tailwind · PostgreSQL (Supabase) · Rust/Soroban on Stellar Testnet · `@stellar/stellar-sdk` and Stellar Wallets Kit · OpenRouter for the AI agent, with structured output validated with Zod · Vitest and `cargo test` · deployed on Vercel.
 
-Las versiones fijadas están en [docs/03-architecture/01-stack.md](docs/03-architecture/01-stack.md).
+The pinned versions are in [docs/03-architecture/01-stack.md](docs/03-architecture/01-stack.md).
 
-## Ejecutar en local
+## Run locally
 
-Requisitos: Node ≥ 22.12, Rust ≥ 1.91 con el target `wasm32v1-none` y stellar-cli 30.0.1.
+Requirements: Node ≥ 22.12, Rust ≥ 1.91 with the `wasm32v1-none` target, and stellar-cli 30.0.1.
 
 ```bash
 npm ci
-cp .env.example .env.local      # completar DATABASE_URL (Supabase o Docker con compose.yaml)
+cp .env.example .env.local      # fill in DATABASE_URL (Supabase, or Docker with compose.yaml)
 npm run db:migrate
-npm run dev                     # http://localhost:3000 · health en /api/v1/health
+npm run dev                     # http://localhost:3000 · health at /api/v1/health
 npm run lint && npm run typecheck && npm test
 npm run contract:test && npm run contract:build
-npm run contract:info            # lee el contrato desplegado y lo compara con deployment.json
+npm run contract:info            # reads the deployed contract and compares it with deployment.json
 ```
 
-Comandos del operador (las llaves `curator`, `resolver` y `agent` viven solo en el keystore de stellar-cli; ver el [runbook](docs/07-engineering/09-operations.md)):
+Operator commands (the `curator`, `resolver` and `agent` keys live only in the stellar-cli keystore; see the [runbook](docs/07-engineering/09-operations.md)):
 
 ```bash
-npm run ops:daily                                  # reconcilia, resuelve lo vencido y publica por delante
-# con PRAEV_LOCAL_OPS=1 en .env.local, el panel http://localhost:3000/operacion activa/desactiva la ejecución automática mientras la app local esté encendida
-npm run question:fx   -- --date 2026-12-07 --threshold 3.470   # spec de tipo de cambio  → questions/live/
-npm run question:rain -- --date 2026-12-07 --threshold 1       # spec de lluvia (Chulucanas)
-npm run question:create  -- questions/live/<archivo>.json      # publica con su ancla
-npm run question:bulk -- --dry-run                 # valida data/questions/catalogo-2026-12.json (123)
-npm run question:bulk                              # crea el catálogo; omite id o título ya creado
-npm run question:resolve -- <questionId>           # preview, confirmación y firma del resolvedor
-npm run chain:reconcile                            # eventos del contrato → base (cursor real de getEvents)
-npm run demo:seed                                  # ciclo DEMO: pregunta a +15 min con dos pronósticos sellados
-npm run wallet:sim -- <questionId> <identidad>     # simula una wallet: prepare → firma → submit
-npm run payment:e2e                                # dos pagos reales en testnet (cuentas nuevas; no usa llaves del operador)
-npm run agent:brief -- <questionId>                # brief de evidencia (requiere OPENROUTER_API_KEY)
-npm run agent:forecast -- <questionId>             # rival de IA; `--fixture` solo en preguntas DEMO
-npm run proposal:review -- list                    # propuestas de preguntas
+npm run ops:daily                                  # reconciles, resolves what has expired and publishes ahead
+# with PRAEV_LOCAL_OPS=1 in .env.local, the panel http://localhost:3000/operacion turns automatic execution on/off while the local app is running
+npm run question:fx   -- --date 2026-12-07 --threshold 3.470   # exchange-rate spec  → questions/live/
+npm run question:rain -- --date 2026-12-07 --threshold 1       # rain spec (Chulucanas)
+npm run question:create  -- questions/live/<file>.json         # publishes with its anchor
+npm run question:bulk -- --dry-run                 # validates data/questions/catalogo-2026-12.json (123)
+npm run question:bulk                              # creates the catalog; skips an id or title already created
+npm run question:resolve -- <questionId>           # preview, confirmation and resolver signature
+npm run chain:reconcile                            # contract events → database (real getEvents cursor)
+npm run demo:seed                                  # DEMO cycle: a question at +15 min with two sealed forecasts
+npm run wallet:sim -- <questionId> <identity>      # simulates a wallet: prepare → sign → submit
+npm run payment:e2e                                # two real Testnet payments (new accounts; does not use operator keys)
+npm run agent:brief -- <questionId>                # evidence brief (requires OPENROUTER_API_KEY)
+npm run agent:forecast -- <questionId>             # AI rival; `--fixture` only on DEMO questions
+npm run proposal:review -- list                    # question proposals
 ```
 
-La base es Supabase (PostgreSQL): la app usa la URL *pooled* (puerto 6543) y los scripts del operador la de sesión (puerto 5432); RLS está activado en todas las tablas (ADR-054). El detalle está en [06-env](docs/07-engineering/06-env.md) y la carga del catálogo en el [runbook](docs/07-engineering/09-operations.md).
+The database is Supabase (PostgreSQL): the app uses the *pooled* URL (port 6543) and the operator scripts use the session one (port 5432); RLS is enabled on all tables (ADR-054). Details are in [06-env](docs/07-engineering/06-env.md), and loading the catalog is in the [runbook](docs/07-engineering/09-operations.md).
 
-App desplegada: https://praev.vercel.app
+Deployed app: https://praev.vercel.app
 
-## Documentación
+## Documentation
 
-Empieza por [AGENTS.md](AGENTS.md), el [scope](docs/02-mvp/01-scope.md), el [plan Scrum](docs/09-execution/06-scrum.md), el [product backlog](docs/09-execution/07-product-backlog.md) (con el [estado y el reparto de trabajo](docs/09-execution/08-status.md)) y las [decisiones (ADRs)](docs/10-decisions/01-adrs.md).
+Start with [AGENTS.md](AGENTS.md), the [scope](docs/02-mvp/01-scope.md), the [Scrum plan](docs/09-execution/06-scrum.md), the [product backlog](docs/09-execution/07-product-backlog.md) (with the [status and work split](docs/09-execution/08-status.md)) and the [decisions (ADRs)](docs/10-decisions/01-adrs.md). Most documents under `docs/` are in Spanish; the [English reviewer guide](docs/reviewer-guide-en.md) is the exception.
 
-| Carpeta | Contenido |
+| Folder | Contents |
 |---|---|
-| [00-foundation](docs/00-foundation) | Visión, principios, impacto, región, negocio, síntesis de la investigación, Lean Canvas |
-| [01-product](docs/01-product) | Usuarios, recorridos, navegación, sistema visual, pantallas, copy y accesibilidad |
-| [02-mvp](docs/02-mvp) | Scope, casos iniciales, fixture de demo, criterios de aceptación |
-| [03-architecture](docs/03-architecture) | Stack, topología, fronteras de confianza, árbol del repo |
-| [04-domain](docs/04-domain) | Pregunta, ciclo de vida, relevancia, tesis sellada, evidencia, consenso y ancla, exposición, decisión, oráculo, perfil del maker, identidad, categorías |
-| [05-ai](docs/05-ai) | Agente de IA (brief y rival), esquema de salida, evaluación y leakage |
-| [06-stellar](docs/06-stellar) | Red, interfaz del contrato, storage y eventos, hashes, wallet, prueba on-chain, pagos |
-| [07-engineering](docs/07-engineering) | SQL, API, errores, reconciliación, fuentes de datos, entorno, setup, despliegue |
-| [08-quality](docs/08-quality) | Seguridad, privacidad, pruebas, fixtures, CI |
-| [09-execution](docs/09-execution) | Plan Scrum, product backlog (épicas e historias), sprints, calendario, guion de demo, checklist Codember, definition of done |
-| [10-decisions](docs/10-decisions) | ADRs, preguntas abiertas, fuentes |
+| [00-foundation](docs/00-foundation) | Vision, principles, impact, region, business, research synthesis, Lean Canvas, business-model ideas |
+| [01-product](docs/01-product) | Users, journeys, navigation, visual system, screens, copy and accessibility |
+| [02-mvp](docs/02-mvp) | Scope, initial cases, demo fixture, acceptance criteria |
+| [03-architecture](docs/03-architecture) | Stack, topology, trust boundaries, repo tree |
+| [04-domain](docs/04-domain) | Question, lifecycle, relevance, sealed thesis, evidence, consensus and anchor, exposure, decision, oracle, forecaster profile, identity, categories |
+| [05-ai](docs/05-ai) | AI agent (brief and rival), output schema, evaluation and leakage |
+| [06-stellar](docs/06-stellar) | Network, contract interface, storage and events, hashes, wallet, on-chain proof, payments |
+| [07-engineering](docs/07-engineering) | SQL, API, errors, reconciliation, data sources, environment, setup, deployment |
+| [08-quality](docs/08-quality) | Security, privacy, tests, fixtures, CI |
+| [09-execution](docs/09-execution) | Scrum plan, product backlog (epics and stories), sprints, calendar, demo script, Codember checklist, definition of done |
+| [10-decisions](docs/10-decisions) | ADRs, open questions, sources |
 
-La investigación de base está en [research/](research/README.md). Las versiones anteriores de la documentación se conservan en [archive/](archive/README.md) como historial de decisiones; el historial de git de `archive/` y de `research/` empieza el 26 nov 2026.
+The baseline research is in [research/](research/README.md). Earlier versions of the documentation are kept in [archive/](archive/README.md) as a record of decisions; the git history of `archive/` and `research/` starts on 26 Nov 2026.
 
-## Equipo
+## Team
 
-| Integrante | GitHub | Rol |
+| Member | GitHub | Role |
 |---|---|---|
-| devmondoss | [@devmondoss](https://github.com/devmondoss) | Desarrollo completo: producto, contrato Soroban, backend, interfaz y operación (en pair programming con Claude Code) |
+| devmondoss | [@devmondoss](https://github.com/devmondoss) | Full development: product, Soroban contract, backend, interface and operations (pair programming with Claude Code) |
 
-## Uso de IA
+## Use of AI
 
-La investigación (informes Deep Research) y la documentación se elaboraron y organizaron con asistencia de herramientas de IA, entre ellas Claude Code y Cursor. El equipo revisa y es responsable del contenido. El código se escribe en pair programming con Claude Code y lo revisa y commitea el equipo; los PR #1 (pagos en testnet) y #2 (catálogo de diciembre) los prepararon agentes en la nube de Cursor (el commit del PR #2 lo declara con `Co-authored-by`). Dentro del producto, el agente de IA (brief de evidencia y rival de referencia) usa modelos a través de OpenRouter o, sin clave, la salida de un modelo real entregada por el operador y validada igual (ADR-040): el rival sellado el 3 dic en la pregunta `49184a6c-6331-46f7-8167-ba4f367fe6ad` lo produjo `claude-sonnet-5-5` desde Claude Code y así consta en su procedencia.
+The research (Deep Research reports) and the documentation were produced and organized with the help of AI tools, including Claude Code and Cursor. The team reviews it and is responsible for the content. The code is written in pair programming with Claude Code and is reviewed and committed by the team; PR #1 (Testnet payments) and PR #2 (December catalog) were prepared by Cursor cloud agents (the PR #2 commit declares it with `Co-authored-by`). Inside the product, the AI agent (evidence brief and reference rival) uses models through OpenRouter or, without a key, the output of a real model supplied by the operator and validated all the same (ADR-040): the rival sealed on 3 Dec on question `49184a6c-6331-46f7-8167-ba4f367fe6ad` was produced by `claude-sonnet-5-5` from Claude Code, and this is recorded in its provenance.
 
-## Código previo y de terceros
+## Prior and third-party code
 
-No hay código previo: todo se escribe durante el periodo oficial de la buildathon (14 nov – 4 dic 2026). Código de terceros:
+There is no prior code: everything is written during the official period of the buildathon (14 Nov – 4 Dec 2026). Third-party code:
 
-| Origen | Uso | Licencia |
+| Source | Use | License |
 |---|---|---|
-| `create-next-app` 16.4.6 | Scaffold inicial de la app (configuración de Next.js, TypeScript, ESLint y Tailwind), adaptado después | MIT |
-| Dependencias npm y crates | Listadas con versión exacta en `package.json` y `contracts/Cargo.toml` | Las de cada paquete |
-| `@electric-sql/pglite` 0.5.16 (solo desarrollo) | Postgres en Wasm para los tests de integración de la base | Apache-2.0 |
-| Bindings TS del contrato | `src/server/stellar/bindings/`, generados por el CLI de `@stellar/stellar-sdk` 17.4.0 a partir del contrato desplegado | Apache-2.0 |
+| `create-next-app` 16.4.6 | Initial scaffold of the app (Next.js, TypeScript, ESLint and Tailwind configuration), adapted afterwards | MIT |
+| npm dependencies and crates | Listed with exact versions in `package.json` and `contracts/Cargo.toml` | Each package's own |
+| `@electric-sql/pglite` 0.5.16 (development only) | Postgres in Wasm for the database integration tests | Apache-2.0 |
+| TS bindings of the contract | `src/server/stellar/bindings/`, generated by the `@stellar/stellar-sdk` 17.4.0 CLI from the deployed contract | Apache-2.0 |
 
-## Licencia
+## License
 
 [MIT](LICENSE). Copyright (c) 2026 devmondoss.
