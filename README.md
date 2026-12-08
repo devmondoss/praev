@@ -1,7 +1,28 @@
-# praev
+<h1 align="center">praev</h1>
 
-**Anticipa lo que importa** · *Anticipate what matters.*
-Forecasts that are sealed before and checked after.
+<p align="center">
+  <b>Anticipa lo que importa</b> · <i>Anticipate what matters.</i><br>
+  Forecasts that are sealed before and checked after.
+</p>
+
+<p align="center">
+  <img alt="Network" src="https://img.shields.io/badge/network-Stellar%20Testnet-black">
+  <img alt="Contracts" src="https://img.shields.io/badge/contracts-Soroban%20(Rust)-black">
+  <img alt="App" src="https://img.shields.io/badge/app-Next.js%20%2B%20TypeScript-black">
+  <img alt="Betting" src="https://img.shields.io/badge/betting-none-brightgreen">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
+</p>
+
+<p align="center">
+  <a href="https://praev.vercel.app">App</a> ·
+  <a href="https://youtube.com/shorts/8jf1m5SwVTQ">Demo video</a> ·
+  <a href="https://stellar.expert/explorer/testnet/contract/CD6NNKKSKPTJ33OV7Y2D6YW2BCK3GEFFSDZ6B5KQDS7EL6LGOAGIKY5X">Contract</a> ·
+  <a href="docs/reviewer-guide-en.md">Reviewer guide</a> ·
+  <a href="#verify-it-without-trusting-praev">Verify it</a> ·
+  <a href="#table-of-contents">Index</a>
+</p>
+
+---
 
 praev turns events with real consequences into yes/no questions. Before they happen, people (with an AI agent as a rival) say how likely they think the event is, and why. Each forecast is sealed, a source agreed in advance decides who was right, and over time you can see **whom to believe, and about what**.
 
@@ -351,7 +372,8 @@ npm run contract:test && npm run contract:build
 npm run contract:info            # reads the deployed contract and compares it with deployment.json
 ```
 
-Operator commands (the `curator`, `resolver` and `agent` keys live only in the stellar-cli keystore; see the [runbook](docs/07-engineering/09-operations.md)):
+<details>
+<summary><b>Operator commands</b> (the <code>curator</code>, <code>resolver</code> and <code>agent</code> keys live only in the stellar-cli keystore; see the <a href="docs/07-engineering/09-operations.md">runbook</a>)</summary>
 
 ```bash
 npm run ops:daily                                  # reconciles, resolves what has expired and publishes ahead
@@ -370,6 +392,8 @@ npm run agent:brief -- <questionId>                # evidence brief (requires OP
 npm run agent:forecast -- <questionId>             # AI rival; `--fixture` only on DEMO questions
 npm run proposal:review -- list                    # question proposals
 ```
+
+</details>
 
 The database is Supabase (PostgreSQL): the app uses the *pooled* URL (port 6543) and the operator scripts use the session one (port 5432); RLS is enabled on all tables (ADR-054). Details are in [06-env](docs/07-engineering/06-env.md), and loading the catalog is in the [runbook](docs/07-engineering/09-operations.md).
 
