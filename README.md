@@ -9,6 +9,14 @@ praev convierte hechos con consecuencias reales en preguntas que se responden co
 |---|---|---|
 | Eliges una pregunta con regla, fuente y fecha congeladas. Sellas tu probabilidad y tus razones en Stellar | Los pronósticos se revelan a la vez. Nadie pudo copiar ni cambiar el suyo | La fuente oficial resuelve. Cualquiera lo comprueba desde su navegador y el historial de cada quien se actualiza |
 
+<p align="center">
+  <a href="https://youtube.com/shorts/8jf1m5SwVTQ">
+    <img src="https://img.youtube.com/vi/8jf1m5SwVTQ/maxresdefault.jpg" alt="praev demo video: the browser re-computes every hash against the Stellar contract" width="520">
+  </a>
+  <br>
+  <b>▶ Watch the demo (under 3 minutes)</b> · <a href="https://youtube.com/shorts/8jf1m5SwVTQ">youtube.com/shorts/8jf1m5SwVTQ</a>
+</p>
+
 **El primer caso (MVP):** ¿Subirá el dólar? ¿Lloverá en Piura? ¿Seguirá la alerta de El Niño Costero? Preguntas sobre el Perú que resuelven fuentes como el BCRP, SENAMHI y ENFEN.
 
 **Para quién:** para quien tiene que decidir antes de que algo ocurra (por ejemplo, alguien que debe pagar en dólares la próxima semana) y para quien sabe anticipar y quiere demostrarlo. Leer y verificar es gratis y sin cuenta.
@@ -254,6 +262,61 @@ Los casos con más historial de fuente son el tipo de cambio diario del BCRP y l
 - No es un agregador de APIs ni un pronóstico de IA: las fuentes solo resuelven y la IA es una herramienta y un rival; el centro es el juicio de personas reales.
 - No sustituye las alertas oficiales ni la asesoría profesional: informa decisiones, no las toma.
 - No afirma precisión superior ni ahorros medidos. El MVP demuestra que el ciclo es íntegro y verificable.
+
+## Business model and FAQ (in English)
+
+*Written in English for reviewers; the rest of this README is in Spanish. Everything marked "hypothesis" has not been validated with users. Details: [docs/00-foundation/09-ideas-modelo-de-negocio.md](docs/00-foundation/09-ideas-modelo-de-negocio.md) and the [Lean Canvas](docs/00-foundation/08-lean-canvas.md).*
+
+**What is praev, really?**
+A public track record of who anticipates well, and about what. A person commits a probability and their reasons before an event; the commitment is sealed on Stellar and hidden until the question closes; an official source agreed in advance decides the outcome; and anyone can recompute who was right and how often. It is predictive reputation on events with socioeconomic consequences, for companies and for individuals.
+
+**Is this a prediction market or gambling?**
+No. Nobody stakes money on an outcome, no payment depends on who is right, and praev holds no funds. Prediction markets show that there is demand for probabilities; praev's difference is the verifiable history of who is right, not a betting pool. Revenue would come from services (questions and decision workflows), never from a cut of bets.
+
+**Who needs it?** *(hypothesis, no buyer confirmed yet)*
+- **People who must decide before something happens:** an importer or treasury that has to pay in dollars next week, an agro-exporter exposed to rain or El Niño, a supply manager.
+- **People who forecast well and want to prove it:** analysts and people with judgment who want a history nobody can rewrite.
+- **The public:** communities, producers, researchers and journalists, who read and verify for free.
+
+**How would they pay, and how much?** *(hypothesis)*
+- **Fixed price per question**, split among forecasters by their *prior* reputation, never by whether they got this one right. Not implemented yet; today only fixed-price test payments (sponsor a question, thank a forecaster) exist, on Testnet.
+- **Subscription per decision workflow:** private exposure, alerts, thresholds and a decision register. The buyer pays for context and workflow, never to move a forecast.
+- **Later:** API with provenance, benchmarks of AI agents, disclosed sponsored questions.
+- **How much:** the only figure we have is US$500–2,000 per month per workflow, taken from desk research and **not validated**; no priced offer exists yet. As an illustration, not data: what a buyer will pay is bounded by what they lose if they decide badly, so a fair price is a small fraction of that exposure. Only pilots with a real price will tell.
+
+**How does demand work from start to finish?**
+```text
+decision-maker brings a question → a curator freezes rule, source and date
+→ people (and an AI rival) seal forecasts → consensus at close
+→ the decision-maker acts and records it → the official source resolves
+→ score and history → better forecasters stand out → a more valuable consensus → more questions
+```
+The hard part is the two-sided start: without forecasters the consensus is worth little, and without a consensus nobody pays. Whether people will seal forecasts just to build a history (hypothesis H7) is untested; as of 7 Dec 2026 all 31 sealed forecasts come from 10 accounts controlled by the team.
+
+**Ideas we are exploring (not built, not decided)**
+- **Price transparency:** the platform publishes a reference price with its components (difficulty, horizon, size of the exposure, cost of resolving, number of forecasters sought) so a buyer sees why to pay more or less, and may offer more. The rule that does not move: payment is for taking part, never for the outcome. Today's fixed price would need an ADR to change.
+- **Pseudonymous identity:** an account is a Stellar address, and reputation follows the address, not the person. Parties can benefit from each other without knowing who the other is; anyone who wants to show their history to a third party can link their identity by choice.
+- **A channel without revealing identities:** only structured public clarifications tied to a question before it closes. Private messages between a buyer and a forecaster before the close would bias or leak, so they are excluded; after resolution they could be opt-in.
+
+**What if two parties meet and leave the platform?**
+We do not try to trap them. Charge for questions and decision workflows, not for introductions, so there is nothing to bypass. What stays on the platform is what cannot be taken away: the sealed, verifiable history, the neutral resolution by an official source, and the repeated measurement (every season brings new questions). A buyer who asks a provider for a verified record turns that record into a buying criterion. A history belongs to its author and is portable; it is not held hostage.
+
+**Could this be built on another chain?**
+Yes, the core pattern (commit, reveal, score, roles) could be written for other smart-contract networks, and we do not claim otherwise. Stellar gives this first version a neutral, cheap and verifiable record, native multisig with per-operation thresholds, and a path to local payments through anchors and USDC in Latin America. What is hard to copy is the accumulated track record, the official-source adapters, and the community around them.
+
+**Who could use it first?**
+Companies in northern Peru that advise or run crop decisions with sensors, satellites and drones, and the agro-exporters they serve, are a **discovery lead, not a customer**. They could be forecasters (sealing probabilities to prove a record), a channel to buyers, or buyers themselves. Their data can inform forecasters but never resolves a question: the source that helps forecast never decides the truth, and an official source agreed in advance (SENAMHI, ENFEN, BCRP) does.
+
+**What is validated and what is not?**
+
+| Piece | Status |
+|---|---|
+| Full technical cycle, verifiable by anyone | Works on Testnet |
+| Fixed-price payments (sponsor, thank) | Works on Testnet |
+| Reputation-based split between forecasters | Not implemented |
+| Real forecasters sealing | **No evidence** (as of 7 Dec 2026: 31 sealed forecasts, all from team accounts) |
+| Signing with a real wallet extension | **Not run** (case T25) |
+| Buyers who pay, or decisions changed | **No evidence**; interviews and pilots are the next step |
 
 ## Stack
 
