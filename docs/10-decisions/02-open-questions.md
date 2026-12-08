@@ -1,6 +1,6 @@
 # Bloqueadores, preguntas abiertas y experimentos
 
-**Estado:** Pendiente · **Versión:** 1.2 · **Fecha:** 2026-11-26
+**Estado:** Pendiente · **Versión:** 1.3 · **Fecha:** 2026-12-07
 
 **Antes de programar resolver LIVE:** serie exacta, precipitación granular, licencia, cobertura, frecuencia y latencia; no abrir pregunta sin GO. **Antes de firmar:** versión SDK/CLI/wallet compatible, testnet RPC, cuenta financiada, constructor y roles. **Antes de deployment:** hosting/DB, variables, contract ID real, TTL y smoke. **Antes de AI run:** API key y modelo disponible, coste/timeout, evidencia con cutoff. **Antes de concurso:** checkpoint, elegibilidad, reglas y link entrega.
 
@@ -15,3 +15,5 @@
 No bloquean P0: pricing, TAM, sponsor, país siguiente, estándar VC, ponderación reputacional, pagos, oracle descentralizado. “TIS” no definido: no convertirlo en requisito.
 
 Experimentos futuros: entrevistas con 15–20 responsables, comparativo alerta vs forecast+threshold, registro de acciones revisadas, benchmark preregistrado de preguntas vivas, pilotos con precio explícito. Si nadie actúa sobre forecasts o no hay valor adicional frente a baseline/alerta, reconsiderar producto. No prometer que tres informes prueban PMF. Si el equipo no puede conseguir fuente real, documentar que se ha demostrado protocolo con datos sintéticos, no oracle oficial funcional.
+
+**Abiertas de negocio (7 dic, no bloquean P0):** precio ofrecido por el cliente con precio de referencia de la plataforma, mensajes privados entre quien pide y quien pronostica, reparto por reputación con cuentas múltiples y retención sin comisión por contacto; ver [09-ideas-modelo-de-negocio](../00-foundation/09-ideas-modelo-de-negocio.md). Cada cambio de semántica requiere ADR y evidencia de compradores.
